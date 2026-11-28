@@ -82,12 +82,9 @@ metadata:
             disposition: 1CHW
           classes: extraKeys # for now, the classmapping has old GBIF backbone IDs so they're in extraKeys
           classmapping:
-            - at: https://huggingface.co/edgaremy/convnextv2_base.frencharthro-24k/resolve/main/class-names.csv
-              format: csv-commas
-              postprocess: |
-                {
-                  "value": line.speciesKey
-                }
+            at: https://huggingface.co/edgaremy/convnextv2_base.frencharthro-24k/resolve/main/class-names.csv
+            format: csv-commas
+            postprocess: line.speciesKey
 
         - name: Small collemboles
           model: https://huggingface.co/cigaleapp/built-in-protocols/resolve/main/classifier-collembola.onnx?download=true
@@ -98,12 +95,8 @@ metadata:
             disposition: 1CHW
           classes: labels
           classmapping:
-            - at: https://raw.githubusercontent.com/edgaremy/small-collomboles/main/class_mapping.txt
-              format: txt
-              postprocess: |
-                {
-                  "value": raw
-                }
+            at: https://raw.githubusercontent.com/edgaremy/small-collomboles/main/class_mapping.txt
+            format: txt
 
   kingdom:
     type: enum

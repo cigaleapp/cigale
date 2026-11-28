@@ -95,21 +95,23 @@ export const NeuralBoundingBoxInference = ModelSettingsCommon.and({
 
 const ClassmappingRef = type.enumerated('labels', 'keys', 'extraKeys');
 export const ClassmappingLineParsed = type.or('string', {
-	neuron: 'number.integer >= 0',
+	'ref?': ClassmappingRef,
+	'neuron?': 'number.integer >= 0',
 	value: 'string',
-	ref: ClassmappingRef.default('keys'),
 });
 
-export const NeuralEnumInference = ModelSettingsCommon.and({
+export const NeuralEnumInference = ModelSettingsCommon.merge({
 	'output?': ModelOutputEnum,
-	classmapping: type({ 'values?': 'string[]' }).or(
-		NetworkStreamedLines(ClassmappingLineParsed).describe(
+	'classes?': 'string[]',
+	'classmapping?': NetworkStreamedLines(ClassmappingLineParsed)
+		.describe(
 			`Récupération du classmapping du modèle. postprocess permet de traiter les lignes du classmapping: on peut soit renvoyer une string, soit un objet avec .value, ref: "labels" | "keys" | "extraKeys" (à quoi fait référence .value dans les options de la métadonnée, optionnel) et neuron: n >= 0, l'index (commençant à 0) du neurone de la couche de sortie à laquelle correspond cette classe. Pratique si le fichier ne les donne pas dans l'ordre (optionnel)`
 		)
-	),
-	classes: ClassmappingRef.describe(
-		`À quoi le classmapping fait référence par rapport aux options de la métadonnée. Si classmapping.postprocess renvoie des objets, et que ref n'est pas précisé, c'est cette valeur qui est utilisée`
-	).default('keys'),
+		.merge({
+			ref: ClassmappingRef.describe(
+				`À quoi le classmapping fait référence par rapport aux options de la métadonnée. Si classmapping.postprocess renvoie des objets, et que ref n'est pas précisé, c'est cette valeur qui est utilisée`
+			).default('keys'),
+		}),
 });
 
 /**
