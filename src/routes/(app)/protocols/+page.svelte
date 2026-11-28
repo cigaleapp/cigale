@@ -4,11 +4,10 @@
 	import ButtonIcon from '#lib/ButtonIcon.svelte';
 	import ButtonSecondary from '#lib/ButtonSecondary.svelte';
 	import { promptForFiles } from '#lib/files.js';
-	import { percent, plural } from '#lib/i18n.js';
+	import { percent } from '#lib/i18n.js';
 	import { databaseHandle, tables } from '#lib/idb.svelte.js';
 	import LoadingScreen from '#lib/LoadingScreen.svelte';
 	import { IsMobile } from '#lib/mobile.svelte.js';
-	import { promptAndImportProtocol } from '#lib/protocols.js';
 	import { listAllProtocols } from '#lib/protocols/registry.js';
 	import { uninstallProtocol } from '#lib/protocols/uninstall.ts';
 	import { Protocol } from '#lib/schemas/protocols.js';
@@ -44,6 +43,7 @@
 		signals: {
 			loadingStarted: () => void;
 			loadingEnded: () => void;
+			// eslint-disable-next-line no-unused-vars
 			setText?: (text: string) => void;
 		}
 	) {
