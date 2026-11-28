@@ -52,8 +52,8 @@ metadata:
       neural:
         - name: ConvNextV2 Tiny
           model: https://huggingface.co/edgaremy/andrena-classifier/resolve/main/convnextv2_tiny.andrena-grouped.onnx?download=true
-          classes: keys
           classmapping:
+            ref: keys
             at: https://huggingface.co/edgaremy/andrena-classifier/resolve/main/class-mapping-grouped.txt?download=true
             format: txt
             postprocess: '"andrena " & raw'

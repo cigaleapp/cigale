@@ -70,8 +70,8 @@ metadata:
             width: 224
             normalized: true
             disposition: 1CHW
-          classes: labels
           classmapping:
+            ref: labels
             at: https://raw.githubusercontent.com/edgaremy/small-collomboles/main/class_mapping.txt
             format: txt
 

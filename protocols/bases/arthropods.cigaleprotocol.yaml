@@ -80,8 +80,8 @@ metadata:
             width: 224
             normalized: true
             disposition: 1CHW
-          classes: extraKeys # for now, the classmapping has old GBIF backbone IDs so they're in extraKeys
           classmapping:
+            ref: extraKeys # for now, the classmapping has old GBIF backbone IDs so they're in extraKeys
             at: https://huggingface.co/edgaremy/convnextv2_base.frencharthro-24k/resolve/main/class-names.csv
             format: csv-commas
             postprocess: line.speciesKey
@@ -93,8 +93,8 @@ metadata:
             width: 224
             normalized: true
             disposition: 1CHW
-          classes: labels
           classmapping:
+            ref: labels
             at: https://raw.githubusercontent.com/edgaremy/small-collomboles/main/class_mapping.txt
             format: txt
 
