@@ -43,43 +43,7 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
-      - name: Determine which branch to use for BUILTIN_PROTOCOLS
-        env:
-          GH_TOKEN: ${{ github.token }}
-          protocols: |
-            protocols/insecta.cigaleprotocol.yaml
-            protocols/entomoscope.cigaleprotocol.yaml
-            examples/arthropods.cigaleprotocol.json
-            protocols/idmybee.cigaleprotocol.json
-        run: |
-          builtins_list=""
-          changes=""
-          if [[ -z "$PR_NUMBER" ]]; then
-            echo "No PR number, using main branch for BUILTIN_PROTOCOLS"
-          else
-            changes=$(gh pr diff --name-only $PR_NUMBER)
-            echo "Changed files in PR #$PR_NUMBER:"
-            echo "$changes"
-          fi
-
-          for file in $protocols; do
-            if echo "$changes" | grep -qE "^$file"; then
-              echo "File $file is changed in this PR, using PR branch for BUILTIN_PROTOCOLS"
-              branch=${{ github.head_ref }}
-            else
-              echo "File $file is not changed in this PR, using main branch for BUILTIN_PROTOCOLS"
-              branch=main
-            fi
-            url="https://raw.githubusercontent.com/${{ github.repository }}/$branch/$file"
-            echo "Adding $url to BUILTIN_PROTOCOLS"
-            builtins_list="$builtins_list$url,"
-          done
-
-          builtins_list=${builtins_list%,} # Remove trailing comma
-
-          echo "Using BUILTIN_PROTOCOLS=$builtins_list"
-
-          echo "BUILTIN_PROTOCOLS=$builtins_list" >> $GITHUB_ENV
+   
       - name: Set env vars depending on $PR_NUMBER
         run: |
           if [[ -z "$PR_NUMBER" ]]; then
