@@ -1741,3 +1741,15 @@ export function lcm(...args: number[]): number {
 }
 
 export type MaybePromise<T> = T | Promise<T>;
+
+export function isString(subject: unknown): subject is string {
+	return typeof subject === 'string';
+}
+
+export function isArrayOf<I extends unknown[], T extends I[number]>(
+	subject: I,
+	item: (item: I[number], i: number) => item is T
+	// @ts-expect-error  i don't get why this errors, thats like, the POINT of a type guard???
+): subject is T[] {
+	return subject.every(item);
+}

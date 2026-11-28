@@ -16,12 +16,18 @@ jobs:
 
     name: Check ${{ matrix.protocols }} protocols against ${{ matrix.schemas }} schemas
     steps:
-      - if: matrix.protocols == 'local'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       - if: matrix.protocols == 'prod'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          filter: |
+            protocols/**
+            examples/**
+          path: to-validate
+      - if: matrix.protocols == 'local'
+        run: mv protocols/** examples/** to-validate
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
@@ -42,4 +48,4 @@ jobs:
           json_schema: static/protocol.schema.json
           json_schema_version: draft-2020-12
           files: |
-            **/*.cigaleprotocol.{yaml,json}
+            to-validate/**/*.cigaleprotocol.{yaml,json}
