@@ -51,7 +51,7 @@ metadata:
             shape: [sx, sy, ex, ey, score, _]
           webgpuReady: false
         - name: ArthroNat+flatbug YOLO11 Large
-          model: https://huggingface.co/edgaremy/arthropod-detector/resolve/main/yolo11n_ArthroNat%2Bflatbug.onnx?download=true
+          model: https://huggingface.co/edgaremy/arthropod-detector/resolve/main/yolo11l_ArthroNat%2Bflatbug.onnx?download=true
           input:
             height: 640
             width: 640
