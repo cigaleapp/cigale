@@ -15,7 +15,7 @@ import { nanoid } from 'nanoid';
 
 import { absoluteFixtureFilepath } from '#e2e/utils/core.js';
 
-export const MOCK_TOKEN = 'hougreiohgermijogreojigremijogre';
+const MOCK_TOKEN = 'hougreiohgermijogreojigremijogre';
 export const MOCK_CREDS = { username: 'hello', password: 'hahahaha' };
 
 export const MOCK_DOMAIN = 'https://ecosignal.example.com';
@@ -257,7 +257,7 @@ class State {
 			fids,
 		});
 
-		console.log('Queue', this.queues);
+ 		console.debug('Queue', this.queues);
 
 		return r({ queue_id: id });
 	}
@@ -348,7 +348,7 @@ export const handlers = [
 		});
 	}),
 	http.all(u('/**'), ({ request }) => {
-		console.log('[EcoSignal] mocking', request.url);
+		console.debug('[EcoSignal] mocking', request.url);
 		if (request.headers.get('Authorization') !== `Bearer ${MOCK_TOKEN}`) return NOTAUTHED;
 	}),
 	http.delete(u('/current-user'), () => HttpResponse.text('', { status: 200 })),
