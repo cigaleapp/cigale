@@ -3,20 +3,16 @@ import path from 'node:path';
 import type { Page } from '@playwright/test';
 import type { RemovePrefix } from '#lib/utils.js';
 
-import { expect } from '@playwright/test';
-
 import { collectOPFSState } from '#e2e/utils/opfs.ts';
 
 import { FixturePaths } from '../filepaths.js';
-import { exampleProtocol, test as setup } from '../fixtures.js';
+import { test as setup } from '../fixtures.js';
 import {
-	confirmDeletionModal,
 	goHome,
 	goToProtocolManagement,
 	importPhotos,
 	importProtocol,
 	importResults,
-	newSession,
 } from '../utils/index.js';
 
 setup.use({ storageState: { cookies: [], origins: [] }, opfsState: [] });
