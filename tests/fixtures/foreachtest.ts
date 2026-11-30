@@ -14,7 +14,7 @@ import { parseNavigatorDefineAnnotations } from '#e2e/annotations.js';
 import {
 	defineNavigatorProperties,
 	dumpDatabase,
-	getPredownloadedModel,
+	loadPredownloadedModels,
 	mockPredownloadedModels,
 	mockProtocolSourceURL,
 } from '#e2e/utils/index.js';
@@ -25,9 +25,7 @@ import lightProtocol from '../../examples/arthropods.light.cigaleprotocol.json' 
 
 const fullProtocol = _fullProtocol as (typeof ExportedProtocol)['inferIn'];
 
-let arthropodaClassifierModel: PredownloadedModel | null = null;
-let collembolaClassifierModel: PredownloadedModel | null = null;
-let arthropodaDetectionModel: PredownloadedModel | null = null;
+let preloadedModels: PredownloadedModel[] = [];
 
 export async function forEachTest(
 	{ page, context, app, opfsState }: PlaywrightTestArgs & PlaywrightTestOptions & ExtraTestArgs,
@@ -87,10 +85,7 @@ export async function forEachTest(
 		});
 	}
 
-	await mockPredownloadedModels(page, context, fullProtocol, {
-		crop: [arthropodaDetectionModel],
-		species: [collembolaClassifierModel, arthropodaClassifierModel],
-	});
+	await mockPredownloadedModels(page, context, preloadedModels);
 
 	await defineNavigatorProperties(page, parseNavigatorDefineAnnotations(info.annotations));
 
@@ -129,14 +124,6 @@ export async function forEachTest(
 
 // oxlint-disable-next-line no-empty-pattern required by playwright
 export async function forEachWorker({}: PlaywrightWorkerArgs, use: () => Promise<void>) {
-	arthropodaClassifierModel = await getPredownloadedModel(
-		'classifier-collembola.onnx',
-		'classifier-collembola-classmapping.txt'
-	);
-	collembolaClassifierModel = await getPredownloadedModel(
-		'classifier-arthropoda.onnx',
-		'classifier-arthropoda-classmapping.txt'
-	);
-	arthropodaDetectionModel = await getPredownloadedModel('detector-arthropoda.onnx');
+	preloadedModels = await loadPredownloadedModels();
 	await use();
 }

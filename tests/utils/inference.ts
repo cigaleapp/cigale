@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import type { BrowserContext, Page } from '@playwright/test';
 
 import { chooseInDropdown, entries, mockUrl } from './core.js';
 
 type InferenceModelName = 'Aucune inférence' | (string & {}) | RegExp;
-type ProtocolInfer = typeof import('../../src/lib/schemas/protocols.js').ExportedProtocol.infer;
 
 /**
  * Names of tasks to names of models to select. For classification, the keys of the object are the metadata labels. Pass a model name directly to use the same preference for all options.
@@ -53,105 +53,56 @@ export async function setInferenceModels(
 }
 
 /**
- * Reads a predownloaded model and optional classmapping from disk.
+ * A pre-downloaded model (or classmapping) file, and the URL it should be served from.
  */
 export type PredownloadedModel = {
-	model: Buffer<ArrayBufferLike>;
-	classmapping: Buffer<ArrayBufferLike> | undefined;
-	filename: string;
+	url: string;
+	body: Buffer<ArrayBufferLike>;
 };
 
-export async function getPredownloadedModel(
-	filename: string,
-	classmappingFilename?: string
-): Promise<PredownloadedModel | null> {
-	const model = await readFile(filename).catch(() => {
+/**
+ * Reads the URL→filename mapping written by the predownload job (models/urls.json)
+ * and loads each referenced file from models/.
+ */
+export async function loadPredownloadedModels(): Promise<PredownloadedModel[]> {
+	const raw = await readFile('models/urls.json', 'utf-8').catch(() => {
 		if (process.env.CI) {
 			console.warn(
-				`Warning: cannot find '${filename}' model file. Tests will use the network to fetch it.`
+				"Warning: cannot find 'models/urls.json'. Tests will use the network to fetch models."
 			);
 		}
 
 		return null;
 	});
+	if (!raw) return [];
 
-	const classmapping = classmappingFilename
-		? await readFile(classmappingFilename).catch(() => {
-				if (process.env.CI) {
-					console.warn(
-						`Warning: cannot find '${classmappingFilename}' classmapping file. Tests will use the network to fetch the '${filename}' model.`
-					);
-				}
-
-				return undefined;
-			})
-		: undefined;
-
-	return model
-		? {
-				model,
-				classmapping,
-				filename,
+	const mapping = JSON.parse(raw) as Record<string, string>;
+	const models: PredownloadedModel[] = [];
+	for (const [url, filename] of Object.entries(mapping)) {
+		const body = await readFile(path.join('models', filename)).catch(() => {
+			if (process.env.CI) {
+				console.warn(
+					`Warning: cannot find '${filename}' in models/. Tests will use the network to fetch ${url}.`
+				);
 			}
-		: null;
-}
 
-/**
- * Mocks a predownloaded model for a metadata entry.
- */
-async function mockPredownloadedModel(
-	page: Page,
-	context: BrowserContext,
-	protocol: ProtocolInfer,
-	metadataId: string,
-	{ filename, model, classmapping }: PredownloadedModel
-) {
-	const metadata = protocol.metadata[`${protocol.id}__${metadataId}`];
-
-	if (!('infer' in metadata)) throw new Error(`Metadata ${metadataId} has no inference settings`);
-	if (!('neural' in metadata.infer))
-		throw new Error(`Metadata ${metadataId} has no neural inference settings`);
-
-	const inference = metadata.infer.neural.find(({ model }) =>
-		new URL(typeof model === 'string' ? model : model.url).pathname.endsWith(filename)
-	);
-
-	if (!inference)
-		throw new Error(
-			`No inference model found in metadata ${metadataId} with filename ${JSON.stringify(filename)}, searched in: ${metadata.infer.neural.map((i) => i.model)}. paths were ${JSON.stringify(metadata.infer.neural.map((i) => new URL(typeof i.model === 'string' ? i.model : i.model.url).pathname))}`
-		);
-
-	if (typeof inference.model !== 'string')
-		throw new Error(`Model URL for metadata ${metadataId} is not a string`);
-
-	await mockUrl(page, context, inference.model, {
-		body: model,
-	});
-
-	if (classmapping && 'classmapping' in inference) {
-		if (typeof inference.classmapping !== 'string')
-			throw new Error(`Classmapping URL for metadata ${metadataId} is not a string`);
-
-		await mockUrl(page, context, inference.classmapping, {
-			body: classmapping,
+			return null;
 		});
+		if (body) models.push({ url, body });
 	}
+
+	return models;
 }
 
 /**
- * Mocks the predownloaded models for each metadata entry.
+ * Mocks the given pre-downloaded models, serving each from its local file instead of the network.
  */
 export async function mockPredownloadedModels(
 	page: Page,
 	context: BrowserContext,
-	protocol: ProtocolInfer,
-	models: Record<string, Array<null | PredownloadedModel>>
+	models: readonly PredownloadedModel[]
 ) {
-	for (const [metadataId, taskModels] of Object.entries(models)) {
-		for (const model of taskModels) {
-			if (!model) continue;
-
-			await mockPredownloadedModel(page, context, protocol, metadataId, model);
-		}
+	for (const { url, body } of models) {
+		await mockUrl(page, context, url, { body });
 	}
 }
