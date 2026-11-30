@@ -195,11 +195,12 @@ describe('importProtocol', () => {
 		const { importProtocol } = await import('./import.js');
 		const db = await openDatabase();
 
-		const optionsFile = [
-			JSON.stringify({ count: 2 }),
-			JSON.stringify({ key: 'three', label: 'Three' }),
-			JSON.stringify({ key: 'four', label: 'Four' }),
-		].join('\n') + '\n';
+		const optionsFile =
+			[
+				JSON.stringify({ count: 2 }),
+				JSON.stringify({ key: 'three', label: 'Three' }),
+				JSON.stringify({ key: 'four', label: 'Four' }),
+			].join('\n') + '\n';
 
 		const manifestUrl = 'https://files.example/com.test.ext.cigaleprotocol.json';
 		mockFetch({
@@ -238,13 +239,14 @@ describe('importProtocol', () => {
 		const { importProtocol } = await import('./import.js');
 		const db = await openDatabase();
 
-		const optionsFile = [
-			JSON.stringify({ count: 3 }),
-			JSON.stringify({ key: 'good', label: 'Good' }),
-			// Missing the required `label`
-			JSON.stringify({ key: 'bad' }),
-			JSON.stringify({ key: 'also-good', label: 'Also good' }),
-		].join('\n') + '\n';
+		const optionsFile =
+			[
+				JSON.stringify({ count: 3 }),
+				JSON.stringify({ key: 'good', label: 'Good' }),
+				// Missing the required `label`
+				JSON.stringify({ key: 'bad' }),
+				JSON.stringify({ key: 'also-good', label: 'Also good' }),
+			].join('\n') + '\n';
 
 		const manifestUrl = 'https://files.example/com.test.bad.cigaleprotocol.json';
 		mockFetch({
@@ -281,10 +283,10 @@ describe('importProtocol', () => {
 		const { importProtocol } = await import('./import.js');
 		const db = await openDatabase();
 
-		const optionsFile = [
-			JSON.stringify({ count: 1 }),
-			JSON.stringify({ key: 'one', label: 'One' }),
-		].join('\n') + '\n';
+		const optionsFile =
+			[JSON.stringify({ count: 1 }), JSON.stringify({ key: 'one', label: 'One' })].join(
+				'\n'
+			) + '\n';
 
 		const manifestUrl = 'https://files.example/com.test.progress.cigaleprotocol.json';
 		mockFetch({
@@ -346,29 +348,26 @@ describe('importProtocol', () => {
 
 	async function setupRegistry(entries: Record<string, { version: number; url: string }>) {
 		const DEFAULT_REGISTRY_URLS: string[] = JSON.parse(
-			import.meta.env.protocolRegistryUrls ?? '[]',
+			import.meta.env.protocolRegistryUrls ?? '[]'
 		);
 		const registry = await import('./registry.js');
 		const url = freshRegistryURL('deps');
 		registry.addProtocolRegistry(url, { priority: Infinity });
 
 		const routes: Record<string, (init?: RequestInit) => Response> = Object.fromEntries(
-			DEFAULT_REGISTRY_URLS.map((u) => [u, () => jsonResponse(u, { protocols: [] })]),
+			DEFAULT_REGISTRY_URLS.map((u) => [u, () => jsonResponse(u, { protocols: [] })])
 		);
 		routes[url] = () =>
-			jsonResponse(
-				url,
-				{
-					protocols: Object.entries(entries).map(([id, { version, url: purl }]) => ({
-						id,
-						version,
-						url: purl,
-						name: id,
-						manifestVersion: '1.0',
-						older: [],
-					})),
-				},
-			);
+			jsonResponse(url, {
+				protocols: Object.entries(entries).map(([id, { version, url: purl }]) => ({
+					id,
+					version,
+					url: purl,
+					name: id,
+					manifestVersion: '1.0',
+					older: [],
+				})),
+			});
 
 		return routes;
 	}
@@ -406,7 +405,11 @@ describe('importProtocol', () => {
 					description: '',
 					authors: [],
 					imports: [
-						{ from: 'com.test.parent', metadata: ['species'], sessionMetadata: ['note'] },
+						{
+							from: 'com.test.parent',
+							metadata: ['species'],
+							sessionMetadata: ['note'],
+						},
 					],
 					metadata: {
 						local: {
@@ -423,17 +426,21 @@ describe('importProtocol', () => {
 		await importProtocol(db, childUrl, { onProgress: noopProgress });
 
 		// Both protocols were imported
-		expect(await db.get('Protocol', 'com.test.parent')).toMatchObject({ id: 'com.test.parent' });
+		expect(await db.get('Protocol', 'com.test.parent')).toMatchObject({
+			id: 'com.test.parent',
+		});
 		const child = await db.get('Protocol', 'com.test.child');
 		expect(child).toMatchObject({
 			id: 'com.test.child',
 			sessionMetadata: ['com.test.parent__note'],
-			imports: [{ from: 'com.test.parent', metadata: ['species'], sessionMetadata: ['note'] }],
+			imports: [
+				{ from: 'com.test.parent', metadata: ['species'], sessionMetadata: ['note'] },
+			],
 		});
 		if (!child) throw new Error('Expected the child protocol to have been imported');
 		// The child's metadata list contains its own metadata and the imported ones
 		expect(new Set(child.metadata)).toEqual(
-			new Set(['com.test.child__local', 'com.test.parent__species', 'com.test.parent__note']),
+			new Set(['com.test.child__local', 'com.test.parent__species', 'com.test.parent__note'])
 		);
 
 		// The imported metadata and its options are in the database
@@ -467,9 +474,9 @@ describe('importProtocol', () => {
 				}),
 		});
 
-		await expect(
-			importProtocol(db, childUrl, { onProgress: noopProgress }),
-		).rejects.toThrow('Protocol com.test.unknown not in registry');
+		await expect(importProtocol(db, childUrl, { onProgress: noopProgress })).rejects.toThrow(
+			'Protocol com.test.unknown not in registry'
+		);
 	});
 
 	test('wraps errors with the protocol URL', async () => {
@@ -489,7 +496,7 @@ describe('importProtocol', () => {
 		});
 
 		await expect(importProtocol(db, manifestUrl, { onProgress: noopProgress })).rejects.toThrow(
-			`Could not import protocol at ${manifestUrl}`,
+			`Could not import protocol ${manifestUrl}`
 		);
 	});
 });

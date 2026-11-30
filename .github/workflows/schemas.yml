@@ -14,7 +14,7 @@ jobs:
         schemas: [prod, local]
         protocols: [prod, local]
 
-    name: Check ${{ matrix.protocols }} protocols against ${{ matrix.schemas }} schemas
+    name: ${{ matrix.protocols }} protocols / ${{ matrix.schemas }} schemas
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -22,9 +22,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-          filter: |
-            protocols/**
-            examples/**
           path: to-validate
       - if: matrix.protocols == 'local'
         run: |

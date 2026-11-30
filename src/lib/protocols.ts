@@ -3,13 +3,11 @@ import type * as DB from '#lib/database.js';
 import type { Tables } from '#lib/database.js';
 import type { PROCEDURES } from '#worker/procedures.js';
 
-import { Capacitor } from '@capacitor/core';
 import { ArkErrors } from 'arktype';
 import microdiff from 'microdiff';
 
 import { idComparator, Schemas } from './database.js';
 import { stringifyWithToplevelOrdering } from './download.js';
-import { promptForFiles } from './files.js';
 import { metadataOptionsOf } from './metadata/index.js';
 import { manifestVersionsCompatible } from './protocols/manifestversion.js';
 import { fetchProtocolsFromRegistries } from './protocols/registry.js';
@@ -58,7 +56,13 @@ export async function toExportedProtocol(
 					{
 						...omit(metadata, 'id'),
 						options: (metadataOptions.byMetadata.get(metadata.id) ?? []).map((option) =>
-							omit(option, 'id', 'metadataId')
+							omit(
+								option,
+								'id',
+								'metadataId',
+								'namespacedLabel',
+								'namespacedExtraKeys'
+							)
 						),
 					},
 				])
@@ -133,74 +137,6 @@ async function shareOrDownloadProtocol(
 		// application/yaml is finally a thing, see https://www.rfc-editor.org/rfc/rfc9512.html
 		`application/${format}`
 	);
-}
-
-/**
- * Imports protocol(s) from JSON file(s).
- * Asks the user to select files, then imports the protocols from those files.
- */
-export async function promptAndImportProtocol<
-	Out extends { id: string },
-	Multiple extends boolean | undefined,
->({
-	allowMultiple = false,
-	onInput = () => {},
-	importProtocol,
-}: {
-	/**
-	 * allow the user to select multiple files
-	 */
-	allowMultiple: Multiple;
-	/**
-	 * callback to call when the user selected files
-	 */
-	onInput?: () => void;
-	importProtocol: (input: { url: string }) => Promise<unknown>;
-}): Promise<Multiple extends true ? NoInfer<Out>[] : NoInfer<Out>> {
-	const files = await promptForFiles({
-		multiple: allowMultiple,
-		// FIXME: figure out why .yaml files are not selectable on mobile even if we include .yaml in the accept string
-		// see #1560
-		accept: Capacitor.isNativePlatform() ? '*' : '.json,.yaml,application/json',
-	});
-
-	onInput();
-
-	const output = await Promise.all(
-		[...files].map(async (file) => {
-			console.time(`Reading file ${file.name}`);
-			const reader = new FileReader();
-			return new Promise<{ id: string }>((resolve, reject) => {
-				reader.onload = async () => {
-					if (!reader.result) throw new Error('Fichier vide');
-					if (reader.result instanceof ArrayBuffer) throw new Error('Fichier binaire');
-
-					const url = URL.createObjectURL(
-						new Blob([reader.result], { type: 'text/plain' })
-					);
-
-					console.timeEnd(`Reading file ${file.name}`);
-
-					try {
-						const result = await importProtocol({ url });
-
-						const { tables } = await import('./idb.svelte.js');
-						await tables.Protocol.refresh(null);
-						await tables.Metadata.refresh(null);
-
-						resolve(result);
-					} catch (err) {
-						reject(err);
-					} finally {
-						URL.revokeObjectURL(url);
-					}
-				};
-				reader.readAsText(file);
-			});
-		})
-	);
-
-	return allowMultiple ? output : output[0];
 }
 
 export async function hasUpgradeAvailable(
