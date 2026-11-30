@@ -13,6 +13,7 @@ import {
 	importPhotos,
 	importProtocol,
 	importResults,
+	newSession,
 } from '../utils/index.js';
 
 setup.use({ storageState: { cookies: [], origins: [] }, opfsState: [] });
@@ -39,7 +40,11 @@ setup('kitchensink-protocol', async ({ page, app }) => {
 		p.updates = 'manual';
 	});
 
-	await app.tabs.go('import');
+	await newSession(page, {
+		goto: 'import',
+		protocol: 'Kitchen sink',
+	});
+
 	await importPhotos({ page }, 'cyan.jpeg', 'leaf.jpeg');
 	await app.wait('2s');
 
