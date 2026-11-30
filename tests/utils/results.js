@@ -25,14 +25,7 @@ import {
  * @param {boolean} [options.waitForLoading] wait for loading to finish
  */
 export async function importResults(page, filepath, { waitForLoading = true } = {}) {
-	await setSettings(
-		{
-			page,
-		},
-		{
-			debugMode: false,
-		}
-	);
+	await setSettings({ page }, { debugMode: false });
 
 	await newSession(page);
 	await goToTab(page, 'import');

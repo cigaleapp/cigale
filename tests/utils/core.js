@@ -466,17 +466,19 @@ export async function pickFiles(trigger, ...files) {
 	const fileobjects = files.filter((f) => f instanceof File);
 	const filenames = files.filter((f) => typeof f === 'string');
 
-	await picker.setFiles(
-		await Promise.all(
-			fileobjects.map(async (f) => ({
-				name: f.name,
-				mimeType: f.type,
-				buffer: Buffer.from(await f.arrayBuffer()),
-			}))
-		)
-	);
-
-	await picker.setFiles(filenames.map((f) => `${FixturePaths.root}/${f}`));
+	if (filenames.length > 0) {
+		await picker.setFiles(filenames.map((f) => `${FixturePaths.root}/${f}`));
+	} else {
+		await picker.setFiles(
+			await Promise.all(
+				fileobjects.map(async (f) => ({
+					name: f.name,
+					mimeType: f.type,
+					buffer: Buffer.from(await f.arrayBuffer()),
+				}))
+			)
+		);
+	}
 }
 
 /**
