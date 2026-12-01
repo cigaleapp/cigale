@@ -70,8 +70,8 @@ const WEB_ORIGIN = env.WEB_ORIGIN ?? env.LOCAL_DEV_ORIGIN;
 export default {
 	...env,
 	WEB_ORIGIN,
-	PROGRESS_FILE: env.CACHE_STATS_FILE ?? path.join(env.DATA_DIR, 'progress.json'),
-	CACHE_STATS_FILE: env.PROGRESS_FILE ?? path.join(env.DATA_DIR, 'cache-stats.json'),
+	PROGRESS_FILE: env.PROGRESS_FILE ?? path.join(env.DATA_DIR, 'progress.json'),
+	CACHE_STATS_FILE: env.CACHE_STATS_FILE ?? path.join(env.DATA_DIR, 'cache-stats.json'),
 	ASSETS_URL_BASE: env.ASSETS_URL_BASE ?? `${WEB_ORIGIN}/assets`,
 };
 
