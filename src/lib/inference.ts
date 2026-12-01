@@ -260,7 +260,11 @@ export async function infer(
 		/** Log the raw output from the neural network */
 		debug?: boolean;
 		input: { width: number; height: number; name: string; normalized: boolean };
-		output: { name: string; shape: ModelDetectionOutputShapes };
+		output: {
+			name: string;
+			shape: ModelDetectionOutputShapes;
+			layout?: 'box-major' | 'attribute-major';
+		};
 		abortSignal?: AbortSignal;
 	},
 	buffers: ArrayBuffer[],
@@ -307,16 +311,23 @@ export async function infer(
 		...(abortSignal ? { abortSignal } : {}),
 	});
 
-	const data = await runModel({
+	const output = await runModel({
 		model: session,
 		input: inputTensor,
 		settings: taskSettings,
 		debug,
 	});
 
-	console.debug('Inference finished', data);
+	console.debug('Inference finished', output.data);
 
-	const bbs = output2BB(taskSettings.output.shape, data, buffers.length, NUMCONF, abortSignal);
+	const bbs = output2BB(
+		taskSettings.output.shape,
+		output.data as Float32Array,
+		taskSettings.output.layout,
+		buffers.length,
+		NUMCONF,
+		abortSignal
+	);
 
 	const [boundingboxes, bestScores] = bbs;
 
@@ -345,7 +356,7 @@ export async function classify({
 
 	abortSignal?.throwIfAborted();
 
-	const scores = [...output.values()];
+	const scores = [...output.data.values()] as number[];
 
 	image.dispose();
 	return scores;
@@ -362,7 +373,7 @@ async function runModel({
 	settings: (typeof PROCEDURES)[
 		'classify' | 'inferBoundingBoxes']['input']['infer']['taskSettings'];
 	debug?: boolean;
-}): Promise<Float32Array> {
+}): Promise<ort.Tensor> {
 	const inputName = settings.input?.name ?? model.inputNames[0];
 	const outputName = settings.output?.name ?? model.outputNames[0];
 
@@ -370,11 +381,10 @@ async function runModel({
 	const outputTensor = await model.run({ [inputName]: input });
 
 	// TODO once we fixed the output name for all models, remove the ??
-	const output = (outputTensor[outputName] ?? outputTensor[model.outputNames[0]])
-		.data as Float32Array;
+	const output = outputTensor[outputName] ?? outputTensor[model.outputNames[0]];
 
 	if (debug) {
-		console.debug(`Finished inference, output is`, output);
+		console.debug(`Finished inference, output is`, output.data);
 	}
 
 	return output;

@@ -25,6 +25,21 @@ export const ModelDetectionOutputShape = type.or(
 	)
 );
 
+export const MODEL_DETECTION_OUTPUT_LAYOUTS = {
+	'box-major': {
+		help: 'chaque boîte est un bloc contigu de valeurs, par exemple: [x1 y1 w1 h1 x2 y2 w2 h2 ...]',
+	},
+	'attribute-major': {
+		help: 'chaque atome de la forme est une ligne contiguë de candidats, par exemple: [x1 x2 ... y1 y2 ... w1 w2 ... h1 h2 ...]',
+	},
+};
+
+export const ModelDetectionOutputLayout = type.or(
+	...entries(MODEL_DETECTION_OUTPUT_LAYOUTS).map(([key, { help }]) =>
+		type(`"${key}"`).describe(help, 'self')
+	)
+);
+
 export const ModelDetectionOutputShapes = ModelDetectionOutputShape.array();
 
 export const ModelInput = type({
@@ -59,6 +74,9 @@ export const ModelOutputBoundingBox = ModelOutputCommon.and({
 	],
 	shape: ModelDetectionOutputShapes.describe(
 		"Forme de sortie de chaque boîte englobante. Nécéssite obligatoirement d'avoir 'score'; 2 parmi 'cx', 'sx', 'ex', 'w'; et 2 parmi 'cy', 'sy', 'ey', 'h'. Si les boîtes contiennent d'autre valeurs, bien les mentionner avec '_', même quand c'est à la fin de la liste: cela permet de savoir quand on passe à la boîte suivante. Par exemple, [cx, cy, w, h, score, _] correspond à un modèle YOLO11"
+	),
+	layout: ModelDetectionOutputLayout.describe('Disposition de la couche de sortie').default(
+		'box-major'
 	),
 });
 

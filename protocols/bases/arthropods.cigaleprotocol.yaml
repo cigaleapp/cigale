@@ -48,7 +48,8 @@ metadata:
             disposition: 1CHW
           output:
             normalized: false
-            shape: [sx, sy, ex, ey, score, _]
+            shape: [cx, cy, w, h, score]
+            layout: attribute-major
           webgpuReady: false
         - name: ArthroNat+flatbug YOLO11 Large
           model: https://huggingface.co/edgaremy/arthropod-detector/resolve/main/yolo11l_ArthroNat%2Bflatbug.onnx?download=true
@@ -59,7 +60,8 @@ metadata:
             disposition: 1CHW
           output:
             normalized: false
-            shape: [sx, sy, ex, ey, score, _]
+            shape: [cx, cy, w, h, score]
+            layout: attribute-major
 
   species:
     type: enum
