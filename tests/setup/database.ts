@@ -18,7 +18,7 @@ import {
 
 setup.use({ storageState: { cookies: [], origins: [] }, opfsState: [] });
 
-setup('empty, basic', async ({ page }) => {
+setup('empty, basic', async ({ page, app }) => {
 	await goToProtocolManagement(page);
 	await importProtocol(page, 'protocols/examples/springtails.cigaleprotocol.yaml', (p) => {
 		p.updates = 'manual';
@@ -26,7 +26,22 @@ setup('empty, basic', async ({ page }) => {
 
 	await writeStates(page, 'empty.json');
 
-	await importResults(page, 'exports/correct.zip');
+	await newSession(page, { name: 'Testing session' });
+	await app.metadata.textbox('Code du site').fill('54');
+	await app.metadata.textbox('Code du site').blur();
+
+	await app.tabs.go('import');
+	await importPhotos({ page }, 'cyan.jpeg', 'leaf.jpeg', 'lil-fella.jpeg', 'with-exif-gps.jpeg');
+	await app.loading.wait();
+
+	await app.tabs.go('crop');
+	await app.loading.wait();
+
+	await app.tabs.go('classify');
+	await app.loading.wait();
+
+	const withexifgps = await app.db.image.byFilename('with-exif-gps.jpeg');
+	await app.db.metadata.set(withexifgps!.id, 'species', null);
 
 	// Prevent storing current session state in localStorage
 	await goHome(page);

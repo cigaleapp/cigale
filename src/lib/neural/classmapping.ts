@@ -39,6 +39,12 @@ export async function loadClassmapping(
 	})) {
 		i++;
 
+		if (line.error) {
+			throw new Error(`procesing of classmapping line ${line.index + 1} failed`, {
+				cause: line.error,
+			});
+		}
+
 		if (line.progressInFile) await options.onProgress(line.progressInFile, 1);
 
 		if (!line.parsed) {

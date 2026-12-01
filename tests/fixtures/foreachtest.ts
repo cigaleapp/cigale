@@ -32,6 +32,8 @@ export async function forEachTest(
 	use: () => Promise<void>,
 	info: TestInfo
 ) {
+	await context.grantPermissions(['local-network-access'], { origin: 'http://localhost:5173' });
+
 	if (opfsState) {
 		await restoreOPFSState(page, opfsState);
 	}

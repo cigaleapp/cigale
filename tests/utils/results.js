@@ -42,10 +42,13 @@ export async function importResults(page, filepath, { waitForLoading = true } = 
 /**
  * Exports the results of the analysis.
  * @param {Page} page
- * @param {{ cropPadding?: `${number}${"%"|"px"}`, kind?: 'metadata' | 'cropped' | 'full' }} options
+ * @param {{ cropPadding?: `${number}${"%"|"px"}`, kind?: 'metadata' | 'cropped' | 'full', saveAs?: FixturePaths.Absolute<FixturePaths.Any> }} options
  */
-export async function exportResults(page, { cropPadding = '0px', kind = 'cropped' } = {}) {
-	const saveAs = `tests/results/${nanoid()}.zip`;
+export async function exportResults(
+	page,
+	{ cropPadding = '0px', kind = 'cropped', saveAs: _saveAs } = {}
+) {
+	const saveAs = _saveAs ?? `tests/results/${nanoid()}.zip`;
 
 	const area = page.getByTestId('export-results');
 

@@ -45,7 +45,7 @@ export async function* httpStreamProcessLines<Schema extends Type>(
 				break;
 			}
 			case 'txt': {
-				object = undefined;
+				object = line.text;
 				break;
 			}
 			case 'json-lines': {
