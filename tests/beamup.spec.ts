@@ -15,7 +15,7 @@ testBasic.beforeEach(async ({ page, app, network }) => {
 	network.use(...beamup.handlers);
 
 	await app.tabs.go('protocols');
-	await importProtocol(page, 'examples/arthropods.light.cigaleprotocol.json', (protocol) => {
+	await importProtocol(page, 'protocols/examples/springtails.cigaleprotocol.yaml', (protocol) => {
 		protocol.updates = 'manual';
 		protocol.beamup = {
 			origin: beamup.ORIGIN,
