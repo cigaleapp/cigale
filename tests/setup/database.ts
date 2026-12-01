@@ -34,10 +34,15 @@ setup('empty, basic', async ({ page, app }) => {
 	await app.metadata.textbox('Code du transect').fill('202612012327GLB');
 	await app.metadata.textbox("Température à l'ombre").fill('24');
 	await app.metadata.textbox('Hauteur de la strate herbacée').fill('25');
-	await app.metadata.selectInCombobox('Point de départ', '0, 0');
-	await app.metadata.selectInCombobox("Point d'arrivée", '6, 7');
+	// await app.metadata.selectInCombobox('Point de départ', '0, 0');
+	// await app.metadata.selectInCombobox("Point d'arrivée", '6, 7');
 	await app.metadata.textbox('Distance parcourue').fill('67');
 	await app.metadata.selectInCombobox("Type d'appareil photo", 'Compact');
+
+	const session = await app.db.session.byName('Testing session');
+	await app.db.metadata.set(session!.id, 'start_at', { latitude: 0, longitude: 0 });
+	await app.db.metadata.set(session!.id, 'end_at', { latitude: 6, longitude: 7 });
+	await app.db.refresh();
 
 	await app.tabs.go('import');
 	await importPhotos({ page }, 'cyan.jpeg', 'leaf.jpeg', 'lil-fella.jpeg', 'with-exif-gps.jpeg');
