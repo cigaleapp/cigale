@@ -269,9 +269,10 @@ export async function app({ page }: { page: Page }, use: (fixture: AppFixture) =
 				async set(subjectId, key, value) {
 					const original =
 						(await getDatabaseRowById(page, 'Image', subjectId)) ??
-						(await getDatabaseRowById(page, 'Observation', subjectId));
+						(await getDatabaseRowById(page, 'Observation', subjectId)) ??
+						(await getDatabaseRowById(page, 'Session', subjectId));
 					if (!original) {
-						throw new Error(`Could not find image or observation with ID ${subjectId}`);
+						throw new Error(`Could not find image, observation or session with ID ${subjectId}`);
 					}
 
 					const isObservation = 'metadataOverrides' in original;

@@ -327,6 +327,7 @@ sessionMetadata:
     description: ''
     required: true
     mergeMethod: none
+    presentation: buttons
     options:
       - key: smartphone
         label: Smartphone
