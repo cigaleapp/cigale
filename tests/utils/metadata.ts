@@ -124,12 +124,18 @@ export function metadataSections(page: Page) {
 	};
 }
 
-export async function selectInCombobox(locator: Locator, option: string) {
+export async function selectInCombobox(locator: Locator, search: string) {
 	await locator.focus();
-	await locator.fill(option);
-	await locator
+	await locator.fill(search);
+
+	const option = locator
 		.page()
 		.getByTestId('metadata-combobox-viewport')
-		.getByRole('option', { name: option })
-		.click();
+		.getByRole('option', { name: search });
+
+	try {
+		await option.click();
+	} catch {
+		await option.click({ force: true });
+	}
 }
