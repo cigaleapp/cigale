@@ -7,17 +7,68 @@ import {
 	chooseFirstSession,
 	expectZipFiles,
 	exportResults,
-	galleryCard,
+	goToSessionPage,
 	importPhotos,
 	importResults,
 	loadingText,
 	mockUrl,
 	newSession,
 	setInferenceModels,
+	zipMutator,
 } from './utils/index.js';
 
+testBasic.beforeAll(async ({ page, app }) => {
+	await chooseFirstSession(page);
+
+	await goToSessionPage(page);
+	await app.metadata.textbox('Code du site').fill('54');
+	await app.metadata.textbox('Code du site').blur();
+	// await app.metadata.radio('Vent', 'Modéré').check({ force: true });
+
+	await app.tabs.go('results');
+
+	await exportResults(page, {
+		kind: 'full',
+		saveAs: 'exports/correct.zip',
+	});
+
+	const mutateZip = zipMutator('exports/correct.zip');
+
+	await exportResults(page, {
+		kind: 'cropped',
+		saveAs: 'exports/no-originals.zip',
+	});
+
+	await mutateZip('exports/no-analysis.zip', async (zip) => {
+		// Remove analysis.json from the zip
+		zip.remove('analysis.json');
+	});
+
+	await mutateZip('exports/invalid-json-analysis.zip', async (zip) => {
+		const analysis = zip.file('analysis.json');
+		if (!analysis) throw new Error('analysis.json not found in zip');
+		const content = await analysis.async('string');
+
+		zip.file('analysis.json', content.replace('{', ''));
+	});
+
+	await mutateZip('exports/wrong-protocol.zip', async (zip) => {
+		const analysis = zip.file('analysis.json');
+		if (!analysis) throw new Error('analysis.json not found in zip');
+		const content = await analysis.async('string');
+
+		zip.file(
+			'analysis.json',
+			content.replace(
+				'"protocol": "io.github.cigaleapp.examples.springtails"',
+				'"protocol": "io.github.cigaleapp.examples.springtails.wrong"'
+			)
+		);
+	});
+});
+
 test.describe('correct results.zip', () => {
-	test.beforeEach(async ({ page }) => {
+	test.beforeEach(async ({ page, app }) => {
 		await importResults(page, 'exports/correct.zip');
 	});
 
@@ -32,12 +83,7 @@ test.describe('correct results.zip', () => {
 	test('has the correct bounding boxes @webkit-no-parallelization', async ({ page, app }) => {
 		await app.tabs.go('crop');
 
-		/**
-		 *
-		 * @param {string} id
-		 * @param {number} count
-		 */
-		async function expectBoundingBoxesCount(id, count) {
+		async function expectBoundingBoxesCount(id: string, count: number) {
 			await assert(
 				page.locator(`[data-id='${id}']`).getByTestId('card-observation-bounding-box')
 			).toHaveCount(count);
@@ -289,6 +335,8 @@ test.describe('correct results.zip', () => {
 			/^Original\/\(Unknown\)_obs\d_4\.jpeg$/,
 		]);
 	});
+
+	// TODO: check session metadata
 });
 
 test.describe('missing original photos', () => {

@@ -6,6 +6,7 @@ import * as yauzl from 'yauzl-promise';
 
 import { FixturePaths } from '../filepaths.js';
 import {
+	absoluteFixturePath,
 	goToTab,
 	newSession,
 	pickFiles,
@@ -42,13 +43,13 @@ export async function importResults(page, filepath, { waitForLoading = true } = 
 /**
  * Exports the results of the analysis.
  * @param {Page} page
- * @param {{ cropPadding?: `${number}${"%"|"px"}`, kind?: 'metadata' | 'cropped' | 'full', saveAs?: FixturePaths.Absolute<FixturePaths.Any> }} options
+ * @param {{ cropPadding?: `${number}${"%"|"px"}`, kind?: 'metadata' | 'cropped' | 'full', saveAs?: FixturePaths.Any }} options
  */
 export async function exportResults(
 	page,
 	{ cropPadding = '0px', kind = 'cropped', saveAs: _saveAs } = {}
 ) {
-	const saveAs = _saveAs ?? `tests/results/${nanoid()}.zip`;
+	const saveAs = _saveAs ? absoluteFixturePath(_saveAs) : `tests/results/${nanoid()}.zip`;
 
 	const area = page.getByTestId('export-results');
 

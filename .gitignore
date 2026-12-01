@@ -89,3 +89,5 @@ ecosignal/
 /local/registry.json
 .vscode/settings.json
 /protocols/registry.json
+
+/tests/fixtures/exports/
