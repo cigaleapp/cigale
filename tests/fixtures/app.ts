@@ -272,15 +272,22 @@ export async function app({ page }: { page: Page }, use: (fixture: AppFixture) =
 						(await getDatabaseRowById(page, 'Observation', subjectId)) ??
 						(await getDatabaseRowById(page, 'Session', subjectId));
 					if (!original) {
-						throw new Error(`Could not find image, observation or session with ID ${subjectId}`);
+						throw new Error(
+							`Could not find image, observation or session with ID ${subjectId}`
+						);
 					}
 
+					const isSession = 'protocol' in original;
 					const isObservation = 'metadataOverrides' in original;
-					const subjectType = isObservation ? 'Observation' : 'Image';
 					const property = isObservation ? 'metadataOverrides' : 'metadata';
+					const subjectType = isSession
+						? 'Session'
+						: isObservation
+							? 'Observation'
+							: 'Image';
 
 					if (!key.includes('__')) {
-						key = `${lightProtocol.id}__${key}`;
+						key = `io.github.cigaleapp.examples.springtails__${key}`;
 					}
 
 					if (value === null) {

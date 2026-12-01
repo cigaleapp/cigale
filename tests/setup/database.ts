@@ -37,7 +37,7 @@ setup('empty, basic', async ({ page, app }) => {
 	// await app.metadata.selectInCombobox('Point de départ', '0, 0');
 	// await app.metadata.selectInCombobox("Point d'arrivée", '6, 7');
 	await app.metadata.textbox('Distance parcourue').fill('67');
-	await app.metadata.radio("Type d'appareil photo", 'Compact');
+	await app.metadata.radio("Type d'appareil photo", 'Compact').check({ force: true });
 
 	const session = await app.db.session.byName('Testing session');
 	await app.db.metadata.set(session!.id, 'start_at', { latitude: 0, longitude: 0 });
