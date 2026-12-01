@@ -29,6 +29,8 @@ setup('empty, basic', async ({ page, app }) => {
 	await newSession(page, { name: 'Testing session', goto: '' });
 	await app.metadata.textbox('Date de début', 'date').fill('2026-12-01');
 	await app.metadata.textbox('Date de début', 'time').fill('23:27:00');
+	await app.metadata.textbox('Date de début').blur();
+	await app.wait('500ms'); // for default computation to not override .fill() just after this
 	await app.metadata.textbox('Code du transect').fill('202612012327GLB');
 	await app.metadata.textbox("Température à l'ombre").fill('24');
 	await app.metadata.textbox('Hauteur de la strate herbacée').fill('25');
