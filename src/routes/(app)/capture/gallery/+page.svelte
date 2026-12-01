@@ -14,7 +14,7 @@
 	import CardMedia from '#lib/CardMedia.svelte';
 	import DebugOnly from '#lib/DebugOnly.svelte';
 	import DropdownMenu from '#lib/DropdownMenu.svelte';
-	import { errorMessage, plural } from '#lib/i18n.js';
+	import { plural } from '#lib/i18n.js';
 	import Lightbox from '#lib/Lightbox.svelte';
 	import LoadingScreen from '#lib/LoadingScreen.svelte';
 	import Logo from '#lib/Logo.svelte';
@@ -234,7 +234,7 @@
 			<LoadingScreen empty />
 		{/if}
 	{:catch error}
-		<LoadingScreen failure={errorMessage(error)} />
+		<LoadingScreen failure={error} />
 	{/await}
 </main>
 

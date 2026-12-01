@@ -4315,3 +4315,11 @@ msgstr ""
 #: src/routes/(app)/protocols/[id]/edit/metadata/[metadata]/options/+layout.svelte
 msgid "Impossible de créer l'option"
 msgstr ""
+
+#: src/lib/toasts.svelte.js
+msgid "Avertissement inattendu"
+msgstr ""
+
+#: src/routes/(app)/+layout.svelte
+msgid "Example error toast"
+msgstr ""

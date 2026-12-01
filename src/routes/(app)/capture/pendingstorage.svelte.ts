@@ -9,7 +9,6 @@ import { GPSHelper } from 'piexifjs';
 import { page } from '$app/state';
 import { generateId } from '#lib/database.js';
 import { getCurrentLocation } from '#lib/geolocation.js';
-import { errorMessage } from '#lib/i18n.js';
 import * as idb from '#lib/idb.svelte.js';
 import { imageFileId } from '#lib/images.js';
 import { processAudioFile } from '#lib/import/audio.svelte.js';
@@ -201,7 +200,7 @@ export class PendingStorage {
 			return name;
 		} catch (e) {
 			console.error('Could not save photo', e);
-			toasts.error(errorMessage(e, 'Impossible de sauvgarder la photo'));
+			toasts.error(e, 'Impossible de sauvgarder la photo');
 			if (!this.frozenCount) this.count--;
 		} finally {
 			await this.refreshCount();
@@ -221,7 +220,7 @@ export class PendingStorage {
 			}
 		} catch (e) {
 			console.error('Could not delete media', e);
-			// toasts.error(errorMessage(e, 'Impossible de supprimer le média'));
+			// toasts.error(e, 'Impossible de supprimer le média');
 		} finally {
 			await this.refreshCount();
 		}
@@ -284,7 +283,7 @@ export class PendingStorage {
 			} catch (error) {
 				hasErrors = true;
 				console.error("Couldn't process image file", file, error);
-				toasts.error(errorMessage(error, `Impossible d'importer ${file.name}`));
+				toasts.error(error, `Impossible d'importer ${file.name}`);
 			}
 
 			if (imported) {
