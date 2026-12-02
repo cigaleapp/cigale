@@ -1,0 +1,1 @@
+import{n as e}from"../chunks/COiEfhsA.js";import{Kt as t}from"../chunks/Dn9o--dJ.js";import{t as n}from"../chunks/DqsYa6P-.js";var r=e({load:()=>i});async function i(){return{db:await t()}}export{n as component,r as universal};
