@@ -122,7 +122,9 @@ export async function removeFromObservation({
 			const observation = await tx.objectStore('Observation').get(observationId);
 			if (!observation) throw new Error(`Observation ${observationId} not found`);
 			const remainingImages = observation.images.filter((id) => !imageIds?.includes(id));
-			const remainingSounds = observation.images.filter((id) => !soundIds?.includes(id));
+			const remainingSounds = (observation.sounds ?? []).filter(
+				(id) => !soundIds?.includes(id)
+			);
 
 			if (remainingImages.length === 0 && remainingSounds.length === 0) {
 				console.debug(
@@ -281,12 +283,15 @@ export function observationMetadata({ definitions, observation, medias, filterTy
 		definitions: definitions.filter((d) => !filterType || d.type === filterType),
 		observations: [],
 		medias: medias
-			.filter(({ id }) => observation.images.includes(id) || observation.sounds.includes(id))
+			.filter(
+				({ id }) =>
+					observation.images.includes(id) || observation.sounds?.includes(id)
+			)
 			.toSorted(
 				compareBy(({ id }) => {
 					const imageIndex = observation.images.indexOf(id);
 					if (imageIndex !== -1) return imageIndex;
-					return observation.sounds.indexOf(id);
+					return observation.sounds?.indexOf(id) ?? -1;
 				})
 			),
 	});

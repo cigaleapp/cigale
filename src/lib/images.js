@@ -512,6 +512,8 @@ if (import.meta.vitest) {
 		const images = [sampleImage('1', '1'), sampleImage('2', '1'), sampleImage('3', '2')];
 		const [img1, img2] = images;
 
+		_tablesState.Sound = [];
+
 		expect(mediasOfFile('1', images)).toEqual([img1, img2]);
 
 		_tablesState.Image = [];

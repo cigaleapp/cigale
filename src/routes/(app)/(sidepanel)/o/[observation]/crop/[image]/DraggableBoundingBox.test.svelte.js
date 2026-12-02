@@ -6,6 +6,7 @@ import { Zoom } from './zoom.svelte.js';
 describe('fittedImageRect', () => {
 	test('naturalWidth < naturalHeight', () => {
 		const rect = fittedImageRect(
+			'contain',
 			{
 				naturalWidth: 100,
 				naturalHeight: 200,
@@ -26,6 +27,7 @@ describe('fittedImageRect', () => {
 
 	test('naturalWidth > naturalHeight', () => {
 		const rect = fittedImageRect(
+			'contain',
 			{
 				naturalWidth: 200,
 				naturalHeight: 100,
@@ -46,6 +48,7 @@ describe('fittedImageRect', () => {
 
 	test('portrait image without zoom', () => {
 		const rect = fittedImageRect(
+			'contain',
 			{
 				naturalWidth: 100,
 				naturalHeight: 200,
@@ -68,6 +71,7 @@ describe('fittedImageRect', () => {
 
 	test('landscape image without zoom', () => {
 		const rect = fittedImageRect(
+			'contain',
 			{
 				naturalWidth: 200,
 				naturalHeight: 100,
@@ -90,6 +94,7 @@ describe('fittedImageRect', () => {
 
 	test('portrait image with zoom', () => {
 		const rect = fittedImageRect(
+			'contain',
 			{
 				naturalWidth: 100,
 				naturalHeight: 200,
@@ -117,6 +122,7 @@ describe('fittedImageRect', () => {
 
 	test('landscape image with zoom', () => {
 		const rect = fittedImageRect(
+			'contain',
 			{
 				naturalWidth: 200,
 				naturalHeight: 100,
@@ -144,6 +150,7 @@ describe('fittedImageRect', () => {
 
 	test('nonzero clientTop and clientLeft', () => {
 		const rect = fittedImageRect(
+			'contain',
 			{
 				naturalWidth: 200,
 				naturalHeight: 100,

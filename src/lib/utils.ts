@@ -486,6 +486,14 @@ if (import.meta.vitest) {
 		expect(splitFilenameOnExtension('file')).toEqual(['file', '']);
 		expect(splitFilenameOnExtension('file.tar.gz')).toEqual(['file', 'tar.gz']);
 	});
+
+	test('replaceLastExtensionOfFilename', () => {
+		expect(replaceLastExtensionOfFilename('file.txt', '.png')).toBe('file.png');
+		expect(replaceLastExtensionOfFilename('file.tar.gz', '.zip')).toBe('file.tar.zip');
+		expect(replaceLastExtensionOfFilename('archive.tar.gz', '.png')).toBe('archive.tar.png');
+		// A filename without any extension is fully replaced
+		expect(replaceLastExtensionOfFilename('file', '.txt')).toBe('.txt');
+	});
 }
 
 export type Comparator<T> = (a: T, b: T) => number;
@@ -1774,4 +1782,23 @@ export function isRegularNumber(value: number): boolean {
  */
 export function ensureRegularNumber<T>(value: number, fallback: T): number | T {
 	return isRegularNumber(value) ? value : fallback;
+}
+
+if (import.meta.vitest) {
+	const { test, expect } = import.meta.vitest;
+
+	test('isRegularNumber', () => {
+		expect(isRegularNumber(0)).toBe(true);
+		expect(isRegularNumber(42.5)).toBe(true);
+		expect(isRegularNumber(Number.NaN)).toBe(false);
+		expect(isRegularNumber(Infinity)).toBe(false);
+		expect(isRegularNumber(-Infinity)).toBe(false);
+	});
+
+	test('ensureRegularNumber', () => {
+		expect(ensureRegularNumber(42, 0)).toBe(42);
+		expect(ensureRegularNumber(Number.NaN, 0)).toBe(0);
+		expect(ensureRegularNumber(Infinity, 0)).toBe(0);
+		expect(ensureRegularNumber(-Infinity, 'fallback')).toBe('fallback');
+	});
 }
