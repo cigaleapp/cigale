@@ -7,10 +7,9 @@ import { ms } from 'convert';
 import { PerformanceMetricsCollector } from 'playwright-performance-metrics';
 
 import { assert, expect, test } from './fixtures.js';
-import { mockOPFSOnWebWorkers } from './utils/opfs.js';
 import { collectChromeDevtoolsTrace, emulateNetworkProfile } from './utils/performance.js';
 
-test.use({ storageState: { cookies: [], origins: [] }, opfsState: [] });
+test.use({ storageState: { cookies: [], origins: [] } });
 
 benchmark(`startup @blank`, {
 	async prepare({ page }) {
@@ -19,7 +18,6 @@ benchmark(`startup @blank`, {
 		});
 	},
 	async run({ app, page }) {
-		await mockOPFSOnWebWorkers(page);
 		await app.db.ready();
 		await assert(app.tabs.get('sessions')).toBeVisible({ timeout: ms('1min') });
 	},

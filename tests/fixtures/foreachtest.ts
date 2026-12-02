@@ -18,8 +18,9 @@ import {
 	mockPredownloadedModels,
 	mockProtocolSourceURL,
 	mockUrl,
+	restoreOPFS,
+	supportsOpfs,
 } from '#e2e/utils/index.js';
-import { mockOPFSOnWebWorkers, restoreOPFSState } from '#e2e/utils/opfs.ts';
 
 import _fullProtocol from '../../examples/arthropods.cigaleprotocol.json' with { type: 'json' };
 import lightProtocol from '../../examples/arthropods.light.cigaleprotocol.json' with { type: 'json' };
@@ -31,12 +32,17 @@ let collembolaClassifierModel: PredownloadedModel | null = null;
 let arthropodaDetectionModel: PredownloadedModel | null = null;
 
 export async function forEachTest(
-	{ page, context, app, opfsState }: PlaywrightTestArgs & PlaywrightTestOptions & ExtraTestArgs,
+	{
+		page,
+		context,
+		app,
+		storageState,
+	}: PlaywrightTestArgs & PlaywrightTestOptions & ExtraTestArgs,
 	use: () => Promise<void>,
 	info: TestInfo
 ) {
-	if (opfsState) {
-		await restoreOPFSState(page, opfsState);
+	if (storageState && !supportsOpfs(page)) {
+		await restoreOPFS(page, storageState);
 	}
 
 	await context.route('**/*', async (route) => {
@@ -136,7 +142,6 @@ export async function forEachTest(
 
 	if (!info.tags.includes('@blank')) {
 		await page.goto('./');
-		await mockOPFSOnWebWorkers(page);
 		await app.db.ready();
 	}
 
