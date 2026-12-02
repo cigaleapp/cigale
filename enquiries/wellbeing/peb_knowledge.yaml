@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../static/survey.schema.json
+key: peb_knowledge
+
+title: ''
+description: |
+  Veuillez indiquer dans quelle mesure vous êtes d'accord ou en désaccord avec l'énoncé suivant à l'aide de l'échelle ci-dessous :
+
+sections:
+  - key: peb_knowledge
+    questions: [peb_knowledge]
+
+questions:
+  peb_knowledge:
+    type: integer
+    required: true
+    label: |
+      "Le changement climatique est causé par les activités humaines et aura des conséquences largement négatives."
+    range: -5..5

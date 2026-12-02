@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../static/survey.schema.json
+
+key: identifier
+title: Identifiant
+
+sections:
+  - key: id
+    questions: [personal_code, email]
+
+questions:
+  personal_code:
+    type: string
+    required: true
+    label: Code personnel unique
+    regex: ^\d{2}\p{Upper}\p{Letter}{3}$
+    description: |
+      Afin de garantir votre anonymat, **nous vous demandons de créer un code personnel** qui vous servira tout au long de l'étude.
+
+      Votre code doit être composé comme ceci:
+
+      1. Les 2 chiffres du jour de votre naissance
+      1. La première lettre de votre prénom
+      1. Les trois premières lettres de votre ville de naissance
+
+      *Exemple*
+
+      - Jour de naissance : 14.
+      - Prénom : Marie.
+      - Ville de naissance : Saint-Girons
+
+      Code = 14MSA
+
+  email:
+    type: string
+    required: true
+    label: Addresse e-mail
+    regex: ^.+@.+$

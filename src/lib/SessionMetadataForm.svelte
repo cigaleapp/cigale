@@ -11,7 +11,7 @@
 	import Metadata from './Metadata.svelte';
 	import { resolveDefaults } from './metadata/defaults.js';
 	import { deleteMetadataValue, storeMetadataValue } from './metadata/storage.js';
-	import MetadataList from './MetadataList.svelte';
+	import MetadataForm from './MetadataForm.svelte';
 
 	interface Props {
 		session: DB.Session;
@@ -25,10 +25,6 @@
 
 	let { session, errors = new SvelteMap(), onmetadatachange }: Props = $props();
 	const protocol = $derived(tables.Protocol.getFromState(session.protocol));
-
-	const metadataDefs = $derived(
-		protocol ? tables.Metadata.state.filter((m) => protocol.sessionMetadata.includes(m.id)) : []
-	);
 
 	watch([() => refreshDefaults], () => {
 		void (async () => {
@@ -49,85 +45,35 @@
 </script>
 
 {#if protocol}
-	{#if metadataDefs.length === 0}
-		<div class="empty">
-			<Logo variant="empty" />
-			Aucune métadonnée à renseigner
-		</div>
-	{:else}
-		<form
-			class="metadata"
-			pw-testid="session-metadata"
-			class:loading={resolvingDefaults && refreshDefaults === 0}
-		>
-			<MetadataList
-				definitions={metadataDefs}
-				values={session.metadata}
-				groups={protocol.metadataGroups}
-				ordering={protocol.metadataOrder}
-			>
-				{#snippet children(def, value)}
-					<Metadata
-						requiredness="all"
-						options={undefined}
-						definition={def}
-						{value}
-						onvalidation={(messages) => {
-							if (messages.length > 0) {
-								errors.set(def.id, messages);
-							} else {
-								errors.delete(def.id);
-							}
-						}}
-						onchange={async ({ value: v, unit }) => {
-							if (dequal(v, value?.value) && unit === value?.unit) return;
+	<MetadataForm
+		bind:errors
+		disabled={resolvingDefaults && refreshDefaults === 0}
+		defs={protocol.sessionMetadata.map((id) => tables.Metadata.getFromState(id)!)}
+		values={session.metadata}
+		groups={protocol.metadataGroups}
+		ordering={protocol.metadataOrder}
+		onmetadatachange={async (metadataId, value, unit) => {
+			if (value !== undefined) {
+				await storeMetadataValue({
+					db: databaseHandle(),
+					manuallyModified: true,
+					subjectId: session.id,
+					sessionId: session.id,
+					metadataId,
+					value,
+					unit,
+				});
+			} else {
+				await deleteMetadataValue({
+					db: databaseHandle(),
+					subjectId: session.id,
+					sessionId: session.id,
+					metadataId,
+				});
+			}
 
-							if (v !== undefined) {
-								await storeMetadataValue({
-									db: databaseHandle(),
-									manuallyModified: true,
-									subjectId: session.id,
-									sessionId: session.id,
-									metadataId: def.id,
-									value: v,
-									unit,
-								});
-							} else {
-								await deleteMetadataValue({
-									db: databaseHandle(),
-									subjectId: session.id,
-									sessionId: session.id,
-									metadataId: def.id,
-								});
-							}
-
-							refreshDefaults++;
-							onmetadatachange?.();
-						}}
-					/>
-				{/snippet}
-			</MetadataList>
-		</form>
-	{/if}
+			refreshDefaults++;
+			onmetadatachange?.();
+		}}
+	/>
 {/if}
-
-<style>
-	.empty {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 1rem;
-		margin: 3rem 0;
-
-		--size: 5rem; /* Logo size */
-	}
-
-	form {
-		--metadata-list-gap: 2em;
-
-		&.loading {
-			pointer-events: none;
-			opacity: 0.75;
-		}
-	}
-</style>

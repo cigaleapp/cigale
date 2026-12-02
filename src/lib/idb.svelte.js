@@ -17,7 +17,7 @@ export const previewingPrNumber =
 	import.meta.env.previewingPrNumber === 'null' ? null : import.meta.env.previewingPrNumber;
 
 export const databaseName = previewingPrNumber ? `previews/pr-${previewingPrNumber}` : 'database';
-export const databaseRevision = 21;
+export const databaseRevision = 22;
 
 const profile = profiler('Database');
 
@@ -43,6 +43,8 @@ export const _tablesState = $state({
 	Session: [],
 	Account: [],
 	CustomNeuralNetwork: [],
+	Questionnaire: [],
+	QuestionnaireAnswers: [],
 });
 
 /**
