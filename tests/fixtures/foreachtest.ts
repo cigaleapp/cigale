@@ -15,7 +15,6 @@ import {
 	defineNavigatorProperties,
 	dumpDatabase,
 	getPredownloadedModel,
-	mockOPFSOnWebWorkers,
 	mockPredownloadedModels,
 	mockProtocolSourceURL,
 	mockUrl,
@@ -143,9 +142,6 @@ export async function forEachTest(
 
 	if (!info.tags.includes('@blank')) {
 		await page.goto('./');
-		if (!supportsOpfs(page)) {
-			await mockOPFSOnWebWorkers(page);
-		}
 		await app.db.ready();
 	}
 
