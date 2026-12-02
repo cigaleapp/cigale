@@ -9,7 +9,6 @@ import {
 	expectZipFiles,
 	exportResults,
 	fixtureExists,
-	goHome,
 	goToSessionPage,
 	importPhotos,
 	importResults,
@@ -80,7 +79,7 @@ testBasic.beforeEach(async ({ page, app }) => {
 });
 
 test.describe('correct results.zip', () => {
-	test.beforeEach(async ({ page, app }) => {
+	test.beforeEach(async ({ page }) => {
 		await importResults(page, 'exports/correct.zip');
 	});
 

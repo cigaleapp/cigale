@@ -12,7 +12,6 @@ import {
 	goToProtocolManagement,
 	importPhotos,
 	importProtocol,
-	importResults,
 	newSession,
 } from '../utils/index.js';
 
@@ -43,6 +42,7 @@ setup('empty, basic', async ({ page, app }) => {
 	const session = await app.db.session.byName('Testing session');
 	await app.db.metadata.set(session!.id, 'start_at', { latitude: 0, longitude: 0 });
 	await app.db.metadata.set(session!.id, 'end_at', { latitude: 6, longitude: 7 });
+	await app.db.metadata.set(session!.id, 'camera_type', 'compact');
 	await app.db.refresh();
 
 	await app.tabs.go('import');

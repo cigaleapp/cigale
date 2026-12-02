@@ -242,7 +242,7 @@ test('lists installed protocols alongside protocols from the registries', async 
 
 	// The protocol installed in the storage state
 	await expect(
-		list.getByRole('listitem').filter({ hasText: 'Example: arthropodes (lightweight)' }),
+		list.getByRole('listitem').filter({ hasText: 'Collemboles (exemple)' }),
 	).toBeVisible();
 
 	// Uninstalled protocols from the registry, with an install button
@@ -262,8 +262,8 @@ test('lists installed protocols alongside protocols from the registries', async 
 
 	// Uninstalled protocols are below the « Non installés » divider
 	await expect(list.getByRole('heading', { name: 'Non installés' })).toBeVisible();
-	// No base protocol is installed yet, so no « Bases » divider
-	await expect(list.getByRole('heading', { name: 'Bases' })).toHaveCount(0);
+	// The installed protocol's base dependencies are listed under the « Bases » divider
+	await expect(list.getByRole('heading', { name: 'Bases' })).toBeVisible();
 });
 
 test('installs a protocol from the registry, including its external enum options', async ({

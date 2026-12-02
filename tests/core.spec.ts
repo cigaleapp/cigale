@@ -4,8 +4,7 @@ import type { FixturePaths } from './filepaths.js';
 import type * as SvelteTypes from '$app/types';
 
 import { ArkErrors } from 'arktype';
-
-import lightweightProtocol from '../examples/arthropods.light.cigaleprotocol.json' with { type: 'json' };
+import { parse as parseYAML } from 'yaml';
 import { Analysis } from '../src/lib/schemas/exports.js';
 import { IssueCreatorRequest } from '../src/lib/schemas/issue-creator.js';
 import { withParallelism } from './annotations.js';
@@ -185,7 +184,7 @@ test('can import a protocol via /protocols/import/url', async ({ page, app, cont
 	const protocolUrl = 'https://example.com/kitchensink.yaml';
 	await mockProtocolSourceURL(page, context, protocolUrl, {
 		body: await readFile(
-			path.join(import.meta.dirname, '..', 'examples', 'kitchensink.cigaleprotocol.yaml'),
+			path.join(import.meta.dirname, '..', 'protocols', 'kitchensink.cigaleprotocol.yaml'),
 			'utf8'
 		),
 	});
@@ -207,7 +206,8 @@ test('can import a protocol via /protocols/import/url', async ({ page, app, cont
 
 	await app.path.wait('/protocols');
 
-	await assert(page.getByTestId('protocols-list').getByRole('listitem')).toHaveCount(2);
+	// The 3 protocols from the storage state (springtails + its 2 bases) + kitchensink
+	await assert(page.getByTestId('protocols-list').getByRole('listitem')).toHaveCount(4);
 	await assert(
 		page
 			.getByRole('listitem')
@@ -216,11 +216,18 @@ test('can import a protocol via /protocols/import/url', async ({ page, app, cont
 	await assert(
 		page
 			.getByRole('listitem')
-			.filter({ has: page.getByRole('heading', { name: lightweightProtocol.name }) })
+			.filter({ has: page.getByRole('heading', { name: 'Collemboles (exemple)' }) })
 	).toBeVisible();
 });
 
 testBasic('can send a bug report', async ({ page, app, context }) => {
+	const springtailsProtocol = parseYAML(
+		await readFile(
+			path.join(import.meta.dirname, '..', 'protocols', 'examples', 'springtails.cigaleprotocol.yaml'),
+			'utf8'
+		)
+	) as { id: string };
+
 	let requestBody: undefined | typeof IssueCreatorRequest.inferIn;
 
 	await mockUrl(page, context, 'https://mkissue.cigale.gwen.works/**', async (route) => {
@@ -264,10 +271,10 @@ testBasic('can send a bug report', async ({ page, app, context }) => {
 			Protocol: assert.stringMatching(
 				// Version number depends on what was captured in the database dump
 				// TODO: use RegExp.escape once available (ie when VSCode ships with Node 24 ?? or something. Bun has it already, idk if it would work in CI yet)
-				new RegExp(`^${lightweightProtocol.id.replaceAll('.', '\\.')} v\\d+$`)
+				new RegExp(`^${springtailsProtocol.id.replaceAll('.', '\\.')} v\\d+$`)
 			),
 			'Loaded objects': assert.stringMatching(
-				/^4 observations, 4 images, 1 sessions, \d+ metadatas, 1 protocols$/
+				/^4 observations, 4 images, 1 sessions, \d+ metadatas, 3 protocols$/
 			),
 		}),
 	} satisfies typeof requestBody);

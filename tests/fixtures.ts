@@ -19,7 +19,7 @@ import { onnxmodels } from './fixtures/onnxmodels.js';
 import { tempfiles } from './fixtures/tempfiles.js';
 import type { PlaywrightBuiltinFixtures } from './utils/types.js';
 
-export type ExtraTestArgs = {
+type ExtraTestArgs = {
 	forEachTest: void;
 	app: AppFixture;
 	tempfiles: TempFilesFixture;

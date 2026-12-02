@@ -124,7 +124,7 @@ export function metadataSections(page: Page) {
 	};
 }
 
-export async function selectInCombobox(locator: Locator, search: string) {
+async function selectInCombobox(locator: Locator, search: string) {
 	await locator.focus();
 	await locator.fill(search);
 

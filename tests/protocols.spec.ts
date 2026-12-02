@@ -543,7 +543,7 @@ location:
 		),
 	};
 
-	await importProtocol(page, 'examples/kitchensink.cigaleprotocol.yaml', (p) => {
+	await importProtocol(page, 'protocols/kitchensink.cigaleprotocol.yaml', (p) => {
 		p.id = 'com.example.sidecars';
 		p.name = 'With sidecars';
 

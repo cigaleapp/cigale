@@ -13,7 +13,6 @@ import {
 	importProtocol,
 	newSession,
 	pickFiles,
-	setInferenceModels,
 	switchSession,
 } from './utils/index.js';
 
@@ -134,7 +133,7 @@ test('changing session info saves in the database', async ({ page, app }) => {
 test('can change protocol of session', async ({ page, app }) => {
 	await app.settings.set({ debugMode: false });
 	await goToProtocolManagement(page);
-	await importProtocol(page, 'examples/kitchensink.cigaleprotocol.yaml');
+	await importProtocol(page, 'protocols/kitchensink.cigaleprotocol.yaml');
 	await newSession(page, { name: 'Test' });
 
 	await page.getByTestId('goto-current-session').click();

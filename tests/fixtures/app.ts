@@ -29,6 +29,8 @@ import {
 	waitForRoute,
 } from '#e2e/utils/index.js';
 
+const springtailsProtocolId = 'io.github.cigaleapp.examples.springtails';
+
 // type RemoveNamespace<Key extends `io.github.cigaleapp.examples.springtails__${string}`> =
 // 	Key extends `io.github.cigaleapp.examples.springtails__${infer Rest}` ? Rest : never;
 
@@ -217,7 +219,7 @@ export async function app({ page }: { page: Page }, use: (fixture: AppFixture) =
 					image,
 					imageId,
 					observation: obs,
-					protocolId = lightProtocol.id,
+					protocolId = springtailsProtocolId,
 				}) {
 					let object:
 						undefined | IDBDatabaseType['Image' | 'Observation' | 'Session']['value'];
@@ -285,7 +287,7 @@ export async function app({ page }: { page: Page }, use: (fixture: AppFixture) =
 							: 'Image';
 
 					if (!key.includes('__')) {
-						key = `io.github.cigaleapp.examples.springtails__${key}`;
+						key = `${springtailsProtocolId}__${key}`;
 					}
 
 					if (value === null) {

@@ -58,10 +58,10 @@ testBasic('can export to a DarwinCore Archive', async ({ page, app }) => {
 			],
 		};
 
-		if (p.sessionMetadata.prospection_distance.type !== 'float')
-			throw 'prospection_distance is not float';
+		if (p.sessionMetadata.distance.type !== 'float')
+			throw 'distance is not float';
 
-		p.sessionMetadata.prospection_distance.darwincore = {
+		p.sessionMetadata.distance.darwincore = {
 			value: 'dwc:sampleSizeValue',
 			unit: 'dwc:sampleSizeUnit',
 		};
@@ -71,7 +71,7 @@ testBasic('can export to a DarwinCore Archive', async ({ page, app }) => {
 	await chooseFirstSession(page);
 	await goToSessionPage(page);
 
-	await app.metadata.textbox('Distance de prospection').fill('1312');
+	await app.metadata.textbox('Distance parcourue').fill('1312');
 
 	await app.tabs.go('results');
 
