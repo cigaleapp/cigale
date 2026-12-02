@@ -15,11 +15,13 @@ import {
 	defineNavigatorProperties,
 	dumpDatabase,
 	getPredownloadedModel,
+	mockOPFSOnWebWorkers,
 	mockPredownloadedModels,
 	mockProtocolSourceURL,
 	mockUrl,
+	restoreOPFS,
+	supportsOpfs,
 } from '#e2e/utils/index.js';
-import { mockOPFSOnWebWorkers, restoreOPFS, supportsOpfs } from '#e2e/utils/opfs.js';
 
 import _fullProtocol from '../../examples/arthropods.cigaleprotocol.json' with { type: 'json' };
 import lightProtocol from '../../examples/arthropods.light.cigaleprotocol.json' with { type: 'json' };

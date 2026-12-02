@@ -5,12 +5,11 @@ import type { RemovePrefix } from '#lib/utils.js';
 
 import { expect } from '@playwright/test';
 
-import { collectOPFSState, supportsOpfs } from '#e2e/utils/opfs.js';
-
 import lightProtocol from '../../examples/arthropods.light.cigaleprotocol.json' with { type: 'json' };
 import { FixturePaths } from '../filepaths.js';
 import { exampleProtocol, test as setup } from '../fixtures.js';
 import {
+	collectOPFSState,
 	confirmDeletionModal,
 	goHome,
 	goToProtocolManagement,
@@ -18,6 +17,7 @@ import {
 	importProtocol,
 	importResults,
 	newSession,
+	supportsOpfs,
 } from '../utils/index.js';
 
 setup.use({ storageState: { cookies: [], origins: [] } });
