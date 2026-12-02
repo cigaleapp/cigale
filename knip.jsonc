@@ -21,7 +21,7 @@
 		"caniuse-lite",
 		"@electron-forge/publisher-github",
 	],
-	"ignoreUnresolved": ["#lib/../../bun.lock?raw"],
+	"ignoreUnresolved": ["#lib/../../bun.lock?raw", "#e2e/../src/lib/accounts/ecosignal.js"],
 	"entry": [
 		"scripts/issue-creator-server.ts",
 		"scripts/issue-creator-discord-bot.ts",
