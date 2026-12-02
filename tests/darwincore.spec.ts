@@ -9,7 +9,18 @@ import { chooseFirstSession } from './utils/sessions.js';
 
 testBasic('can export to a DarwinCore Archive', async ({ page, app }) => {
 	await app.tabs.go('protocols');
-	await importProtocol(page, 'examples/arthropods.light.cigaleprotocol.json', (p) => {
+
+	await importProtocol(page, 'protocols/bases/springtails.cigaleprotocol.yaml', (p) => {
+		if (p.metadata.species.type !== 'enum') throw 'species is not enum';
+
+		p.metadata.species.darwincore = {
+			key: 'dwc:acceptedNameUsageID',
+			label: 'dwc:scientificName',
+			image: 'expl:image',
+		};
+	});
+
+	await importProtocol(page, 'protocols/examples/springtails.cigaleprotocol.yaml', (p) => {
 		p.darwincore = {
 			eml: { language: 'en', title: 'Example protocol', license: 'CC-BY-SA 4.0' },
 			namespaces: { expl: 'https://example.com/fields/' },
@@ -47,13 +58,10 @@ testBasic('can export to a DarwinCore Archive', async ({ page, app }) => {
 			],
 		};
 
-		p.metadata[`${p.id}__species`].darwincore = {
-			key: 'dwc:acceptedNameUsageID',
-			label: 'dwc:scientificName',
-			image: 'expl:image',
-		};
+		if (p.sessionMetadata.prospection_distance.type !== 'float')
+			throw 'prospection_distance is not float';
 
-		p.sessionMetadata[`${p.id}__prospection_distance`].darwincore = {
+		p.sessionMetadata.prospection_distance.darwincore = {
 			value: 'dwc:sampleSizeValue',
 			unit: 'dwc:sampleSizeUnit',
 		};

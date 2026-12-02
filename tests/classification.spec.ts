@@ -18,6 +18,12 @@ import {
 } from './utils/index.js';
 import { controlOrMeta } from './utils/keyboard.js';
 
+const SPECIES_NAME_TO_COLXR_ID = {
+	'Entomobrya muscorum': '6FF55',
+	'Allacma fusca': '65VFB',
+	'Dicyrtomina saundersi': '6CSXH',
+} as const;
+
 test('allows cancelling classification of an observation', issue(430), async ({ page, app }) => {
 	await newSession(page);
 	await app.tabs.go('import');
@@ -48,25 +54,19 @@ test.describe('full-screen classification view', pr(1071), () => {
 	test.beforeEach(async ({ page, app }) => {
 		await page.setViewportSize({ width: 1280, height: 800 });
 
-		const speciesOfLilFella = lightweightProtocol.metadata[
-			'io.github.cigaleapp.arthropods.example.light__species'
-		].options.find((o) => o.label === 'Entomobrya muscorum')!;
+		await page.evaluate(async () => {
+			// https://www.gbif.org/taxon/6FF55
+			const option = await window.DB.get(
+				'MetadataOption',
+				`io.github.cigaleapp.base.springtails__species:6FF55`
+			);
 
-		await page.evaluate(
-			async ([key]) => {
-				const option = await window.DB.get(
-					'MetadataOption',
-					`io.github.cigaleapp.arthropods.example.light__species:${key}`
-				);
-
-				window.DB.put('MetadataOption', {
-					...option!,
-					description:
-						"A test description to test stuff out woooo here's some **markdown**. I hope you get rendered into a <strong> HTML tag buddy! See you soon in a expect() call down there :p",
-				});
-			},
-			[speciesOfLilFella.key]
-		);
+			window.DB.put('MetadataOption', {
+				...option!,
+				description:
+					"A test description to test stuff out woooo here's some **markdown**. I hope you get rendered into a <strong> HTML tag buddy! See you soon in a expect() call down there :p",
+			});
+		});
 
 		await chooseFirstSession(page);
 		await setInferenceModels(page, {
@@ -192,7 +192,7 @@ test.describe('full-screen classification view', pr(1071), () => {
 			test.describe('can change the selected option', () => {
 				async function assertValueInDB(
 					app: AppFixture,
-					expectedOptionLabel: string,
+					expectedLabel: keyof typeof SPECIES_NAME_TO_COLXR_ID,
 					/** between 0 and 100 */
 					confidencePercentage: number
 				) {
@@ -201,14 +201,11 @@ test.describe('full-screen classification view', pr(1071), () => {
 						observation: 'lil-fella',
 					});
 
-					const expectedOption = lightweightProtocol.metadata[
-						'io.github.cigaleapp.arthropods.example.light__species'
-					].options.find((o) => o.label === expectedOptionLabel)!;
-
-					expect(species).toBe(expectedOption.key);
+					expect(species).toBe(SPECIES_NAME_TO_COLXR_ID[expectedLabel]);
 
 					const confidence = (await app.db.observation.byLabel('lil-fella'))
-						?.metadataOverrides[`${lightweightProtocol.id}__species`]?.confidence;
+						?.metadataOverrides[`io.github.cigaleapp.base.springtails__species`]
+						?.confidence;
 
 					if (confidence === undefined)
 						throw new Error('Missing confidence value in database');

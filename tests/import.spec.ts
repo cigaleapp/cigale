@@ -5,8 +5,11 @@ import { issue } from './annotations.js';
 import { assert, expect, test, testBasic } from './fixtures.js';
 import {
 	chooseFirstSession,
+	deleteSession,
 	expectZipFiles,
 	exportResults,
+	fixtureExists,
+	goHome,
 	goToSessionPage,
 	importPhotos,
 	importResults,
@@ -17,13 +20,20 @@ import {
 	zipMutator,
 } from './utils/index.js';
 
-testBasic.beforeAll(async ({ page, app }) => {
+testBasic.beforeEach(async ({ page, app }) => {
+	if (
+		fixtureExists('exports/correct.zip') &&
+		fixtureExists('exports/invalid-json-analysis.zip') &&
+		fixtureExists('exports/no-analysis.zip') &&
+		fixtureExists('exports/no-originals.zip') &&
+		fixtureExists('exports/wrong-protocol.zip')
+	) {
+		return;
+	}
+
 	await chooseFirstSession(page);
 
 	await goToSessionPage(page);
-	await app.metadata.textbox('Code du site').fill('54');
-	await app.metadata.textbox('Code du site').blur();
-	// await app.metadata.radio('Vent', 'Modéré').check({ force: true });
 
 	await app.tabs.go('results');
 
@@ -65,6 +75,8 @@ testBasic.beforeAll(async ({ page, app }) => {
 			)
 		);
 	});
+
+	await deleteSession(page, 'Testing session');
 });
 
 test.describe('correct results.zip', () => {

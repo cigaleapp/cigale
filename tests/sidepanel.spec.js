@@ -109,7 +109,7 @@ testKitchensink(
 testBasic('does not show technical metadata ', async ({ page, app }) => {
 	await initialize({ page, app });
 	await assert(
-		page.getByText('io.github.cigaleapp.arthropods.example__crop', { exact: true })
+		page.getByText('io.github.cigaleapp.base.springtails__crop', { exact: true })
 	).toBeHidden();
 });
 

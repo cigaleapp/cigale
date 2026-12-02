@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 // TODO: remove once we get on Node >=25
 import 'urlpattern-polyfill';
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { ms } from 'convert';
@@ -555,6 +555,13 @@ export function absoluteFixturePath(pathname) {
  */
 export function absoluteFixtureFilepath(pathname) {
 	return path.join(path.resolve(import.meta.dirname), '../..', FixturePaths.root, pathname);
+}
+
+/**
+ * @param {FixturePaths.Any} pathname
+ */
+export function fixtureExists(pathname) {
+	return existsSync(absoluteFixtureFilepath(pathname));
 }
 
 /**

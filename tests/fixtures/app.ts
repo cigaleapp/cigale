@@ -29,15 +29,13 @@ import {
 	waitForRoute,
 } from '#e2e/utils/index.js';
 
-import lightProtocol from '../../examples/arthropods.light.cigaleprotocol.json' with { type: 'json' };
+// type RemoveNamespace<Key extends `io.github.cigaleapp.examples.springtails__${string}`> =
+// 	Key extends `io.github.cigaleapp.examples.springtails__${infer Rest}` ? Rest : never;
 
-type RemoveNamespace<Key extends `io.github.cigaleapp.arthropods.example.light__${string}`> =
-	Key extends `io.github.cigaleapp.arthropods.example.light__${infer Rest}` ? Rest : never;
-
-type RemoveSuffix<
-	Suffix extends string,
-	Subject extends `${string}${Suffix}`,
-> = Subject extends `${infer S}${Suffix}` ? S : never;
+// type RemoveSuffix<
+// 	Suffix extends string,
+// 	Subject extends `${string}${Suffix}`,
+// > = Subject extends `${infer S}${Suffix}` ? S : never;
 
 type Autocomplete<Suggestions extends string> = Suggestions | (string & {});
 
@@ -111,7 +109,7 @@ export type AppFixture = {
 				/** The image/observation's ID  */
 				subjectId: string,
 				/** The metadata key. If not namespaced, it'll be namespaced to the lightweight protocol's id */
-				key: RemoveNamespace<keyof typeof lightProtocol.metadata> | (string & {}),
+				key: string,
 				/** The new value to set it as. Use null to remove the value  */
 				value: null | RuntimeValue | { confidence: number; value?: RuntimeValue }
 			): Promise<void>;

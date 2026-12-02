@@ -283,7 +283,7 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 				metadata: ['should_come_from_parent2', 'crop'],
 			},
 			{
-				from: 'io.github.cigaleapp.arthropods.example.light',
+				from: 'io.github.cigaleapp.base.springtails',
 				metadataGroups: ['taxonomy'],
 				sessionMetadata: ['prospection_duration'],
 			},

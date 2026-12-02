@@ -16,7 +16,7 @@ import { controlOrMeta } from './utils/keyboard.js';
  * @import { AppFixture } from './fixtures/app.js';
  */
 
-const CROP_METADATA_ID = `${exampleProtocol.id}__crop`;
+const CROP_METADATA_ID = `io.github.cigaleapp.base.springtails__crop`;
 
 test.describe('Cropper view', () => {
 	test.use({

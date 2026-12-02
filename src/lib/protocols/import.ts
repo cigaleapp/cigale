@@ -12,10 +12,11 @@ import {
 	MetadataEnumVariant,
 	MetadataGroup,
 	MetadataInDatabase,
+	removeNamespaceFromMetadataId,
 } from '#lib/schemas/metadata.js';
 import { ExportedProtocol } from '#lib/schemas/protocols.js';
 import { recomputeSearchIndex } from '#lib/search.ts';
-import { entries, mapKeys, parseYAMLorJSON, progressSplitter } from '#lib/utils.ts';
+import { entries, mapKeys, parseYAMLorJSON, progressSplitter, unique } from '#lib/utils.ts';
 
 class DependsOnOtherProtocolError extends Error {
 	constructor(public protocolIds: string[]) {
@@ -101,18 +102,18 @@ async function importSingleProtocol(
 	const { metadataGroups, importedMetadata, importedSessionMetadata } =
 		await resolveImportedItems(db, manifest);
 
-	const allMetadataKeys = [...metadatas.keys(), ...importedMetadata, ...importedSessionMetadata];
+	const allMetadataKeys = [...importedMetadata, ...importedSessionMetadata, ...metadatas.keys()];
 
 	const sessionMetadataKeys = [
-		...Object.keys(manifest.sessionMetadata ?? {}).map(namespaced),
 		...importedSessionMetadata,
+		...Object.keys(manifest.sessionMetadata ?? {}).map(namespaced),
 	];
 
 	await progress.phase('protocol', 1);
 	await storeProtocol(db, manifest, {
 		metadataGroups,
-		metadata: allMetadataKeys,
-		sessionMetadata: sessionMetadataKeys,
+		metadata: unique(allMetadataKeys, removeNamespaceFromMetadataId),
+		sessionMetadata: unique(sessionMetadataKeys, removeNamespaceFromMetadataId),
 		metadataOrder: manifest.metadataOrder?.map(namespaced) ?? allMetadataKeys,
 	});
 

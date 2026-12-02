@@ -1,14 +1,9 @@
 import { mkdir, rm } from 'node:fs/promises';
-import type { ExtraTestArgs } from '#e2e/fixtures.ts';
+import type { AllFixtures } from '#e2e/fixtures.ts';
 import type { PredownloadedModel } from '#e2e/utils/index.js';
 import type { ExportedProtocol } from '#lib/schemas/protocols.js';
 
-import {
-	type PlaywrightTestArgs,
-	type PlaywrightTestOptions,
-	type PlaywrightWorkerArgs,
-	type TestInfo,
-} from '@playwright/test';
+import { type PlaywrightWorkerArgs, type TestInfo } from '@playwright/test';
 
 import { parseNavigatorDefineAnnotations } from '#e2e/annotations.js';
 import {
@@ -28,11 +23,15 @@ const fullProtocol = _fullProtocol as (typeof ExportedProtocol)['inferIn'];
 let preloadedModels: PredownloadedModel[] = [];
 
 export async function forEachTest(
-	{ page, context, app, opfsState }: PlaywrightTestArgs & PlaywrightTestOptions & ExtraTestArgs,
+	{ page, context, browserName, app, opfsState }: AllFixtures,
 	use: () => Promise<void>,
 	info: TestInfo
 ) {
-	await context.grantPermissions(['local-network-access'], { origin: 'http://localhost:5173' });
+	if (browserName === 'chromium') {
+		await context.grantPermissions(['local-network-access'], {
+			origin: 'http://localhost:5173',
+		});
+	}
 
 	if (opfsState) {
 		await restoreOPFSState(page, opfsState);
