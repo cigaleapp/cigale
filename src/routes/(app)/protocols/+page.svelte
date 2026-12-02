@@ -1,13 +1,13 @@
 <script>
 	import { fade } from 'svelte/transition';
 
+	import ButtonSecondary from '#lib/ButtonSecondary.svelte';
+	import { plural } from '#lib/i18n.js';
+	import { tables } from '#lib/idb.svelte.js';
+	import { promptAndImportProtocol } from '#lib/protocols.js';
+	import { toasts } from '#lib/toasts.svelte.js';
 	import IconCreate from '~icons/ri/add-circle-line';
 	import IconImport from '~icons/ri/download-2-line';
-	import ButtonSecondary from '$lib/ButtonSecondary.svelte';
-	import { plural } from '$lib/i18n';
-	import { tables } from '$lib/idb.svelte.js';
-	import { promptAndImportProtocol } from '$lib/protocols';
-	import { toasts } from '$lib/toasts.svelte';
 
 	import TopbarBack from '../TopbarBack.svelte';
 	import ModalCreateProtocol from './ModalCreateProtocol.svelte';
@@ -49,7 +49,7 @@
 						onInput: signals.loadingStarted,
 						importProtocol: data.swarpc.importProtocol,
 					})
-						.catch((e) => toasts.error(e))
+						.catch((e) => toasts.error(null, e))
 						.then((ps) => {
 							if (!ps || typeof ps === 'string' || ps.length === 0) return;
 							if (ps.length === 1)

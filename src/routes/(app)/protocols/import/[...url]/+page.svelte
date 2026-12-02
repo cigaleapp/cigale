@@ -1,11 +1,11 @@
 <script>
+	import HighlightHostname from '#lib/HighlightHostname.svelte';
+	import { tables } from '#lib/idb.svelte.js';
+	import ModalConfirm from '#lib/ModalConfirm.svelte';
+	import { goto } from '#lib/paths.js';
+	import { toasts } from '#lib/toasts.svelte.js';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import HighlightHostname from '$lib/HighlightHostname.svelte';
-	import { tables } from '$lib/idb.svelte.js';
-	import ModalConfirm from '$lib/ModalConfirm.svelte';
-	import { goto } from '$lib/paths';
-	import { toasts } from '$lib/toasts.svelte.js';
 
 	const { swarpc } = $derived(page.data);
 
@@ -24,7 +24,9 @@
 
 	let openModal = $state();
 
-	afterNavigate(() => {
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		if (openModal && toImport && !importing) {
 			openModal();
 		}
@@ -45,7 +47,7 @@
 		const raw = await fetch(toImport)
 			.then((res) => res.text())
 			.catch((e) => {
-				toasts.error(`Erreur lors de l'import du protocole distant: ${e}`);
+				toasts.error(null, `Erreur lors de l'import du protocole distant: ${e}`);
 				return null;
 			});
 
@@ -57,7 +59,7 @@
 			await tables.Metadata.refresh(null);
 			await goto('/protocols/');
 		} catch (error) {
-			toasts.error(`Erreur lors de l'import du protocole distant: ${error}`);
+			toasts.error(null, `Erreur lors de l'import du protocole distant: ${error}`);
 		} finally {
 			importing = false;
 		}
