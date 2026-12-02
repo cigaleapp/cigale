@@ -68,7 +68,7 @@ export const METADATA_TYPES = /** @type {const} */ ({
 		help: 'un fichier, représenté par une référence à un MetadataFile, qui est exporté séparément',
 	},
 	surface: {
-		help: 'surface',
+		label: 'surface',
 		help: 'Un ensemble de points GPS formant une surface',
 	},
 });
