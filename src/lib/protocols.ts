@@ -175,7 +175,7 @@ export async function upgradeProtocol({
 
 	const { tables } = await import('./idb.svelte.js');
 
-	await swarpc.importProtocol({ url: source });
+	await swarpc.importProtocol({ source });
 
 	tables.Protocol.refresh(null);
 	tables.Metadata.refresh(null);

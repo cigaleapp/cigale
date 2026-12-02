@@ -127,156 +127,156 @@ testBasic('can update a enum-type metadata with cascades', async ({ page, app })
 	await nthCombobox(1).click();
 	await assert(page.getByTestId('metadata-combobox-viewport')).toBeVisible();
 	await expect(page.getByTestId('metadata-combobox-viewport')).toMatchAriaSnapshot(`
-	  - option /Entomobrya muscorum \\d+%/ [selected]:
-	    - text: ""
-	    - code: /\\d+%/
-	  - option /Dicyrtomina saundersi \\d+%/:
-	    - text: ""
-	    - code: /\\d+%/
-	  - option "Allacma fusca 9%":
-	    - text: ""
-	    - code: 9%
-	  - option "Pogonognathellus longicornis 5%":
-	    - text: ""
+	  - option "Dicyrtomina saundersi 25%" [selected]:
+	    - text: Dicyrtomina saundersi
+	    - code: 25%
+	  - option "Entomobrya muscorum 22%":
+	    - text: Entomobrya muscorum
+	    - code: 22%
+	  - option "Allacma fusca 12%":
+	    - text: Allacma fusca
+	    - code: 12%
+	  - option "Dicyrtomina ornata 5%":
+	    - text: Dicyrtomina ornata
 	    - code: 5%
-	  - option "Dicyrtomina ornata 4%":
-	    - text: ""
-	    - code: 4%
+	  - option "Pogonognathellus longicornis 5%":
+	    - text: Pogonognathellus longicornis
+	    - code: 5%
 	  - option "Orchesella quinquefasciata 3%":
-	    - text: ""
+	    - text: Orchesella quinquefasciata
 	    - code: 3%
-	  - option "Entomobrya nivalis 2%":
-	    - text: ""
-	    - code: 2%
-	  - option "Entomobrya superba 2%":
-	    - text: ""
-	    - code: 2%
 	  - option "Caprainea marginata 2%":
-	    - text: ""
+	    - text: Caprainea marginata
 	    - code: 2%
-	  - option "Seira musarum 1%":
-	    - text: ""
-	    - code: 1%
-	  - heading "Entomobrya muscorum" [level=2]
+	  - option "Isotomurus maculatus 2%":
+	    - text: Isotomurus maculatus
+	    - code: 2%
+	  - option "Entomobrya nivalis 2%":
+	    - text: Entomobrya nivalis
+	    - code: 2%
+	  - option "Dicyrtomina minuta 2%":
+	    - text: Dicyrtomina minuta
+	    - code: 2%
+	  - heading "Dicyrtomina saundersi" [level=2]
 	  - link "En savoir plus gbif.org":
-	    - /url: https://gbif.org/species/2120749
+	    - /url: https://gbif.org/taxon/6CSXH
 	    - img
-	    - text: ""
+	    - text: En savoir plus
 	    - code: gbif.org
 	  - table "Métadonées mises à jour au choix de cette option":
 	    - caption:
 	      - emphasis: Métadonées mises à jour au choix de cette option
 	    - rowgroup:
-	      - row "Genre Entomobrya":
-	        - cell "Genre"
-	        - cell "Entomobrya"
-	      - row "Famille Entomobryidae":
-	        - cell "Famille"
-	        - cell "Entomobryidae"
-	      - row "Ordre Entomobryomorpha":
-	        - cell "Ordre"
-	        - cell "Entomobryomorpha"
-	      - row "Classe Collembola":
-	        - cell "Classe"
-	        - cell "Collembola"
-	      - row "Phylum Arthropoda":
-	        - cell "Phylum"
-	        - cell "Arthropoda"
 	      - row "Règne Animalia":
 	        - cell "Règne"
 	        - cell "Animalia"
+	      - row "Phylum Arthropoda":
+	        - cell "Phylum"
+	        - cell "Arthropoda"
+	      - row "Classe Collembola":
+	        - cell "Classe"
+	        - cell "Collembola"
+	      - row "Ordre Symphypleona":
+	        - cell "Ordre"
+	        - cell "Symphypleona"
+	      - row "Famille Dicyrtomidae":
+	        - cell "Famille"
+	        - cell "Dicyrtomidae"
+	      - row "Genre Dicyrtomina":
+	        - cell "Genre"
+	        - cell "Dicyrtomina"
 	`);
 
 	// Hovering over another option
 	await page
 		.getByTestId('metadata-combobox-viewport')
-		.getByText('Dicyrtomina saundersi 18%')
+		.getByText('Entomobrya muscorum 22%')
 		.hover();
 	await expect(page.getByTestId('metadata-combobox-viewport')).toMatchAriaSnapshot(`
-	  - option /Entomobrya muscorum \\d+%/ [selected]:
-	    - text: ""
-	    - code: /\\d+%/
-	  - option /Dicyrtomina saundersi \\d+%/:
-	    - text: ""
-	    - code: /\\d+%/
-	  - option "Allacma fusca 9%":
-	    - text: ""
-	    - code: 9%
-	  - option "Pogonognathellus longicornis 5%":
-	    - text: ""
+	  - option "Dicyrtomina saundersi 25%" [selected]:
+	    - text: Dicyrtomina saundersi
+	    - code: 25%
+	  - option "Entomobrya muscorum 22%":
+	    - text: Entomobrya muscorum
+	    - code: 22%
+	  - option "Allacma fusca 12%":
+	    - text: Allacma fusca
+	    - code: 12%
+	  - option "Dicyrtomina ornata 5%":
+	    - text: Dicyrtomina ornata
 	    - code: 5%
-	  - option "Dicyrtomina ornata 4%":
-	    - text: ""
-	    - code: 4%
+	  - option "Pogonognathellus longicornis 5%":
+	    - text: Pogonognathellus longicornis
+	    - code: 5%
 	  - option "Orchesella quinquefasciata 3%":
-	    - text: ""
+	    - text: Orchesella quinquefasciata
 	    - code: 3%
-	  - option "Entomobrya nivalis 2%":
-	    - text: ""
-	    - code: 2%
-	  - option "Entomobrya superba 2%":
-	    - text: ""
-	    - code: 2%
 	  - option "Caprainea marginata 2%":
-	    - text: ""
+	    - text: Caprainea marginata
 	    - code: 2%
-	  - option "Seira musarum 1%":
-	    - text: ""
-	    - code: 1%
-	  - heading "Dicyrtomina saundersi" [level=2]
+	  - option "Isotomurus maculatus 2%":
+	    - text: Isotomurus maculatus
+	    - code: 2%
+	  - option "Entomobrya nivalis 2%":
+	    - text: Entomobrya nivalis
+	    - code: 2%
+	  - option "Dicyrtomina minuta 2%":
+	    - text: Dicyrtomina minuta
+	    - code: 2%
+	  - heading "Entomobrya muscorum" [level=2]
 	  - link "En savoir plus gbif.org":
-	    - /url: https://gbif.org/species/4536978
+	    - /url: https://gbif.org/taxon/6FF55
 	    - img
-	    - text: ""
+	    - text: En savoir plus
 	    - code: gbif.org
 	  - table "Métadonées mises à jour au choix de cette option":
 	    - caption:
 	      - emphasis: Métadonées mises à jour au choix de cette option
 	    - rowgroup:
-	      - row "Genre Dicyrtomina":
-	        - cell "Genre"
-	        - cell "Dicyrtomina"
-	      - row "Famille Dicyrtomidae":
-	        - cell "Famille"
-	        - cell "Dicyrtomidae"
-	      - row "Ordre Symphypleona":
-	        - cell "Ordre"
-	        - cell "Symphypleona"
-	      - row "Classe Collembola":
-	        - cell "Classe"
-	        - cell "Collembola"
-	      - row "Phylum Arthropoda":
-	        - cell "Phylum"
-	        - cell "Arthropoda"
 	      - row "Règne Animalia":
 	        - cell "Règne"
 	        - cell "Animalia"
+	      - row "Phylum Arthropoda":
+	        - cell "Phylum"
+	        - cell "Arthropoda"
+	      - row "Classe Collembola":
+	        - cell "Classe"
+	        - cell "Collembola"
+	      - row "Ordre Entomobryomorpha":
+	        - cell "Ordre"
+	        - cell "Entomobryomorpha"
+	      - row "Famille Entomobryidae":
+	        - cell "Famille"
+	        - cell "Entomobryidae"
+	      - row "Genre Entomobrya":
+	        - cell "Genre"
+	        - cell "Entomobrya"
 	`);
 
 	// Selecting the other option
 	await page
 		.getByTestId('metadata-combobox-viewport')
-		.getByText('Dicyrtomina saundersi 18%')
+		.getByText('Entomobrya muscorum 22%')
 		.click();
 	await expect(app.metadata.section('Espèce')).toMatchAriaSnapshot(`
 	  - text: Espèce
-	  - combobox "Espèce": Dicyrtomina saundersi
+	  - combobox "Espèce": Entomobrya muscorum
 	  - button "Supprimer cette valeur":
 	    - img
 	  - text: Suggestions
 	  - list:
 	    - listitem:
-	      - text: Entomobrya muscorum
+	      - text: Dicyrtomina saundersi
 	      - code: /\\d+%/
 	      - button:
 	        - img
 	    - listitem:
 	      - text: Allacma fusca
-	      - code: 9%
+	      - code: 12%
 	      - button:
 	        - img
 	    - listitem:
-	      - text: Pogonognathellus longicornis
+	      - text: /Dicyrtomina ornata|Pogonognathellus longicornis/
 	      - code: 5%
 	      - button:
 	        - img
@@ -284,13 +284,13 @@ testBasic('can update a enum-type metadata with cascades', async ({ page, app })
 
 	// Check the cascades
 	await expect(nthCombobox(2)).toMatchAriaSnapshot(`
-	  - combobox "Genre": Dicyrtomina
+	  - combobox "Genre": Entomobrya
 	`);
 	await expect(nthCombobox(3)).toMatchAriaSnapshot(`
-	  - combobox "Famille": Dicyrtomidae
+	  - combobox "Famille": Entomobryidae
 	`);
 	await expect(nthCombobox(4)).toMatchAriaSnapshot(`
-	  - combobox "Ordre": Symphypleona
+	  - combobox "Ordre": Entomobryomorpha
 	`);
 	await expect(nthCombobox(5)).toMatchAriaSnapshot(`
 	  - combobox "Classe": Collembola
@@ -319,14 +319,13 @@ testBasic('can update a enum-type metadata with cascades', async ({ page, app })
 
 	assert(metadata).toEqual({
 		...metadata,
-		species: '4536978',
-		genus: '2122281',
-		family: '7217',
-		order: '10730025',
-		shoot_date: '2025-04-25T12:38:36.000Z',
-		class: '10713444',
-		phylum: '54',
-		kingdom: '1',
+		species: '6FF55',
+		genus: '4C6D',
+		family: 'CQ9N8',
+		order: 'B7W34',
+		class: 'KZS5W',
+		phylum: 'RT',
+		kingdom: 'N',
 	});
 });
 
@@ -338,26 +337,23 @@ test.describe('can search in a enum-type metadata combobox', () => {
 		await assert(page.getByTestId('metadata-combobox-viewport').locator('.items'))
 			.toMatchAriaSnapshot(`
 			  - option "Dicyrtoma fusca 0.4%":
-			    - text: ""
+			    - text: Dicyrtoma fusca
 			    - code: 0.4%
-			  - option "Dicyrtomina minuta 1%":
-			    - text: ""
-			    - code: 1%
-			  - option "Dicyrtomina ornata 4%":
-			    - text: ""
-			    - code: 4%
-			  - option "Allacma fusca 9%":
-			    - text: ""
-			    - code: 9%
+			  - option "Dicyrtomina minuta 2%":
+			    - text: Dicyrtomina minuta
+			    - code: 2%
+			  - option "Dicyrtomina ornata 5%":
+			    - text: Dicyrtomina ornata
+			    - code: 5%
 			  - option "Dicyrtomina flavosignata 0.2%":
-			    - text: ""
+			    - text: Dicyrtomina flavosignata
 			    - code: 0.2%
-			  - option /Dicyrtomina saundersi \\d+%/:
-			    - text: ""
-			    - code: /\\d+%/
-			  - option "Dicyrtomina signata 0.3%":
-			    - text: ""
-			    - code: 0.3%
+			  - option "Dicyrtomina saundersi 25%" [selected]:
+			    - text: Dicyrtomina saundersi
+			    - code: 25%
+			  - option "Dicyrtomina signata 0.4%":
+			    - text: Dicyrtomina signata
+			    - code: 0.4%
 			`);
 	});
 
@@ -366,23 +362,8 @@ test.describe('can search in a enum-type metadata combobox', () => {
 		await page.getByTestId('sidepanel').getByRole('combobox').first().fill('desoria');
 		await assert(page.getByTestId('metadata-combobox-viewport').locator('.items'))
 			.toMatchAriaSnapshot(`
-			  - option "Vertagopus asiaticus 0.1%":
-			    - text: ""
-			    - code: 0.1%
-			  - option "Isotoma viridis 0.1%":
-			    - text: ""
-			    - code: 0.1%
-			  - option "Parisotoma notabilis 0.1%":
-			    - text: ""
-			    - code: 0.1%
-			  - option "Isotomurus palustris 0.1%":
-			    - text: ""
-			    - code: 0.1%
-			  - option "Isotomurus maculatus 1%":
-			    - text: ""
-			    - code: 1%
 			  - option "Isotoma riparia 0.4%":
-			    - text: ""
+			    - text: Isotoma riparia
 			    - code: 0.4%
 			`);
 	});

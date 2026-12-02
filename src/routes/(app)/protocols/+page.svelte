@@ -190,7 +190,7 @@
 							try {
 								await data.swarpc.importProtocol.once(
 									{
-										url: source,
+										source,
 									},
 									({ done, total }) => {
 										onProgress?.(done / total);
