@@ -1,21 +1,23 @@
-import { type } from 'arktype';
+import { type as _type } from 'arktype';
 
 import { ID, NamespacedMetadataID } from './common.js';
 import { JsonataExpression } from './expressions.js';
 import { Metadata, MetadataValueMain } from './metadata.js';
+
+const type = _type.scope({ ID, NamespacedMetadataID }).type;
 
 export const SurveySection = type({
 	key: ID,
 	title: 'string',
 	description: 'string = ""',
 	'skip?': JsonataExpression(
-		type({ answers: 'Record<string, unknown>' }),
-		type('boolean|undefined|null')
+		_type({ answers: 'Record<string, unknown>' }),
+		_type('boolean | undefined | null')
 	),
 	questions: 'string[]',
 });
 
-export const Survey = type.scope({ ID }).type({
+export const Survey = type({
 	key: ID,
 	title: 'string',
 	description: 'string = ""',
@@ -50,7 +52,7 @@ export const SurveyCampaignInDB = SurveyCampaign.merge({
 export const SurveyAnswer = type({
 	answeredAt: 'Date',
 	question: NamespacedMetadataID,
-	answer: MetadataValueMain,
+	answer: MetadataValueMain.or('null'),
 });
 
 export const SurveyAnswers = type({
@@ -58,5 +60,5 @@ export const SurveyAnswers = type({
 	completedAt: 'Date|null = null',
 	answers: SurveyAnswer.array(),
 	/** Key of the section we're in */
-	currentSection: 'string|null = null',
+	currentSection: 'ID|null = null',
 });
