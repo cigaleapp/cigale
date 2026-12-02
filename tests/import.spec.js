@@ -388,6 +388,33 @@ test('can import a large image', issue(412, 415), async ({ page, app }) => {
 	});
 });
 
+test('can import an audio file', async ({ page, app }) => {
+	await newSession(page);
+	await app.tabs.go('import');
+	await importPhotos({ page }, 'test-tone.wav');
+	await app.loading.wait();
+
+	// The sound card is displayed with the filename as its accessible name
+	await assert(app.gallery.card('test-tone.wav')).toBeVisible();
+
+	// A Sound row is created, referencing the AudioFile
+	const sounds = await app.db.list('Sound');
+	expect(sounds).toHaveLength(1);
+	expect(sounds[0].filename).toBe('test-tone.wav');
+
+	// An AudioFile row is created with the WAV content type and a spectrogram
+	const audioFiles = await app.db.list('AudioFile');
+	expect(audioFiles).toHaveLength(1);
+	expect(audioFiles[0].filename).toBe('test-tone.wav');
+	expect(audioFiles[0].contentType).toBe('audio/wav');
+	expect(audioFiles[0].dimensions.duration).toBeGreaterThan(0);
+	expect(audioFiles[0].dimensions.sampleRate).toBeGreaterThan(0);
+	expect(audioFiles[0].spectrogram).toBeDefined();
+
+	// The Sound references the AudioFile
+	expect(sounds[0].fileId).toBe(audioFiles[0].id);
+});
+
 test('cannot import an extremely large image', issue(412, 414), async ({ page, app }) => {
 	await newSession(page);
 	await app.tabs.go('import');

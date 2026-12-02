@@ -474,12 +474,25 @@ export function splitFilenameOnExtension(filename: string): [string, string] {
 	return [match[1], match[2]];
 }
 
+export function replaceLastExtensionOfFilename(filename: string, newExtension: `.${string}`) {
+	const parts = filename.split('.');
+	return parts.slice(0, -1).join('.') + newExtension;
+}
+
 if (import.meta.vitest) {
 	const { test, expect } = import.meta.vitest;
 	test('splitFilenameOnExtension', () => {
 		expect(splitFilenameOnExtension('file.txt')).toEqual(['file', 'txt']);
 		expect(splitFilenameOnExtension('file')).toEqual(['file', '']);
 		expect(splitFilenameOnExtension('file.tar.gz')).toEqual(['file', 'tar.gz']);
+	});
+
+	test('replaceLastExtensionOfFilename', () => {
+		expect(replaceLastExtensionOfFilename('file.txt', '.png')).toBe('file.png');
+		expect(replaceLastExtensionOfFilename('file.tar.gz', '.zip')).toBe('file.tar.zip');
+		expect(replaceLastExtensionOfFilename('archive.tar.gz', '.png')).toBe('archive.tar.png');
+		// A filename without any extension is fully replaced
+		expect(replaceLastExtensionOfFilename('file', '.txt')).toBe('.txt');
 	});
 }
 
@@ -1624,11 +1637,28 @@ if (import.meta.vitest) {
 
 /**
  * Returns first key whose value is truthy
+ *
+ * @example
+ * ```ts
+ * // Instead of
+ * foo(
+ * 		longCondition1 ? "Foo"
+ *         : longCondition2 ? "Bar"
+ *              : longCondition3 ? "Baz"
+ *                  : "Quux"
+ * )
+ *
+ * // Do
+ * foo(switchConditions({
+ * 		Foo: longCondition1,
+ * 		Bar: longCondition2,
+ * 		Baz: longCondition3,
+ * 		Quux: true
+ * }))
+ * ```
  */
-export function switchConditions<T extends string>(
-	conditions: Record<T, boolean | string | number>
-): T | undefined {
-	return entries(conditions).find(([_, valid]) => valid)?.[0];
+export function switchConditions<T extends string>(conditions: Record<T, unknown>): T | undefined {
+	return entries(conditions).find(([_, valid]) => Boolean(valid))?.[0];
 }
 
 if (import.meta.vitest) {
@@ -1738,3 +1768,37 @@ export function lcm(...args: number[]): number {
 }
 
 export type MaybePromise<T> = T | Promise<T>;
+
+/**
+ * Checks if the given number is neither a NaN nor infinite
+ */
+export function isRegularNumber(value: number): boolean {
+	return !Number.isNaN(value) && Number.isFinite(value);
+}
+
+/**
+ * Provider a fallback if the given number is
+ * either infinite or a NaN
+ */
+export function ensureRegularNumber<T>(value: number, fallback: T): number | T {
+	return isRegularNumber(value) ? value : fallback;
+}
+
+if (import.meta.vitest) {
+	const { test, expect } = import.meta.vitest;
+
+	test('isRegularNumber', () => {
+		expect(isRegularNumber(0)).toBe(true);
+		expect(isRegularNumber(42.5)).toBe(true);
+		expect(isRegularNumber(Number.NaN)).toBe(false);
+		expect(isRegularNumber(Infinity)).toBe(false);
+		expect(isRegularNumber(-Infinity)).toBe(false);
+	});
+
+	test('ensureRegularNumber', () => {
+		expect(ensureRegularNumber(42, 0)).toBe(42);
+		expect(ensureRegularNumber(Number.NaN, 0)).toBe(0);
+		expect(ensureRegularNumber(Infinity, 0)).toBe(0);
+		expect(ensureRegularNumber(-Infinity, 'fallback')).toBe('fallback');
+	});
+}
