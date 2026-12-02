@@ -1,8 +1,8 @@
 import { type } from 'arktype';
 
-import { ID } from './common.js';
+import { ID, NamespacedMetadataID } from './common.js';
 import { JsonataExpression } from './expressions.js';
-import { Metadata } from './metadata.js';
+import { Metadata, MetadataValueMain } from './metadata.js';
 
 export const SurveySection = type({
 	key: ID,
@@ -16,19 +16,47 @@ export const SurveySection = type({
 });
 
 export const Survey = type.scope({ ID }).type({
+	key: ID,
 	title: 'string',
 	description: 'string = ""',
 	'sections?': type(SurveySection).array(),
 	'protocols?': 'string[]',
 	questions: {
-		'[ID]': Metadata.omit('id', 'infer', 'mergeMethod', 'sortable', 'groupable'),
+		'[ID]': Metadata.omit('id'),
 	},
 });
 
 export const SurveyCampaign = type({
-	id: ['string', '@', "Doit être unique sur l'instance Cigale. Sert à générer le QR code"],
+	id: [
+		'string',
+		'@',
+		"Doit être unique sur l'instance Cigale. Ne doit également pas être égal à un ID de protocole. Sert à générer le QR code",
+	],
 	title: 'string',
 	description: 'string = ""',
 	long: Survey,
 	short: Survey.array(),
+});
+
+export const SurveyInDB = Survey.merge({
+	questions: NamespacedMetadataID.array(),
+});
+
+export const SurveyCampaignInDB = SurveyCampaign.merge({
+	long: SurveyInDB,
+	short: SurveyInDB.array(),
+});
+
+export const SurveyAnswer = type({
+	answeredAt: 'Date',
+	question: NamespacedMetadataID,
+	answer: MetadataValueMain,
+});
+
+export const SurveyAnswers = type({
+	startedAt: 'Date',
+	completedAt: 'Date|null = null',
+	answers: SurveyAnswer.array(),
+	/** Key of the section we're in */
+	currentSection: 'string|null = null',
 });

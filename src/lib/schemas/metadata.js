@@ -117,7 +117,7 @@ export const MetadataError = type({
 
 export const MetadataErrors = type.Record(NamespacedMetadataID, MetadataError.array());
 
-const MetadataValueMain = type('string.json').pipe((jsonstring) => {
+export const MetadataValueMain = type('string.json').pipe((jsonstring) => {
 	/** @type {RuntimeValue<typeof MetadataType.infer>}  */
 	let out = JSON.parse(jsonstring);
 	if (typeof out === 'string') out = parseISOSafe(out) ?? out;
