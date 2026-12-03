@@ -267,7 +267,7 @@ test.describe('full-screen classification view', pr(1071), () => {
 				});
 			});
 
-			test('can navigate to other images', async ({ page, app }) => {
+			test('can navigate to other images', async ({ page }) => {
 				const title = page
 					.getByTestId('fullscreen-header')
 					.getByRole('heading', { level: 1 })
