@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../static/enquiry.schema.json
+
+id: io.github.cigaleapp.enquiries.wellbeing
+title: Enquête bien-être et nature
+description: |
+  Gladys Barragan-Jason et Laura Fargeot, chercheuses à la Station d’Ecologie Théorique et Expérimentale du CNRS mènent une enquête sur
+  le lien entre le bien-être et l’environnement naturel chez les adolescents (à partir de 15 ans) et les adultes en France.
+
+surveys:
+  - when: all
+    survey: ./wellbeing/consent.yaml

@@ -14,7 +14,11 @@
 
 	let completed = $state(false);
 
-	const section = $derived(fillout?.currentSection ?? survey.sections[0]);
+	const section = $derived(
+		survey.sections.find((section, i) =>
+			fillout?.currentSection ? section.key === fillout.currentSection : i === 0
+		)
+	);
 
 	const questions = $derived(section.questions.map((qid) => survey.questions[qid]));
 

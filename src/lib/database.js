@@ -39,7 +39,7 @@ import {
 import { Session as SessionSchema } from './schemas/sessions.js';
 import {
 	Fillout as FilloutSchema,
-	QuestionnaireInDB,
+	InquiryInDB,
 } from './schemas/surveys.js';
 import { normalizeSearchStrings } from './search.js';
 import { clamp, ensureArray } from './utils.js';
@@ -137,7 +137,7 @@ const MetadataOption = table(
 
 const Protocol = table('id', ProtocolSchema);
 
-const Questionnaire = table('id', QuestionnaireInDB);
+const Questionnaire = table('id', InquiryInDB);
 
 const Fillout = table('id', FilloutSchema);
 

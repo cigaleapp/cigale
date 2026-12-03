@@ -1,5 +1,7 @@
 import { type } from 'arktype';
 
+import { switchValue } from '#lib/utils.js';
+
 import { ID, NamespacedMetadataID } from './common.js';
 import { JsonataExpression } from './expressions.js';
 import { Metadata, MetadataValueMain } from './metadata.js';
@@ -26,7 +28,20 @@ export const Survey = type({
 	}),
 });
 
-export const Questionnaire = type({
+const SurveyAsktime = type
+	.enumerated('start', 'session-start', 'session-end', 'end', 'all', 'start-end', 'session')
+	.pipe((times) =>
+		switchValue(times, {
+			start: ['start'],
+			'session-start': ['session-start'],
+			end: ['end'],
+			'session-end': ['session-end'],
+			'start-end': ['start', 'end'],
+			session: ['session-start', 'session-end'],
+			all: ['start', 'session-start', 'session-end', 'end'],
+		})
+	);
+export const Enquiry = type({
 	id: [
 		'string',
 		'@',
@@ -34,17 +49,17 @@ export const Questionnaire = type({
 	],
 	title: 'string',
 	description: 'string = ""',
-	long: Survey,
-	short: Survey.array(),
+	surveys: type({
+		when: SurveyAsktime,
+		survey: Survey,
+	}).array(),
 });
 
-export const SurveyInDB = Survey.merge({
-	questions: NamespacedMetadataID.array(),
-});
-
-export const QuestionnaireInDB = Questionnaire.merge({
-	long: SurveyInDB,
-	short: SurveyInDB.array(),
+export const ExportedEnquiry = Enquiry.merge({
+	surveys: type({
+		when: SurveyAsktime,
+		survey: '/^\\.\\//',
+	}).array(),
 });
 
 export const SurveyAnswer = type({

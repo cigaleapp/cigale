@@ -1,0 +1,587 @@
+# yaml-language-server: $schema=../../static/survey.schema.json
+
+key: enfance_envir
+title: ''
+description: |
+  Le questionnaire porte sur la manière dont vous percevez votre qualité de vie, votre santé et d’autres aspects de votre vie.
+
+  Si vous hésitez entre plusieurs réponses, choisissez celle qui vous semble la plus appropriée. Il s’agit souvent de votre première impression.
+
+  Veuillez garder à l’esprit vos valeurs personnelles, attentes, sources de satisfaction et préoccupations.
+
+  Nous vous demandons de réfléchir à votre vie au cours des deux dernières semaines.
+
+  *Exemple*
+
+  En pensant aux deux dernières semaines, une question pourrait être formulée ainsi : "Recevez-vous le soutien dont vous avez besoin de la part des autres ?"
+
+  - 1 : Pas du tout
+  - 2 : Un peu
+  - 3 : Modérément
+  - 4 : Beaucoup
+  - 5 : Complètement
+
+  Vous devez sélectionner le chiffre qui correspond le mieux au niveau de soutien que vous avez reçu de la part des autres au cours des deux dernières semaines.
+
+  Par exemple, vous choisirez 4 si vous avez reçu beaucoup de soutien de la part des autres.
+
+  À l’inverse, vous choisirez 1 si vous n’avez reçu aucun soutien de la part des autres durant cette période.
+
+  Merci de lire attentivement chaque question, d’évaluer vos ressentis, puis de sélectionner la réponse qui correspond le mieux à votre situation. 
+
+sections:
+  - key: enfance_envir
+    questions:
+      - quality_of_life
+      - health
+      - physical_pain
+      - medical_treatment
+      - life_is_good
+      - personal_beliefs
+      - focus
+      - security
+      - sane_environment
+
+_options:
+  levels: &levels
+    - key: not_at_all
+      label: Pas du tout
+    - key: a_little
+      label: Un peu
+    - key: somewhat
+      label: Modérément
+    - key: very
+      label: Beaucoup
+    - key: completely
+      label: Complètement
+    - key: no_answer
+      label: Je ne souhaite pas répondre
+
+questions:
+  quality_of_life:
+    type: enum
+    label: Comment trouvez-vous votre qualité de vie ?
+    required: true
+    options:
+      - key: very_bad
+        label: Très mauvaise
+      - key: bad
+        label: Mauvaise
+      - key: neutral
+        label: Ni bonne, ni mauvaise
+      - key: good
+        label: Bonne
+      - key: very_good
+        label: Très bonne
+      - key: no_answer
+        label: Je ne souhaite pas répondre
+
+  health:
+    type: enum
+    label: Êtes-vous satisfait·e de votre santé ?
+    required: true
+    options:
+      - key: not_at_all
+        label: Pas du tout satisfait·e
+      - key: 'no'
+        label: Pas satisfait·e
+      - key: neutral
+        label: Ni satisfait·e, ni insatisfait·e
+      - key: 'yes'
+        label: Satisfait·e
+      - key: 'very'
+        label: Très satisfait·e
+      - key: no_answer
+        label: Je ne souhaite pas répondre
+
+  physical_pain:
+    type: enum
+    required: true
+    label: La douleur (physique) vous empêche-t-elle de faire ce que vous avez à faire ?
+    options: *levels
+
+  medical_treatment:
+    type: enum
+    required: true
+    label: Un traitement médical vous est-il nécessaire pour faire face à la vie de tous les jours ?
+    options: *levels
+
+  life_is_good:
+    type: enum
+    required: true
+    label: Trouvez-vous la vie agréable ?
+    options: *levels
+
+  personal_beliefs:
+    type: enum
+    required: true
+    label: Vos croyances personnelles donnent-elles un sens à votre vie ?
+    options: *levels
+
+  focus:
+    type: enum
+    required: true
+    label: Etes-vous capable de vous concentrer ?
+    options: *levels
+
+  security:
+    type: enum
+    required: true
+    label: Vous sentez vous en sécurité dans votre vie de tous les jours ?
+    options: *levels
+
+  sane_environment:
+    type: enum
+    required: true
+    label: Votre environnement est-il sain (pollution, bruit, salubrité, etc.) ?
+    options: *levels
+
+  everyday_energy_levels:
+    type: enum
+    required: true 
+    label: Avez-vous assez d'énergie dans la vie de tous les jours ?
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Acceptez-vous votre apparence physique ?
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Avez-vous assez d'argent pour satisfaire vos besoins ?
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Avez-vous le sentiment d'être assez informé·e pour faire face à la vie de tous les jours ?  
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Avez-vous la possibilité d'avoir des activités de loisirs ?  
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Comment trouvez-vous votre capacité à vous déplacer seul ?
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Etes-vous satisfait·e de votre sommeil ?
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Etes-vous satisfait·e de votre capacité à accomplir vos activités quotidiennes ?
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Etes-vous satisfait·e de votre capacité à travailler ?
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Avez-vous une bonne opinion de vous-même ?
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Etes-vous satisfait·e de vos relations personnelles ?
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Etes-vous satisfait·e de votre vie sexuelle ?
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Etes-vous satisfait·e du soutien que vous recevez de vos amis ?
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Etes-vous satisfait·e de l'endroit où vous vivez ?
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Avez-vous facilement accès aux soins dont vous avez besoin ?
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Etes-vous satisfait·e de vos moyens de transport ?
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Eprouvez-vous souvent des sentiments négatifs comme le cafard, le désespoir, l'anxiété ou la dépression ?
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je prends le vélo, les transports en commun ou je marche à pied pour aller au travail ou à l‘école
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: J’achète des aliments issus de l’agriculture biologique.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: J‘achète des boissons en canette.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Pour nettoyer le four, j’utilise un spray.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: J’attends d’avoir une machine pleine, avant de faire une lessive.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je vais en ville en voiture/je me déplace en voiture en ville.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: En hiver, j’aère en entre-ouvrant la fenêtre avec le radiateur allumé.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je n’utilise pas de prélavage pour faire la lessive.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je roule à 110 km/h maximum sur l‘autoroute.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Lorsqu’on me propose un sac plastique dans un commerce, je l‘accepte.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Pour des déplacements dans les environs (jusqu’à 30km), j’utilise les transports en commun ou le vélo.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je collecte le papier usé pour qu’il soit recyclé.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: J’amène le verre aux containers de collecte.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Lorsque quelqu’un se comporte en ne respectant pas l’environnement, je le lui fais remarquer.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je fais des dons financiers aux organisations de protection de l’environnement.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je bois l’eau du robinet plutôt que d’acheter de l’eau en bouteille.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: J’achète du papier toilette blanchi ou coloré.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: J’achète des plats préparés.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: J’achète des produits en recharges.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: J’achète des meubles fabriqués en bois local.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je boycotte les produits issus d’entreprises dont il est prouvé qu’elles agissent en ne respectant pas l’environnement.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: J’achète des fruits et légumes de saison.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: J’utilise un sèche-linge.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je me procure des livres, des notes d’information ou d’autres documents, qui traitent de problèmes environnementaux.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je discute avec des connaissances/amis des conséquences de la pollution environnementale, du changement climatique, ou encore de la consommation d’énergie.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Pour de longs voyages (qui correspondent à 6 heures de voiture ou plus), je prends l’avion.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Devant des barrières ferroviaires fermées, je laisse tourner le moteur.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Aux feux rouges, je laisse tourner le moteur.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je lutte contre les insectes avec des produits chimiques.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: En hiver, je baisse le chauffage lorsque je m’absente plus de 4 heures de mon appartement.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Pour aller me promener, je me rends au point de départ de ma promenade en voiture.  Je prends une douche (au lieu d’un bain).
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je consomme de la viande.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je réutilise les sacs de courses plusieurs fois.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: En hiver, mon appartement est chauffé de manière à ce qu’on n’ait pas froid sans pull.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: J’utilise un assouplissant pour la lessive.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je jette les piles vides aux ordures ménagères.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je jette les restes de nourriture en bouillie aux toilettes.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Pour une bonne odeur, j’utilise des produits chimiques odorants dans les toilettes.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je suis membre d’une association de protection environnementale.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: A l’hôtel, je fais changer les serviettes tous les jours.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je possède un lave-vaisselle de classé A+ ou mieux en efficience énergétique.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Après un pique-nique, je quitte les lieux tels que je les ai trouvés en arrivant.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: J’ai acheté une installation solaire pour la génération d’énergie ou d‘eau-chaude.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je me suis informée sur les avantages et inconvénients d’une installation solaire.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Mon électricité est issue d’énergie renouvelable.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: J’ai renoncé à posséder une voiture.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je fais partie d’un réseau de "car sharing".
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: J’adapte ma conduite afin de consommer le moins d’essence possible.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je possède une voiture à consommation réduite (moins de 6 litre d’essence pour 100 km).
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je me nourris de manière végétarienne.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je jette les produits chimiques liquides (produits de bricolage, de jardinage…) dans le lavabo ou aux toilettes.
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je pense à la nature comme à une communauté à laquelle j’appartiens
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Quand je pense à ma vie, je m’imagine faisant partie d’un cycle de vie plus large
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je me sens souvent un lien de parenté avec les animaux et les plantes
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je me considère comme faisant partie de la Terre de la même façon qu’elle fait partie de moi 
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je me sens souvent comme faisant partie d’un écosystème plus large
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Je pense que tous les habitants de la Terre, humains et non humains, partagent une « force vitale » commune
+    options: *levels
+
+  todo:
+    type: enum
+    required: true 
+    label: Tout comme l’arbre fait partie de la forêt, je me sens comme faisant partie de la nature
+    options: *levels
