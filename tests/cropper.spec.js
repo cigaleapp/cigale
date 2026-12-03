@@ -616,14 +616,19 @@ async function isImageConfirmedInDatabase(app, id) {
  * @param {boolean} [confirmed=true]
  */
 async function setImageConfirmedStatusInDB(page, ids, confirmed = true) {
-	for (const [i, id] of ids.entries()) {
-		await browserConsole.log(
-			page,
-			`Marking image ${id} as ${confirmed ? 'confirmed' : 'unconfirmed'} (${CROP_METADATA_ID}) (${i + 1}/${ids.length})`
-		);
+	let refreshed = false;
 
+	for (const id of ids) {
 		const image = await getDatabaseRowById(page, 'Image', id).then((img) =>
 			Schemas.Image.assert(img)
+		);
+
+		const crop = image?.metadata[CROP_METADATA_ID];
+		if (!crop) continue; // No crop metadata to update
+
+		await browserConsole.log(
+			page,
+			`Marking image ${id} as ${confirmed ? 'confirmed' : 'unconfirmed'} (${CROP_METADATA_ID})`
 		);
 
 		await setImageMetadata(
@@ -631,13 +636,14 @@ async function setImageConfirmedStatusInDB(page, ids, confirmed = true) {
 			id,
 			{
 				[CROP_METADATA_ID]: {
-					...image?.metadata[CROP_METADATA_ID],
+					...crop,
 					confirmed,
 				},
 			},
 			{
-				refreshDB: i === ids.length - 1, // Only refresh the DB after the last image to avoid unnecessary refreshes
+				refreshDB: !refreshed, // Only refresh the DB after the last image to avoid unnecessary refreshes
 			}
 		);
+		refreshed = true;
 	}
 }

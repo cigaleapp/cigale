@@ -17,6 +17,7 @@ import {
 	MetadataEnumVariant,
 	MetadataError,
 	MetadataValue,
+	MetadataValueParsed,
 	namespacedMetadataId,
 	namespaceOfMetadataId,
 } from '#lib/schemas/metadata.js';
@@ -488,7 +489,7 @@ export async function storeMetadataValue<Type extends DB.MetadataType>({
 			protocol,
 			subjectId,
 			metadata,
-			MetadataValue.assert(oldValue),
+			MetadataValueParsed.assert(oldValue),
 			newValue
 		).catch(console.error);
 	}
