@@ -3,6 +3,13 @@
 key: sam
 title: ''
 
+sections:
+  - key: sam
+    questions:
+      - pleasure_right_now
+      - activation_level_right_now
+      - control_sentiment_right_now
+
 questions:
   pleasure_right_now:
     type: enum

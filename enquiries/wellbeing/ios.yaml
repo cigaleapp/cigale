@@ -3,6 +3,10 @@
 key: ios
 title: ''
 
+sections:
+  - key: ios
+    questions: [ios]
+
 questions:
   ios:
     type: enum
@@ -18,26 +22,26 @@ questions:
     # TODO: do we do a single image (like on the original survey) or one image per option? second would be nicer UX but may influence answers? idk
 
     options:
-      - key: "1"
-        label: ""
+      - key: '1'
+        label: ''
         image: TODO
-      - key: "2"
-        label: ""
+      - key: '2'
+        label: ''
         image: TODO
-      - key: "3"
-        label: ""
+      - key: '3'
+        label: ''
         image: TODO
-      - key: "4"
-        label: ""
+      - key: '4'
+        label: ''
         image: TODO
-      - key: "5"
-        label: ""
+      - key: '5'
+        label: ''
         image: TODO
-      - key: "6"
-        label: ""
+      - key: '6'
+        label: ''
         image: TODO
-      - key: "7"
-        label: ""
+      - key: '7'
+        label: ''
         image: TODO
       - key: no_answer
         label: Je ne souhaite pas répondre

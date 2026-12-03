@@ -4,6 +4,14 @@ key: now
 
 title: ''
 
+sections:
+  - key: now
+    questions:
+      - now_tiredness
+      - now_stress
+      - now_careplanet
+      - now_carehuman
+
 questions:
   now_tiredness:
     type: integer
