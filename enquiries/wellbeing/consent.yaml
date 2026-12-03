@@ -6,7 +6,7 @@ title: Information et consentement éclairé
 sections:
   - key: consent
     title: Consentement à la participation
-    questions: [can_understand]
+    questions: [can_understand, understood]
 
 questions:
   can_understand:

@@ -15,11 +15,12 @@
 
 	interface Props {
 		/** Disable interactions */
-		disabled?: boolean
+		disabled?: boolean;
 		defs: DB.Metadata[];
-		groups: typeof MetadataGroup.infer[];
+		groups: (typeof MetadataGroup.infer)[];
 		order: NamespacedMetadataID[];
 		values: Record<NamespacedMetadataID, DB.MetadataValue>;
+		options?: Record<NamespacedMetadataID, DB.MetadataEnumVariant[]>;
 		onmetadatachange?: (
 			metadata: NamespacedMetadataID,
 			value: undefined | RuntimeValue,
@@ -33,6 +34,7 @@
 		defs,
 		values,
 		groups,
+		options,
 		order,
 		disabled = false,
 		errors = new SvelteMap(),
@@ -51,7 +53,7 @@
 			{#snippet children(def, value)}
 				<Metadata
 					requiredness="all"
-					options={undefined}
+					options={options[def.id]}
 					definition={def}
 					{value}
 					onvalidation={(messages) => {

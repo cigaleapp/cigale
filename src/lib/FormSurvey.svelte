@@ -1,11 +1,21 @@
 <script lang="ts">
+	import type { NamespacedMetadataID } from './schemas/common.js';
+	import type { RuntimeValue } from './schemas/metadata.js';
 	import type { Fillout, Survey } from './schemas/surveys.js';
 
+	import { generateId } from '#lib/database.js';
+	import { Metadata } from '#lib/schemas/metadata.js';
+
+	import ButtonSecondary from './ButtonSecondary.svelte';
 	import { tables } from './idb.svelte';
+	import Markdown from './Markdown.svelte';
 	import MetadataForm from './MetadataForm.svelte';
+	import {
+		ensureNamespacedMetadataId,
+		removeNamespaceFromMetadataId,
+	} from './schemas/metadata.js';
 
 	interface Props {
-		questionnaireId: string;
 		survey: typeof Survey.infer;
 		fillout: undefined | typeof Fillout.infer;
 	}
@@ -15,22 +25,26 @@
 	let completed = $state(false);
 
 	const section = $derived(
-		survey.sections.find((section, i) =>
-			fillout?.currentSection ? section.key === fillout.currentSection : i === 0
-		)
+		survey.sections.find((section, i) => fillout.currentSection === section.key) ??
+			survey.sections[0]
 	);
 
-	const questions = $derived(section.questions.map((qid) => survey.questions[qid]));
 
 	const defs = $derived(
 		section.questions.map((qid) =>
-			tables.Metadata.getFromState(ensureNamespacedMetadataId(qid, questionnaireId))!
+			Metadata.from({
+				id: ensureNamespacedMetadataId(qid, 'feur'),
+				...survey.questions[qid]!,
+				presentation: 'buttons',
+				_optionsCount: survey.questions[qid].options?.length ?? 0,
+			})
 		)
 	);
 
-	const answers = $derived(
-		Object.fromEntries(defs.map((id) => fillout?.answers.find((a) => a.question === id)))
-	);
+
+	$inspect(defs[0]);
+
+	const answers = $derived(defs.map((def) => fillout?.answers.find((a) => a.question === def.id)));
 
 	const Done = Symbol('Done');
 	async function nextSection() {
@@ -63,19 +77,22 @@
 		completed = (await nextSection()) === Done;
 
 		await tables.Fillout.set({
-			id: fillout?.id ?? makeId('Fillout'),
-			questionnaire: questionnaireId,
+			id: fillout?.id ?? generateId('Fillout'),
+			questionnaire: 'feur',
 			startedAt: fillout?.startedAt ?? new Date(),
 			completedAt: completed ? new Date() : null,
 			currentSection: section?.key,
 			answers: [
-				...(fillout?.answers ?? []),
+				...(fillout?.answers ?? []).filter((a) => a.question !== questionId),
 				{
 					answeredAt: new Date(),
 					question: questionId,
-					answer: value ?? null,
+					answer: value,
 				},
-			],
+			].map((a) => ({
+				...a,
+				answer: a.answer !== null ? JSON.stringify(a.answer) : null,
+			})),
 		});
 	}
 </script>
@@ -101,8 +118,9 @@
 				{defs}
 				values={answers}
 				groups={[]}
-				order={section.questions.map((qid) =>
-					ensureNamespacedMetadataId(qid, questionnaireId)
+				order={section.questions.map((qid) => ensureNamespacedMetadataId(qid, 'feur'))}
+				options={Object.fromEntries(
+					defs.map((def) => [def.id, def.type === 'enum' ? def.options : undefined])
 				)}
 				onmetadatachange={async (q, ans) => {
 					await saveAnswer(q, ans);

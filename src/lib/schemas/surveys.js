@@ -1,7 +1,5 @@
 import { type } from 'arktype';
 
-import { switchValue } from '#lib/utils.js';
-
 import { ID, NamespacedMetadataID } from './common.js';
 import { JsonataExpression } from './expressions.js';
 import { Metadata, MetadataValueMain } from './metadata.js';
@@ -21,26 +19,30 @@ export const Survey = type({
 	key: ID,
 	title: 'string',
 	description: 'string = ""',
-	'sections?': type(SurveySection).array(),
+	sections: type(SurveySection).array().atLeastLength(1),
 	'protocols?': 'string[]',
 	questions: type.scope({ ID }).type({
 		'[ID]': Metadata.omit('id'),
 	}),
 });
 
-const SurveyAsktime = type
-	.enumerated('start', 'session-start', 'session-end', 'end', 'all', 'start-end', 'session')
-	.pipe((times) =>
-		switchValue(times, {
-			start: ['start'],
-			'session-start': ['session-start'],
-			end: ['end'],
-			'session-end': ['session-end'],
-			'start-end': ['start', 'end'],
-			session: ['session-start', 'session-end'],
-			all: ['start', 'session-start', 'session-end', 'end'],
-		})
-	);
+const SurveyAsktime = type.enumerated(
+	'enquiry-start',
+	'session-start',
+	'session-end',
+	'enquiry-end'
+);
+
+const SurveyAsktimes = SurveyAsktime.array()
+	.or('"all"')
+	.pipe((times) => {
+		if (times === 'all') {
+			return ['enquiry-start', 'session-start', 'session-end', 'enquiry-end'];
+		}
+
+		return times;
+	});
+
 export const Enquiry = type({
 	id: [
 		'string',
@@ -50,14 +52,14 @@ export const Enquiry = type({
 	title: 'string',
 	description: 'string = ""',
 	surveys: type({
-		when: SurveyAsktime,
+		when: SurveyAsktimes,
 		survey: Survey,
 	}).array(),
 });
 
 export const ExportedEnquiry = Enquiry.merge({
 	surveys: type({
-		when: SurveyAsktime,
+		when: SurveyAsktimes,
 		survey: '/^\\.\\//',
 	}).array(),
 });

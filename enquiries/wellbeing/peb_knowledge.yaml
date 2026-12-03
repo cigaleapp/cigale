@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../../static/survey.schema.json
 key: peb_knowledge
 
 title: ''
@@ -14,4 +15,4 @@ questions:
     required: true
     label: |
       "Le changement climatique est causé par les activités humaines et aura des conséquences largement négatives."
-    scale: -5..5
+    range: -5..5

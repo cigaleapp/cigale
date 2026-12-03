@@ -9,3 +9,23 @@ description: |
 surveys:
   - when: all
     survey: ./wellbeing/consent.yaml
+  - when: all
+    survey: ./wellbeing/identifier.yaml
+  - when: [enquiry-start, session-start]
+    survey: ./wellbeing/sociodemo.yaml
+  # - when: [enquiry-end, session-end]
+  #   survey: ./wellbeing/enfance_envir.yaml
+  # - when: ???
+  #   survey: ./wellbeing/structure_intervention.yaml
+  - when: [enquiry-start, enquiry-end]
+    survey: ./wellbeing/whoqol_geb_cns.yaml
+  - when: all
+    survey: ./wellbeing/iins.yaml
+  - when: all
+    survey: ./wellbeing/ios.yaml
+  - when: all
+    survey: ./wellbeing/sam.yaml
+  - when: all
+    survey: ./wellbeing/now.yaml
+  - when: all
+    survey: ./wellbeing/peb_knowledge.yaml

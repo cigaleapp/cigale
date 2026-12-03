@@ -14,10 +14,8 @@ questions:
   pleasure_right_now:
     type: enum
     required: true
-    label: ''
+    label: Ces dessins représentent votre niveau de plaisir/déplaisir, allant de très triste à très joyeux·se.
     description: |
-      Ces dessins représentent votre niveau de plaisir/déplaisir, allant de très triste à très joyeux.se.
-
       Sélectionnez la figure qui correspond le mieux à votre ressenti actuel, à cet instant précis.
 
 
@@ -26,35 +24,33 @@ questions:
     options:
       - key: '1'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '2'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '3'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '4'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '5'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '6'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '7'
         label: ''
-        image: TODO
+        # image: TODO
       - key: no_answer
         label: Je ne souhaite pas répondre
 
   activation_level_right_now:
     type: enum
     required: true
-    label: ''
+    label: Ces dessins représentent votre niveau d’activation, allant de très calme à très excité·e.
     description: |
-      Ces dessins représentent votre niveau d’activation, allant de très calme à très excité·e.
-
       Sélectionnez la figure qui correspond le mieux à votre ressenti actuel, à cet instant précis.
 
 
@@ -62,35 +58,33 @@ questions:
     options:
       - key: '1'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '2'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '3'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '4'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '5'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '6'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '7'
         label: ''
-        image: TODO
+        # image: TODO
       - key: no_answer
         label: Je ne souhaite pas répondre
 
   control_sentiment_right_now:
     type: enum
     required: true
-    label: ''
+    label: Ces dessins représentent votre sentiment de contrôle, allant de complètement submergé·e à parfaitement en contrôle.
     description: |
-      Ces dessins représentent votre sentiment de contrôle, allant de complètement submergé·e à parfaitement en contrôle.
-
       Sélectionnez la figure qui correspond le mieux à votre ressenti actuel, à cet instant précis.
 
 
@@ -98,24 +92,24 @@ questions:
     options:
       - key: '1'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '2'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '3'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '4'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '5'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '6'
         label: ''
-        image: TODO
+        # image: TODO
       - key: '7'
         label: ''
-        image: TODO
+        # image: TODO
       - key: no_answer
         label: Je ne souhaite pas répondre

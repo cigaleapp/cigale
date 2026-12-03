@@ -30,7 +30,7 @@ description: |
   Merci de lire attentivement chaque question, d’évaluer vos ressentis, puis de sélectionner la réponse qui correspond le mieux à votre situation. 
 
 sections:
-  - key: enfance_envir
+  - key: whoqol_geb_cns
     questions:
       - quality_of_life
       - health
@@ -41,6 +41,81 @@ sections:
       - focus
       - security
       - sane_environment
+      - everyday_energy_levels
+      - physical_appearance
+      - enough_money
+      - well_informed
+      - leisure_activities
+      - mobility
+      - sleep
+      - daily_activities
+      - work_capacity
+      - self_esteem
+      - personal_relationships
+      - sexual_life
+      - friend_support
+      - living_place
+      - healthcare_access
+      - transport
+      - negative_emotions
+      - active_commute
+      - organic_food
+      - canned_drinks
+      - oven_spray
+      - full_load_laundry
+      - car_in_city
+      - winter_ventilation_heater_on
+      - no_pre_wash
+      - highway_speed_110
+      - plastic_bag
+      - local_transit_or_bike
+      - paper_recycling
+      - glass_recycling
+      - point_out_envir_misbehavior
+      - environmental_donations
+      - tap_water
+      - bleached_toilet_paper
+      - prepared_meals
+      - refill_products
+      - local_wood_furniture
+      - environmental_boycott
+      - seasonal_produce
+      - tumble_dryer
+      - environmental_reading
+      - environmental_discussions
+      - long_distance_flying
+      - engine_idling_rail_barrier
+      - engine_idling_traffic_light
+      - chemical_pest_control
+      - lower_heating_when_away
+      - car_to_walk_shower
+      - meat_consumption
+      - reusable_shopping_bags
+      - winter_heating_comfort
+      - fabric_softener
+      - batteries_in_trash
+      - food_waste_toilet
+      - toilet_deodorant
+      - environmental_org_member
+      - hotel_towel_change
+      - efficient_dishwasher
+      - clean_after_picnic
+      - solar_installation
+      - solar_research
+      - renewable_electricity
+      - no_car
+      - car_sharing
+      - fuel_efficient_driving
+      - low_consumption_car
+      - vegetarian_diet
+      - chemicals_down_drain
+      - nature_community
+      - life_cycle
+      - kinship_animals_plants
+      - part_of_earth
+      - part_of_ecosystem
+      - shared_life_force
+      - part_of_nature
 
 _options:
   levels: &levels
@@ -116,9 +191,9 @@ _options:
       label: Je ne souhaite pas le préciser
 
   yes_no: &yesno
-    - key: "yes"
+    - key: 'yes'
       label: Oui
-    - key: "no"
+    - key: 'no'
       label: Non
     - key: cannot_answer
       label: Je ne peux pas répondre
