@@ -50,7 +50,11 @@ test.describe('Camera', () => {
 	});
 
 	test.beforeEach(async ({ page, app }) => {
+		// The camera free-photo flow requires a protocol without timers; the
+		// default (Collemboles) has a timer + before-timer photo inferences that
+		// intercept the capture flow.
 		await newSession(page, {
+			protocol: 'Relevé opportuniste',
 			goto: 'import',
 			models: {
 				classify: 'Aucune inférence',

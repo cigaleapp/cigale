@@ -277,15 +277,6 @@ test.describe('full-screen classification view', pr(1071), () => {
 					.getByTestId('focused-option')
 					.getByTestId('current');
 
-				async function go(direction: 'suivante' | 'précédente', times = 1) {
-					for (let i = 0; i < times; i++) {
-						await page
-							.getByRole('button', { name: `Observation ${direction}` })
-							.click();
-						await app.wait('200ms');
-					}
-				}
-
 				await expect(title).toHaveAccessibleName('lil-fella');
 				await expect(selectedOption).toHaveText('25%');
 				await expect(selectedOption.getByRole('combobox')).toHaveValue(
