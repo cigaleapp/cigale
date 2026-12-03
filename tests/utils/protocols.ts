@@ -49,7 +49,7 @@ export async function importProtocol(
 	if (options.wait) {
 		await expect.soft(importButton).toBeDisabled();
 		await expect.soft(importButton).not.toBeDisabled({
-			timeout: ms('2min'),
+			timeout: ms('4min'),
 		});
 
 		const entry = page

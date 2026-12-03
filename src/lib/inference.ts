@@ -158,7 +158,10 @@ export async function loadModel({
 					.then((buffer) => new Uint8Array(buffer));
 
 	let classmapping: Array<string | null> | undefined = undefined;
-	if ('classmapping' in config && config.classmapping) {
+	if (
+		('classmapping' in config && config.classmapping) ||
+		('classes' in config && config.classes)
+	) {
 		classmapping = await (
 			loadClassmapping(databaseHandle(), metadataId, config, {
 				onProgress(done, total) {
