@@ -43,6 +43,14 @@ setup('empty, basic', async ({ page, app }) => {
 	await app.db.metadata.set(session!.id, 'start_at', { latitude: 0, longitude: 0 });
 	await app.db.metadata.set(session!.id, 'end_at', { latitude: 6, longitude: 7 });
 	await app.db.metadata.set(session!.id, 'camera_type', 'compact');
+	// Set deterministic sort order (name ascending) so navigation tests are stable
+	await page.evaluate(async (sessionId) => {
+		const s = await window.DB.get('Session', sessionId);
+		if (s) {
+			s.sort.global = { field: 'name', direction: 'asc' };
+			await window.DB.put('Session', s);
+		}
+	}, session!.id);
 	await app.db.refresh();
 
 	await app.tabs.go('import');

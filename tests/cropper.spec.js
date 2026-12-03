@@ -49,8 +49,8 @@ test.describe('Cropper view', () => {
 		await page.getByText('leaf.jpeg', { exact: true }).click();
 		await app.path.wait(`/o/_/crop/${images.leaf.fileId}/`);
 		await page.keyboard.press(controlOrMeta(page, 'ArrowRight'));
-		await app.path.wait(`/o/_/crop/${images.withExifGps.fileId}/`);
-		await assert(page.getByText('with-exif-gps.jpeg', { exact: true })).toBeVisible();
+		await app.path.wait(`/o/_/crop/${images.lilFella.fileId}/`);
+		await assert(page.getByText('lil-fella.jpeg', { exact: true })).toBeVisible();
 		await page.keyboard.press(controlOrMeta(page, 'ArrowLeft'));
 		await app.path.wait(`/o/_/crop/${images.leaf.fileId}/`);
 		await assert(page.getByText('leaf.jpeg', { exact: true })).toBeVisible();
@@ -99,7 +99,7 @@ test.describe('Cropper view', () => {
 		 * @param {(page: import('@playwright/test').Page) => Promise<void>} deleteAction
 		 */
 		async function navigateThenAssert(page, app, deleteAction) {
-			const { leaf, withExifGps } = await imagesByName(app);
+			const { leaf, lilFella } = await imagesByName(app);
 			const imagesBefore = await app.db.image.list();
 
 			await page.getByText('leaf.jpeg', { exact: true }).click();
@@ -107,9 +107,9 @@ test.describe('Cropper view', () => {
 
 			await deleteAction(page);
 
-			await app.path.wait(`/o/_/crop/${withExifGps.fileId}/`);
+			await app.path.wait(`/o/_/crop/${lilFella.fileId}/`);
 
-			await assert(page.getByText('with-exif-gps.jpeg', { exact: true })).toBeVisible();
+			await assert(page.getByText('lil-fella.jpeg', { exact: true })).toBeVisible();
 			await assert(page.getByText('leaf.jpeg', { exact: true })).not.toBeVisible();
 
 			assert(await app.db.image.list()).toEqual(
@@ -371,7 +371,7 @@ test.describe('Cropper view', () => {
 			});
 
 			test('does not leave ghost boxes', issue(462), async ({ page, app }) => {
-				const { withExifGps: image } = await imagesByName(app);
+				const { leaf: image } = await imagesByName(app);
 				await page.keyboard.press('1');
 				await page.keyboard.press('Delete');
 				await makeBox(page, 10, 10, 50, 50, 50, 100, 10, 100);
@@ -521,7 +521,7 @@ test.describe('Cropper view', () => {
 			await checkImageTransforms(page, 1.728, 222.94, 139.978);
 
 			await page.keyboard.press(controlOrMeta(page, 'ArrowLeft'));
-			await app.path.wait(`/o/_/crop/${images.withExifGps.fileId}/`);
+			await app.path.wait(`/o/_/crop/${images.leaf.fileId}/`);
 
 			await checkImageTransforms(page, 1, 0, 0);
 			await zoomAt(page, 40, 150, 150);
