@@ -52,7 +52,11 @@ test.describe('Camera', () => {
 	test.beforeEach(async ({ page, app }) => {
 		// The camera free-photo flow requires a protocol without timers; the
 		// default (Collemboles) has a timer + before-timer photo inferences that
-		// intercept the capture flow.
+		// intercept the capture flow. The opportunistic protocol has no timers
+		// but is not installed by the setup, so import it first.
+		await app.tabs.go('protocols');
+		await importProtocol(page, 'protocols/opportunistic.cigaleprotocol.yaml');
+
 		await newSession(page, {
 			protocol: 'Relevé opportuniste',
 			goto: 'import',
