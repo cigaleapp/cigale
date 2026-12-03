@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../static/survey.schema.json
 
-key: enfance_envir
+key: whoqol_geb_cns
 title: ''
 description: |
   Le questionnaire porte sur la manière dont vous percevez votre qualité de vie, votre santé et d’autres aspects de votre vie.
@@ -57,42 +57,86 @@ _options:
     - key: no_answer
       label: Je ne souhaite pas répondre
 
+  good_bad: &goodbad
+    - key: very_bad
+      label: Très mauvaise
+    - key: bad
+      label: Mauvaise
+    - key: neutral
+      label: Ni bonne, ni mauvaise
+    - key: good
+      label: Bonne
+    - key: very_good
+      label: Très bonne
+    - key: no_answer
+      label: Je ne souhaite pas répondre
+
+  satisfaction: &satisfaction
+    - key: not_at_all
+      label: Pas du tout satisfait·e
+    - key: 'no'
+      label: Pas satisfait·e
+    - key: neutral
+      label: Ni satisfait·e, ni insatisfait·e
+    - key: 'yes'
+      label: Satisfait·e
+    - key: 'very'
+      label: Très satisfait·e
+    - key: no_answer
+      label: Je ne souhaite pas répondre
+
+  frequency: &frequency
+    - key: never
+      label: Jamais
+    - key: sometimes
+      label: Parfois
+    - key: often
+      label: Souvent
+    - key: very_often
+      label: Très souvent
+    - key: always
+      label: Toujours
+    - key: no_answer
+      label: Je ne souhaite pas répondre
+
+  approval: &approval
+    - key: not_at_all
+      label: Pas du tout d'accord
+    - key: mostly_no
+      label: Plutôt pas d'accord
+    - key: neutral
+      label: Ni d'accord ni pas d'accord
+    - key: mostly_yes
+      label: Plutôt d'accord
+    - key: absolutely
+      label: Tout à fait d'accord
+    - key: cannot_answer
+      label: Je ne peux pas répondre
+    - key: no_answer
+      label: Je ne souhaite pas le préciser
+
+  yes_no: &yesno
+    - key: "yes"
+      label: Oui
+    - key: "no"
+      label: Non
+    - key: cannot_answer
+      label: Je ne peux pas répondre
+    - key: no_answer
+      label: Je ne souhaite pas le préciser
+
 questions:
   quality_of_life:
     type: enum
     label: Comment trouvez-vous votre qualité de vie ?
     required: true
-    options:
-      - key: very_bad
-        label: Très mauvaise
-      - key: bad
-        label: Mauvaise
-      - key: neutral
-        label: Ni bonne, ni mauvaise
-      - key: good
-        label: Bonne
-      - key: very_good
-        label: Très bonne
-      - key: no_answer
-        label: Je ne souhaite pas répondre
+    options: *goodbad
 
   health:
     type: enum
     label: Êtes-vous satisfait·e de votre santé ?
     required: true
-    options:
-      - key: not_at_all
-        label: Pas du tout satisfait·e
-      - key: 'no'
-        label: Pas satisfait·e
-      - key: neutral
-        label: Ni satisfait·e, ni insatisfait·e
-      - key: 'yes'
-        label: Satisfait·e
-      - key: 'very'
-        label: Très satisfait·e
-      - key: no_answer
-        label: Je ne souhaite pas répondre
+    options: *satisfaction
 
   physical_pain:
     type: enum
@@ -138,450 +182,450 @@ questions:
 
   everyday_energy_levels:
     type: enum
-    required: true 
+    required: true
     label: Avez-vous assez d'énergie dans la vie de tous les jours ?
     options: *levels
 
-  todo:
+  physical_appearance:
     type: enum
-    required: true 
+    required: true
     label: Acceptez-vous votre apparence physique ?
     options: *levels
 
-  todo:
+  enough_money:
     type: enum
-    required: true 
+    required: true
     label: Avez-vous assez d'argent pour satisfaire vos besoins ?
     options: *levels
 
-  todo:
+  well_informed:
     type: enum
-    required: true 
-    label: Avez-vous le sentiment d'être assez informé·e pour faire face à la vie de tous les jours ?  
+    required: true
+    label: Avez-vous le sentiment d'être assez informé·e pour faire face à la vie de tous les jours ?
     options: *levels
 
-  todo:
+  leisure_activities:
     type: enum
-    required: true 
-    label: Avez-vous la possibilité d'avoir des activités de loisirs ?  
+    required: true
+    label: Avez-vous la possibilité d'avoir des activités de loisirs ?
     options: *levels
 
-  todo:
+  mobility:
     type: enum
-    required: true 
+    required: true
     label: Comment trouvez-vous votre capacité à vous déplacer seul ?
-    options: *levels
+    options: *goodbad
 
-  todo:
+  sleep:
     type: enum
-    required: true 
+    required: true
     label: Etes-vous satisfait·e de votre sommeil ?
-    options: *levels
+    options: *satisfaction
 
-  todo:
+  daily_activities:
     type: enum
-    required: true 
+    required: true
     label: Etes-vous satisfait·e de votre capacité à accomplir vos activités quotidiennes ?
-    options: *levels
+    options: *satisfaction
 
-  todo:
+  work_capacity:
     type: enum
-    required: true 
+    required: true
     label: Etes-vous satisfait·e de votre capacité à travailler ?
-    options: *levels
+    options: *satisfaction
 
-  todo:
+  self_esteem:
     type: enum
-    required: true 
+    required: true
     label: Avez-vous une bonne opinion de vous-même ?
     options: *levels
 
-  todo:
+  personal_relationships:
     type: enum
-    required: true 
+    required: true
     label: Etes-vous satisfait·e de vos relations personnelles ?
-    options: *levels
+    options: *satisfaction
 
-  todo:
+  sexual_life:
     type: enum
-    required: true 
+    required: true
     label: Etes-vous satisfait·e de votre vie sexuelle ?
-    options: *levels
+    options: *satisfaction
 
-  todo:
+  friend_support:
     type: enum
-    required: true 
+    required: true
     label: Etes-vous satisfait·e du soutien que vous recevez de vos amis ?
-    options: *levels
+    options: *satisfaction
 
-  todo:
+  living_place:
     type: enum
-    required: true 
+    required: true
     label: Etes-vous satisfait·e de l'endroit où vous vivez ?
-    options: *levels
+    options: *satisfaction
 
-  todo:
+  healthcare_access:
     type: enum
-    required: true 
+    required: true
     label: Avez-vous facilement accès aux soins dont vous avez besoin ?
     options: *levels
 
-  todo:
+  transport:
     type: enum
-    required: true 
+    required: true
     label: Etes-vous satisfait·e de vos moyens de transport ?
-    options: *levels
+    options: *satisfaction
 
-  todo:
+  negative_emotions:
     type: enum
-    required: true 
+    required: true
     label: Eprouvez-vous souvent des sentiments négatifs comme le cafard, le désespoir, l'anxiété ou la dépression ?
-    options: *levels
+    options: *frequency
 
-  todo:
+  active_commute:
     type: enum
-    required: true 
+    required: true
     label: Je prends le vélo, les transports en commun ou je marche à pied pour aller au travail ou à l‘école
-    options: *levels
+    options: *approval
 
-  todo:
+  organic_food:
     type: enum
-    required: true 
+    required: true
     label: J’achète des aliments issus de l’agriculture biologique.
-    options: *levels
+    options: *approval
 
-  todo:
+  canned_drinks:
     type: enum
-    required: true 
+    required: true
     label: J‘achète des boissons en canette.
-    options: *levels
+    options: *approval
 
-  todo:
+  oven_spray:
     type: enum
-    required: true 
+    required: true
     label: Pour nettoyer le four, j’utilise un spray.
-    options: *levels
+    options: *approval
 
-  todo:
+  full_load_laundry:
     type: enum
-    required: true 
+    required: true
     label: J’attends d’avoir une machine pleine, avant de faire une lessive.
-    options: *levels
+    options: *approval
 
-  todo:
+  car_in_city:
     type: enum
-    required: true 
+    required: true
     label: Je vais en ville en voiture/je me déplace en voiture en ville.
-    options: *levels
+    options: *approval
 
-  todo:
+  winter_ventilation_heater_on:
     type: enum
-    required: true 
+    required: true
     label: En hiver, j’aère en entre-ouvrant la fenêtre avec le radiateur allumé.
-    options: *levels
+    options: *approval
 
-  todo:
+  no_pre_wash:
     type: enum
-    required: true 
+    required: true
     label: Je n’utilise pas de prélavage pour faire la lessive.
-    options: *levels
+    options: *approval
 
-  todo:
+  highway_speed_110:
     type: enum
-    required: true 
+    required: true
     label: Je roule à 110 km/h maximum sur l‘autoroute.
-    options: *levels
+    options: *approval
 
-  todo:
+  plastic_bag:
     type: enum
-    required: true 
+    required: true
     label: Lorsqu’on me propose un sac plastique dans un commerce, je l‘accepte.
-    options: *levels
+    options: *approval
 
-  todo:
+  local_transit_or_bike:
     type: enum
-    required: true 
+    required: true
     label: Pour des déplacements dans les environs (jusqu’à 30km), j’utilise les transports en commun ou le vélo.
-    options: *levels
+    options: *approval
 
-  todo:
+  paper_recycling:
     type: enum
-    required: true 
+    required: true
     label: Je collecte le papier usé pour qu’il soit recyclé.
-    options: *levels
+    options: *approval
 
-  todo:
+  glass_recycling:
     type: enum
-    required: true 
+    required: true
     label: J’amène le verre aux containers de collecte.
-    options: *levels
+    options: *approval
 
-  todo:
+  point_out_envir_misbehavior:
     type: enum
-    required: true 
+    required: true
     label: Lorsque quelqu’un se comporte en ne respectant pas l’environnement, je le lui fais remarquer.
-    options: *levels
+    options: *approval
 
-  todo:
+  environmental_donations:
     type: enum
-    required: true 
+    required: true
     label: Je fais des dons financiers aux organisations de protection de l’environnement.
-    options: *levels
+    options: *approval
 
-  todo:
+  tap_water:
     type: enum
-    required: true 
+    required: true
     label: Je bois l’eau du robinet plutôt que d’acheter de l’eau en bouteille.
-    options: *levels
+    options: *approval
 
-  todo:
+  bleached_toilet_paper:
     type: enum
-    required: true 
+    required: true
     label: J’achète du papier toilette blanchi ou coloré.
-    options: *levels
+    options: *approval
 
-  todo:
+  prepared_meals:
     type: enum
-    required: true 
+    required: true
     label: J’achète des plats préparés.
-    options: *levels
+    options: *approval
 
-  todo:
+  refill_products:
     type: enum
-    required: true 
+    required: true
     label: J’achète des produits en recharges.
-    options: *levels
+    options: *approval
 
-  todo:
+  local_wood_furniture:
     type: enum
-    required: true 
+    required: true
     label: J’achète des meubles fabriqués en bois local.
-    options: *levels
+    options: *approval
 
-  todo:
+  environmental_boycott:
     type: enum
-    required: true 
+    required: true
     label: Je boycotte les produits issus d’entreprises dont il est prouvé qu’elles agissent en ne respectant pas l’environnement.
-    options: *levels
+    options: *approval
 
-  todo:
+  seasonal_produce:
     type: enum
-    required: true 
+    required: true
     label: J’achète des fruits et légumes de saison.
-    options: *levels
+    options: *approval
 
-  todo:
+  tumble_dryer:
     type: enum
-    required: true 
+    required: true
     label: J’utilise un sèche-linge.
-    options: *levels
+    options: *approval
 
-  todo:
+  environmental_reading:
     type: enum
-    required: true 
+    required: true
     label: Je me procure des livres, des notes d’information ou d’autres documents, qui traitent de problèmes environnementaux.
-    options: *levels
+    options: *approval
 
-  todo:
+  environmental_discussions:
     type: enum
-    required: true 
+    required: true
     label: Je discute avec des connaissances/amis des conséquences de la pollution environnementale, du changement climatique, ou encore de la consommation d’énergie.
-    options: *levels
+    options: *approval
 
-  todo:
+  long_distance_flying:
     type: enum
-    required: true 
+    required: true
     label: Pour de longs voyages (qui correspondent à 6 heures de voiture ou plus), je prends l’avion.
-    options: *levels
+    options: *approval
 
-  todo:
+  engine_idling_rail_barrier:
     type: enum
-    required: true 
+    required: true
     label: Devant des barrières ferroviaires fermées, je laisse tourner le moteur.
-    options: *levels
+    options: *approval
 
-  todo:
+  engine_idling_traffic_light:
     type: enum
-    required: true 
+    required: true
     label: Aux feux rouges, je laisse tourner le moteur.
-    options: *levels
+    options: *approval
 
-  todo:
+  chemical_pest_control:
     type: enum
-    required: true 
+    required: true
     label: Je lutte contre les insectes avec des produits chimiques.
-    options: *levels
+    options: *approval
 
-  todo:
+  lower_heating_when_away:
     type: enum
-    required: true 
+    required: true
     label: En hiver, je baisse le chauffage lorsque je m’absente plus de 4 heures de mon appartement.
-    options: *levels
+    options: *approval
 
-  todo:
+  car_to_walk_shower:
     type: enum
-    required: true 
+    required: true
     label: Pour aller me promener, je me rends au point de départ de ma promenade en voiture.  Je prends une douche (au lieu d’un bain).
-    options: *levels
+    options: *approval
 
-  todo:
+  meat_consumption:
     type: enum
-    required: true 
+    required: true
     label: Je consomme de la viande.
-    options: *levels
+    options: *approval
 
-  todo:
+  reusable_shopping_bags:
     type: enum
-    required: true 
+    required: true
     label: Je réutilise les sacs de courses plusieurs fois.
-    options: *levels
+    options: *yesno
 
-  todo:
+  winter_heating_comfort:
     type: enum
-    required: true 
+    required: true
     label: En hiver, mon appartement est chauffé de manière à ce qu’on n’ait pas froid sans pull.
-    options: *levels
+    options: *yesno
 
-  todo:
+  fabric_softener:
     type: enum
-    required: true 
+    required: true
     label: J’utilise un assouplissant pour la lessive.
-    options: *levels
+    options: *yesno
 
-  todo:
+  batteries_in_trash:
     type: enum
-    required: true 
+    required: true
     label: Je jette les piles vides aux ordures ménagères.
-    options: *levels
+    options: *yesno
 
-  todo:
+  food_waste_toilet:
     type: enum
-    required: true 
+    required: true
     label: Je jette les restes de nourriture en bouillie aux toilettes.
-    options: *levels
+    options: *yesno
 
-  todo:
+  toilet_deodorant:
     type: enum
-    required: true 
+    required: true
     label: Pour une bonne odeur, j’utilise des produits chimiques odorants dans les toilettes.
-    options: *levels
+    options: *yesno
 
-  todo:
+  environmental_org_member:
     type: enum
-    required: true 
+    required: true
     label: Je suis membre d’une association de protection environnementale.
-    options: *levels
+    options: *yesno
 
-  todo:
+  hotel_towel_change:
     type: enum
-    required: true 
+    required: true
     label: A l’hôtel, je fais changer les serviettes tous les jours.
-    options: *levels
+    options: *yesno
 
-  todo:
+  efficient_dishwasher:
     type: enum
-    required: true 
+    required: true
     label: Je possède un lave-vaisselle de classé A+ ou mieux en efficience énergétique.
-    options: *levels
+    options: *yesno
 
-  todo:
+  clean_after_picnic:
     type: enum
-    required: true 
+    required: true
     label: Après un pique-nique, je quitte les lieux tels que je les ai trouvés en arrivant.
-    options: *levels
+    options: *yesno
 
-  todo:
+  solar_installation:
     type: enum
-    required: true 
+    required: true
     label: J’ai acheté une installation solaire pour la génération d’énergie ou d‘eau-chaude.
-    options: *levels
+    options: *yesno
 
-  todo:
+  solar_research:
     type: enum
-    required: true 
+    required: true
     label: Je me suis informée sur les avantages et inconvénients d’une installation solaire.
-    options: *levels
+    options: *yesno
 
-  todo:
+  renewable_electricity:
     type: enum
-    required: true 
+    required: true
     label: Mon électricité est issue d’énergie renouvelable.
-    options: *levels
+    options: *yesno
 
-  todo:
+  no_car:
     type: enum
-    required: true 
+    required: true
     label: J’ai renoncé à posséder une voiture.
-    options: *levels
+    options: *yesno
 
-  todo:
+  car_sharing:
     type: enum
-    required: true 
+    required: true
     label: Je fais partie d’un réseau de "car sharing".
-    options: *levels
+    options: *yesno
 
-  todo:
+  fuel_efficient_driving:
     type: enum
-    required: true 
+    required: true
     label: J’adapte ma conduite afin de consommer le moins d’essence possible.
-    options: *levels
+    options: *yesno
 
-  todo:
+  low_consumption_car:
     type: enum
-    required: true 
+    required: true
     label: Je possède une voiture à consommation réduite (moins de 6 litre d’essence pour 100 km).
-    options: *levels
+    options: *yesno
 
-  todo:
+  vegetarian_diet:
     type: enum
-    required: true 
+    required: true
     label: Je me nourris de manière végétarienne.
-    options: *levels
+    options: *yesno
 
-  todo:
+  chemicals_down_drain:
     type: enum
-    required: true 
+    required: true
     label: Je jette les produits chimiques liquides (produits de bricolage, de jardinage…) dans le lavabo ou aux toilettes.
-    options: *levels
+    options: *yesno
 
-  todo:
+  nature_community:
     type: enum
-    required: true 
+    required: true
     label: Je pense à la nature comme à une communauté à laquelle j’appartiens
-    options: *levels
+    options: *approval
 
-  todo:
+  life_cycle:
     type: enum
-    required: true 
+    required: true
     label: Quand je pense à ma vie, je m’imagine faisant partie d’un cycle de vie plus large
-    options: *levels
+    options: *approval
 
-  todo:
+  kinship_animals_plants:
     type: enum
-    required: true 
+    required: true
     label: Je me sens souvent un lien de parenté avec les animaux et les plantes
-    options: *levels
+    options: *approval
 
-  todo:
+  part_of_earth:
     type: enum
-    required: true 
-    label: Je me considère comme faisant partie de la Terre de la même façon qu’elle fait partie de moi 
-    options: *levels
+    required: true
+    label: Je me considère comme faisant partie de la Terre de la même façon qu’elle fait partie de moi
+    options: *approval
 
-  todo:
+  part_of_ecosystem:
     type: enum
-    required: true 
+    required: true
     label: Je me sens souvent comme faisant partie d’un écosystème plus large
-    options: *levels
+    options: *approval
 
-  todo:
+  shared_life_force:
     type: enum
-    required: true 
+    required: true
     label: Je pense que tous les habitants de la Terre, humains et non humains, partagent une « force vitale » commune
-    options: *levels
+    options: *approval
 
-  todo:
+  part_of_nature:
     type: enum
-    required: true 
+    required: true
     label: Tout comme l’arbre fait partie de la forêt, je me sens comme faisant partie de la nature
-    options: *levels
+    options: *approval

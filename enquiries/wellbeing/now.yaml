@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../static/survey.schema.json
+
+key: now
+
+title: ''
+
+questions:
+  now_tiredness:
+    type: integer
+    label: Indiquez votre niveau de fatigue actuelle (au moment où vous répondez) en déplaçant le curseur sur la ligne ci-dessous
+    description: Il n’y a pas de bonne ou de mauvaise réponse.
+    range: 0..100
+
+  now_stress:
+    type: integer
+    label: Indiquez votre niveau de stress actuel en déplaçant le curseur sur la ligne ci-dessous.
+    description: Il n’y a pas de bonne ou de mauvaise réponse.
+    range: 0..100
+
+  now_careplanet:
+    type: integer
+    label: A cet instant précis, à quel point avez-vous envie d’agir pour prendre soin de la planète ?
+    description: Il n’y a pas de bonne ou de mauvaise réponse.
+    range: 0..100
+
+  now_carehuman:
+    type: integer
+    label: A cet instant précis, à quel point avez-vous envie d’agir pour prendre soin des autres êtres humains ?
+    description: Il n’y a pas de bonne ou de mauvaise réponse.
+    range: 0..100
