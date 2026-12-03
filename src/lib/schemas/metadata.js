@@ -425,7 +425,8 @@ export const InferenceConfigs = /** @type {const} */ ({
 export const MetadataDefaultDynamicPayload = type({
 	protocolMetadata: MetadataRecord(NamespacedMetadataID),
 	metadata: MetadataRecord(ID),
-	session: {
+	'answers?': MetadataRecord(ID),
+	'session?': {
 		protocolMetadata: MetadataRecord(NamespacedMetadataID),
 		metadata: MetadataRecord(ID),
 		createdAt: 'string.date.iso',

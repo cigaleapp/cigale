@@ -37,7 +37,10 @@ import {
 	Protocol as ProtocolSchema,
 } from './schemas/protocols.js';
 import { Session as SessionSchema } from './schemas/sessions.js';
-import { SurveyAnswers as SurveyAnswersSchema, SurveyCampaignInDB } from './schemas/surveys.js';
+import {
+	Fillout as FilloutSchema,
+	QuestionnaireInDB,
+} from './schemas/surveys.js';
 import { normalizeSearchStrings } from './search.js';
 import { clamp, ensureArray } from './utils.js';
 
@@ -134,9 +137,9 @@ const MetadataOption = table(
 
 const Protocol = table('id', ProtocolSchema);
 
-const SurveyCampaign = table('id', SurveyCampaignInDB);
+const Questionnaire = table('id', QuestionnaireInDB);
 
-const SurveyAnswers = table('id', SurveyAnswersSchema);
+const Fillout = table('id', FilloutSchema);
 
 const Settings = table(
 	'id',
@@ -373,8 +376,8 @@ export const Tables = {
 	Account,
 	CustomNeuralNetwork,
 	BeamupCorrection,
-	SurveyCampaign,
-	SurveyAnswers,
+	Questionnaire,
+	Fillout,
 };
 
 /**

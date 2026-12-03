@@ -4,7 +4,7 @@ import path from 'node:path';
 import { type } from 'arktype';
 
 import { Analysis } from '../src/lib/schemas/exports.js';
-import { SurveyCampaign } from '../src/lib/schemas/surveys.js';
+import { Questionnaire } from '../src/lib/schemas/surveys.js';
 import { ExportedProtocol, ProtocolRegistry } from '../src/lib/schemas/protocols.js';
 
 const here = path.dirname(new URL(import.meta.url).pathname);
@@ -45,7 +45,7 @@ if (process.argv[1] === import.meta.filename) {
 	await exportJsonSchema('protocol', ExportedProtocol);
 	await exportJsonSchema('results', Analysis);
 	await exportJsonSchema('registry', ProtocolRegistry);
-	await exportJsonSchema('survey', SurveyCampaign)
+	await exportJsonSchema('survey', Questionnaire)
 }
 
 function deleteKeys(obj, pred) {

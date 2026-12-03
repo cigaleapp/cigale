@@ -1,18 +1,16 @@
-import { type as _type } from 'arktype';
+import { type } from 'arktype';
 
 import { ID, NamespacedMetadataID } from './common.js';
 import { JsonataExpression } from './expressions.js';
 import { Metadata, MetadataValueMain } from './metadata.js';
 
-const type = _type.scope({ ID, NamespacedMetadataID }).type;
-
 export const SurveySection = type({
 	key: ID,
-	title: 'string',
+	title: 'string = ""',
 	description: 'string = ""',
 	'skip?': JsonataExpression(
-		_type({ answers: 'Record<string, unknown>' }),
-		_type('boolean | undefined | null')
+		type({ answers: 'Record<string, unknown>' }),
+		type('boolean | undefined | null')
 	),
 	questions: 'string[]',
 });
@@ -23,12 +21,12 @@ export const Survey = type({
 	description: 'string = ""',
 	'sections?': type(SurveySection).array(),
 	'protocols?': 'string[]',
-	questions: {
+	questions: type.scope({ ID }).type({
 		'[ID]': Metadata.omit('id'),
-	},
+	}),
 });
 
-export const SurveyCampaign = type({
+export const Questionnaire = type({
 	id: [
 		'string',
 		'@',
@@ -44,7 +42,7 @@ export const SurveyInDB = Survey.merge({
 	questions: NamespacedMetadataID.array(),
 });
 
-export const SurveyCampaignInDB = SurveyCampaign.merge({
+export const QuestionnaireInDB = Questionnaire.merge({
 	long: SurveyInDB,
 	short: SurveyInDB.array(),
 });
@@ -55,10 +53,12 @@ export const SurveyAnswer = type({
 	answer: MetadataValueMain.or('null'),
 });
 
-export const SurveyAnswers = type({
+export const Fillout = type({
+	id: ID,
+	questionnaire: ID,
 	startedAt: 'Date',
 	completedAt: 'Date|null = null',
 	answers: SurveyAnswer.array(),
 	/** Key of the section we're in */
-	currentSection: 'ID|null = null',
+	currentSection: ID.or('null').default(() => null),
 });
