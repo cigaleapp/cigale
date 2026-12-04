@@ -50,7 +50,12 @@ export async function forEachTest(
 			return route.fallback();
 		}
 
-		const response = await route.fetch();
+		// Node resolves `localhost` to IPv6 `::1` first, but the dev/preview
+		// servers only listen on IPv4. Rewrite the hostname to 127.0.0.1 so
+		// route.fetch() doesn't hit ECONNREFUSED on ::1.
+		const fetchUrl = new URL(request.url());
+		fetchUrl.hostname = '127.0.0.1';
+		const response = await route.fetch({ url: fetchUrl.toString() });
 		const headers = {
 			...response.headers(),
 			'Document-Policy': 'js-profiling',
