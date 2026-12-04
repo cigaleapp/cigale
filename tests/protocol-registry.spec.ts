@@ -207,8 +207,13 @@ async function mockRangeFile(page: Page, context: BrowserContext, url: string, c
  * app so it fetches the registries with the mocks in place
  */
 async function mockProtocolRegistry(page: Page, context: BrowserContext) {
-	await mockUrl(page, context, DEFAULT_REGISTRY_URL, { json: { protocols: [] } });
-	await mockUrl(page, context, LOCAL_REGISTRY_URL, { json: registryFixture() });
+	// The app adds the local registry (localhost:3000) on top of the default
+	// one, but the worker only knows the default one. Mock both with the same
+	// fixture so that dependency lookups in the worker (e.g. `com.e2e.base`)
+	// resolve to the mocked protocol files.
+	const fixture = registryFixture();
+	await mockUrl(page, context, DEFAULT_REGISTRY_URL, { json: fixture });
+	await mockUrl(page, context, LOCAL_REGISTRY_URL, { json: fixture });
 	await mockUrl(page, context, 'http://localhost:3000/e2e/base.cigaleprotocol.json', {
 		json: baseProtocol,
 	});

@@ -5,11 +5,8 @@
 
 import { compareProtocolWithUpstream } from '#lib/protocols.js';
 import { importProtocol } from '#lib/protocols/import.js';
-import { addLocalProtocolRegistry } from '#lib/protocols/registry.js';
 
 import { openDatabase, swarp } from './index.js';
-
-if (location.hostname === 'localhost') addLocalProtocolRegistry();
 
 swarp.importProtocol(async ({ source }, onProgress) => {
 	// ri:* icons to preload from Iconify API. See MetadataEnumVariant's "icon" field.
