@@ -206,8 +206,9 @@ test('can import a protocol via /protocols/import/url', async ({ page, app, cont
 
 	await app.path.wait('/protocols');
 
-	// The 3 protocols from the storage state (springtails + its 2 bases) + kitchensink
-	await assert(page.getByTestId('protocols-list').getByRole('listitem')).toHaveCount(4);
+	// The 4 installed protocols (springtails + its 2 bases + kitchensink) + the 4
+	// suggested protocols from the protocol registry (shown as "Non installés")
+	await assert(page.getByTestId('protocols-list').getByRole('listitem')).toHaveCount(8);
 	await assert(
 		page
 			.getByRole('listitem')

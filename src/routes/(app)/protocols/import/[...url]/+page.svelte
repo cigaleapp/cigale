@@ -45,7 +45,9 @@
 		if (!toImport) return;
 
 		try {
-			await swarpc.importProtocol({ source: toImport });
+			// Pass a string, not the URL object: swarpc postMessages the args to
+			// the worker, and URL objects are not structured-cloneable.
+			await swarpc.importProtocol({ source: toImport.toString() });
 			await tables.Protocol.refresh(null);
 			await tables.Metadata.refresh(null);
 			await goto('/protocols/');
