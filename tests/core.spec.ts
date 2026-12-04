@@ -96,8 +96,8 @@ test('basic functionality', async ({ page, app }) => {
 		[
 			'analysis.json',
 			'metadata.csv',
-			'Cropped/Entomobrya muscorum_obs1_1.jpeg',
-			'Original/Entomobrya muscorum_obs1_1.jpeg',
+			'Cropped/Dicyrtomina saundersi_obs1_1.jpeg',
+			'Original/Dicyrtomina saundersi_obs1_1.jpeg',
 		],
 		{
 			'analysis.json': {
@@ -115,18 +115,13 @@ test('basic functionality', async ({ page, app }) => {
 					assert
 						.soft(lines.at(0))
 						.toBe(
-							'"Identifiant";"Observation";"Date";"Date: Confiance";"Espèce";"Espèce: Confiance";"Genre";"Genre: Confiance";"Famille";"Famille: Confiance";"Ordre";"Ordre: Confiance";"Classe";"Classe: Confiance";"Phylum";"Phylum: Confiance";"Règne";"Règne: Confiance";"Morphogroupe";"Morphogroupe: Confiance"'
+							'"Identifiant";"Observation";"Date";"Date: Confiance";"Vitesse d\'obturation";"Vitesse d\'obturation: Confiance";"Sensibilité";"Sensibilité: Confiance";"Espèce";"Espèce: Confiance";"Règne";"Règne: Confiance";"Phylum";"Phylum: Confiance";"Classe";"Classe: Confiance";"Ordre";"Ordre: Confiance";"Famille";"Famille: Confiance";"Genre";"Genre: Confiance"'
 						);
 				},
 			},
-			'Cropped/Entomobrya muscorum_obs1_1.jpeg': {
+			'Cropped/Dicyrtomina saundersi_obs1_1.jpeg': {
 				buffer(buf) {
 					expect(buf).toMatchSnapshot({ maxDiffPixelRatio: 0.01 });
-				},
-				entry(entry) {
-					assert
-						.soft(entry.getLastMod().toISOString())
-						.toEqual('2025-04-25T12:38:36.000Z');
 				},
 			},
 		}

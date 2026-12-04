@@ -11,7 +11,6 @@ import {
 	newSession,
 	pickFiles,
 	setSettings,
-	waitForDownload,
 	waitForLoadingEnd,
 } from './index.js';
 
@@ -75,9 +74,19 @@ export async function exportResults(
 		)
 		.click();
 
-	const download = await waitForDownload(page, async () =>
-		area.getByRole('button', { name: 'Archive ZIP' }).click()
-	);
+	const downloadPromise = page.waitForEvent('download');
+	await area.getByRole('button', { name: 'Archive ZIP' }).click();
+
+	// The app shows a "Métadonnées incorrectes" confirmation modal when the
+	// session metadata has validation errors (e.g. required fields left empty).
+	// Confirm the export to proceed; if no modal appears the download starts directly.
+	const exportAnyway = page.getByRole('button', { name: 'Exporter quand même' });
+	await exportAnyway
+		.waitFor({ state: 'visible', timeout: 2000 })
+		.then(() => exportAnyway.click())
+		.catch(() => {});
+
+	const download = await downloadPromise;
 
 	expect(download.suggestedFilename()).toBe('results.zip');
 	await download.saveAs(saveAs);
