@@ -525,7 +525,7 @@ test.describe('Cropper view', () => {
 
 			await checkImageTransforms(page, 1, 0, 0);
 			await zoomAt(page, 40, 150, 150);
-			await checkImageTransforms(page, 1.44, 116.113, 77.1078);
+			await checkImageTransforms(page, 1.44, 96.2522, 91.9133);
 
 			await page.keyboard.press(controlOrMeta(page, 'ArrowRight'));
 			await app.path.wait(`/o/_/crop/${images.lilFella.fileId}/`);

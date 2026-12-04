@@ -290,6 +290,13 @@ test.describe('full-screen classification view', pr(1071), () => {
 				await expect(selectedOption).toHaveText('--%');
 
 				await page.keyboard.press(controlOrMeta(page, 'ArrowLeft'));
+				await expect(title).toHaveAccessibleName('lil-fella');
+				await expect(selectedOption).toHaveText('25%');
+				await expect(selectedOption.getByRole('combobox')).toHaveValue(
+					'Dicyrtomina saundersi'
+				);
+
+				await page.keyboard.press(controlOrMeta(page, 'ArrowLeft'));
 				await expect(title).toHaveAccessibleName('leaf');
 				await expect(selectedOption).toHaveText('26%');
 				await expect(selectedOption.getByRole('combobox')).toHaveValue('Orchesella cincta');
