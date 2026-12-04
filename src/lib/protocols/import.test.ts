@@ -191,6 +191,56 @@ describe('importProtocol', () => {
 		expect(protocol).toMatchObject({ manifest: 'v1.0', usable: false });
 	});
 
+	test('defaults `usable` to true when the manifest omits it', async () => {
+		const { importProtocol } = await import('./import.js');
+		const db = await openDatabase();
+
+		const manifestUrl = 'https://files.example/com.test.default.cigaleprotocol.json';
+		mockFetch({
+			[manifestUrl]: () =>
+				jsonResponse(manifestUrl, {
+					id: 'com.test.default',
+					name: 'Default protocol',
+					description: 'A protocol without a usable flag',
+					authors: [],
+					manifest: 'v1.0',
+					metadata: {},
+				}),
+		});
+
+		await importProtocol(db, manifestUrl, { onProgress: noopProgress });
+
+		const protocol = await db.get('Protocol', 'com.test.default');
+		expect(protocol).toMatchObject({ usable: true });
+	});
+
+	test('stores manifests with fields that do not match the Protocol schema', async () => {
+		const { importProtocol } = await import('./import.js');
+		const db = await openDatabase();
+
+		// Real-world protocols (e.g. springtails) carry `crop: { metadata }`,
+		// which does not match the `Protocol` schema's `crop: { padding }`.
+		// Importing must not re-validate the whole manifest and reject it.
+		const manifestUrl = 'https://files.example/com.test.crop.cigaleprotocol.json';
+		mockFetch({
+			[manifestUrl]: () =>
+				jsonResponse(manifestUrl, {
+					id: 'com.test.crop',
+					name: 'Crop protocol',
+					description: 'A protocol with a non-schema crop field',
+					authors: [],
+					manifest: 'v1.0',
+					crop: { metadata: 'crop' },
+					metadata: {},
+				}),
+		});
+
+		await importProtocol(db, manifestUrl, { onProgress: noopProgress });
+
+		const protocol = await db.get('Protocol', 'com.test.crop');
+		expect(protocol).toMatchObject({ usable: true, crop: { metadata: 'crop' } });
+	});
+
 	test('imports external enum options streamed from a remote file', async () => {
 		const { importProtocol } = await import('./import.js');
 		const db = await openDatabase();

@@ -10,7 +10,6 @@
 	import { IsMobile } from '#lib/mobile.svelte.js';
 	import { listAllProtocols } from '#lib/protocols/registry.js';
 	import { uninstallProtocol } from '#lib/protocols/uninstall.ts';
-	import { Protocol } from '#lib/schemas/protocols.js';
 	import { isDebugMode } from '#lib/settings.svelte.js';
 	import { toasts } from '#lib/toasts.svelte.js';
 	import { uiState } from '#lib/uistate.svelte.js';
@@ -137,11 +136,9 @@
 
 				{const notinstalled = $derived(protocols.filter((p) => !p.installed))}
 
-				{const usable = $derived(installed.filter((p) => Protocol.from(p.protocol).usable))}
+				{const usable = $derived(installed.filter((p) => ('usable' in p.protocol ? p.protocol.usable : true)))}
 
-				{const unusable = $derived(
-					installed.filter((p) => !Protocol.from(p.protocol).usable)
-				)}
+				{const unusable = $derived(installed.filter((p) => !('usable' in p.protocol ? p.protocol.usable : true)))}
 
 				{#each usable as entry (entry.protocol.id)}
 					{@render row(entry)}

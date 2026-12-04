@@ -14,7 +14,7 @@ import {
 	MetadataInDatabase,
 	removeNamespaceFromMetadataId,
 } from '#lib/schemas/metadata.js';
-import { ExportedProtocol, Protocol } from '#lib/schemas/protocols.js';
+import { ExportedProtocol } from '#lib/schemas/protocols.js';
 import { recomputeSearchIndex } from '#lib/search.ts';
 import { entries, mapKeys, parseYAMLorJSON, progressSplitter, unique } from '#lib/utils.ts';
 
@@ -308,9 +308,12 @@ async function storeProtocol(
 		metadataOrder: NamespacedMetadataID[];
 	}
 ) {
-	// Apply the schema defaults (e.g. `usable: true`) that `ExportedProtocol.in()`
-	// does not fill in, while preserving any value the manifest explicitly set.
-	await db.put('Protocol', Protocol.from({ ...manifest, ...overrides }));
+	// Apply the `usable` default that `ExportedProtocol.in()` does not fill in,
+	// while preserving any value the manifest explicitly set. The rest of the
+	// manifest is stored as-is: real-world protocols may carry fields that do
+	// not match the current `Protocol` schema (e.g. `crop: { metadata }`), and
+	// re-validating the whole manifest would reject them.
+	await db.put('Protocol', { ...manifest, usable: manifest.usable ?? true, ...overrides });
 }
 
 class Progress {
