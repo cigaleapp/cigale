@@ -53,6 +53,8 @@
 
 		signals.loadingStarted();
 
+		const importedIds: string[] = [];
+
 		for (const file of files) {
 			const result = await data.swarpc.importProtocol({ source: file }, ({ done, total }) => {
 				uiState.processing.task = 'install-protocol';
@@ -61,7 +63,13 @@
 				signals.setText?.(percent(done / total));
 			});
 
-			toasts.success(`Protocole ${result.id} importé`);
+			importedIds.push(result.id);
+		}
+
+		if (importedIds.length === 1) {
+			toasts.success(`Protocole ${importedIds[0]} importé`);
+		} else {
+			toasts.success(`${importedIds.length} protocoles importés`);
 		}
 
 		reloadProtocols++;
@@ -155,7 +163,7 @@
 					{@render row(entry)}
 				{/each}
 
-				{#if installed.length > 0}
+				{#if notinstalled.length > 0}
 					<section class="divider">
 						<hr />
 						<h2>Non installés</h2>
@@ -203,6 +211,8 @@
 								console.error(e);
 								toasts.error(e, `Impossible d'installer ${source}`);
 							} finally {
+								// Keep the freshly installed row expanded so its actions (Supprimer, …) are visible
+								expandedProtocol = p.id;
 								reloadProtocols++;
 								await uiState.processing.finish();
 							}

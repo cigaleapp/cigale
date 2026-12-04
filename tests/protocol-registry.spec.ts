@@ -352,6 +352,7 @@ test('installing a protocol also installs the protocols it depends on', async ({
 	// The base protocol is listed under the « Bases » divider
 	await expect(list.getByRole('heading', { name: 'Bases' })).toBeVisible();
 	const baseLi = list.getByRole('listitem').filter({ hasText: 'Base protocol' });
+	await baseLi.locator('details').click();
 	await expect(baseLi.getByRole('button', { name: 'Supprimer' })).toBeVisible();
 	await expect(baseLi.getByRole('button', { name: 'Installer' })).toHaveCount(0);
 });
