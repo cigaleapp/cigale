@@ -155,7 +155,7 @@
 					labels: {
 						action: 'Recharger',
 					},
-					data: undefined,
+					data: true,
 					action() {
 						location.reload();
 					},

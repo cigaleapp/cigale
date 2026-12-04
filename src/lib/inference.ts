@@ -158,7 +158,11 @@ export async function loadModel({
 					.then((buffer) => new Uint8Array(buffer));
 
 	let classmapping: Array<string | null> | undefined = undefined;
-	if (
+	if ('classmapping' in config && Array.isArray(config.classmapping)) {
+		// Custom models store the classmapping as a plain string[] (one entry
+		// per output neuron), so it can be used directly without fetching.
+		classmapping = config.classmapping;
+	} else if (
 		('classmapping' in config && config.classmapping) ||
 		('classes' in config && config.classes)
 	) {
