@@ -19,71 +19,70 @@ import {
 	zipMutator,
 } from './utils/index.js';
 
-testBasic.beforeEach(async ({ page, app }) => {
-	if (
-		fixtureExists('exports/correct.zip') &&
-		fixtureExists('exports/invalid-json-analysis.zip') &&
-		fixtureExists('exports/no-analysis.zip') &&
-		fixtureExists('exports/no-originals.zip') &&
-		fixtureExists('exports/wrong-protocol.zip')
-	) {
-		return;
-	}
+testBasic.describe('correct results.zip', () => {
+	testBasic.beforeEach(async ({ page, app }) => {
+		if (
+			fixtureExists('exports/correct.zip') &&
+			fixtureExists('exports/invalid-json-analysis.zip') &&
+			fixtureExists('exports/no-analysis.zip') &&
+			fixtureExists('exports/no-originals.zip') &&
+			fixtureExists('exports/wrong-protocol.zip')
+		) {
+			return;
+		}
 
-	await chooseFirstSession(page);
+		await chooseFirstSession(page);
 
-	await goToSessionPage(page);
+		await goToSessionPage(page);
 
-	await app.tabs.go('results');
+		await app.tabs.go('results');
 
-	await exportResults(page, {
-		kind: 'full',
-		saveAs: 'exports/correct.zip',
+		await exportResults(page, {
+			kind: 'full',
+			saveAs: 'exports/correct.zip',
+		});
+
+		const mutateZip = zipMutator('exports/correct.zip');
+
+		await exportResults(page, {
+			kind: 'cropped',
+			saveAs: 'exports/no-originals.zip',
+		});
+
+		await mutateZip('exports/no-analysis.zip', async (zip) => {
+			zip.remove('analysis.json');
+		});
+
+		await mutateZip('exports/invalid-json-analysis.zip', async (zip) => {
+			const analysis = zip.file('analysis.json');
+			if (!analysis) throw new Error('analysis.json not found in zip');
+			const content = await analysis.async('string');
+
+			zip.file('analysis.json', content.replace('{', ''));
+		});
+
+		await mutateZip('exports/wrong-protocol.zip', async (zip) => {
+			const analysis = zip.file('analysis.json');
+			if (!analysis) throw new Error('analysis.json not found in zip');
+			const content = await analysis.async('string');
+
+			zip.file(
+				'analysis.json',
+				content.replace(
+					'"protocol": "io.github.cigaleapp.examples.springtails"',
+					'"protocol": "io.github.cigaleapp.examples.springtails.wrong"'
+				)
+			);
+		});
+
+		await deleteSession(page, 'Testing session');
 	});
 
-	const mutateZip = zipMutator('exports/correct.zip');
-
-	await exportResults(page, {
-		kind: 'cropped',
-		saveAs: 'exports/no-originals.zip',
-	});
-
-	await mutateZip('exports/no-analysis.zip', async (zip) => {
-		// Remove analysis.json from the zip
-		zip.remove('analysis.json');
-	});
-
-	await mutateZip('exports/invalid-json-analysis.zip', async (zip) => {
-		const analysis = zip.file('analysis.json');
-		if (!analysis) throw new Error('analysis.json not found in zip');
-		const content = await analysis.async('string');
-
-		zip.file('analysis.json', content.replace('{', ''));
-	});
-
-	await mutateZip('exports/wrong-protocol.zip', async (zip) => {
-		const analysis = zip.file('analysis.json');
-		if (!analysis) throw new Error('analysis.json not found in zip');
-		const content = await analysis.async('string');
-
-		zip.file(
-			'analysis.json',
-			content.replace(
-				'"protocol": "io.github.cigaleapp.examples.springtails"',
-				'"protocol": "io.github.cigaleapp.examples.springtails.wrong"'
-			)
-		);
-	});
-
-	await deleteSession(page, 'Testing session');
-});
-
-test.describe('correct results.zip', () => {
-	test.beforeEach(async ({ page }) => {
+	testBasic.beforeEach(async ({ page }) => {
 		await importResults(page, 'exports/correct.zip');
 	});
 
-	test('has all the images', async ({ page }) => {
+	testBasic('has all the images', async ({ page }) => {
 		await assert(page.getByText('lil-fella.jpeg', { exact: true })).toBeVisible();
 		await assert(page.getByText('cyan.jpeg', { exact: true })).toBeVisible();
 		await assert(page.getByText('leaf.jpeg', { exact: true })).toBeVisible();
@@ -91,7 +90,7 @@ test.describe('correct results.zip', () => {
 		await assert(page.getByText(/\.jpeg$/)).toHaveCount(4);
 	});
 
-	test('has the correct bounding boxes @webkit-no-parallelization', async ({ page, app }) => {
+	testBasic('has the correct bounding boxes @webkit-no-parallelization', async ({ page, app }) => {
 		await app.tabs.go('crop');
 
 		async function expectBoundingBoxesCount(id: string, count: number) {
@@ -110,7 +109,7 @@ test.describe('correct results.zip', () => {
 		await expectBoundingBoxesCount(images[3].fileId ?? '', 1);
 	});
 
-	test('does not re-analyze when going to classify tab @webkit-no-parallelization', async ({
+	testBasic('does not re-analyze when going to classify tab @webkit-no-parallelization', async ({
 		page,
 		app,
 	}) => {
@@ -330,7 +329,7 @@ test.describe('correct results.zip', () => {
 		`);
 	});
 
-	test('exporting does not fail', async ({ page, app }) => {
+	testBasic('exporting does not fail', async ({ page, app }) => {
 		await app.tabs.go('results');
 		const zip = await exportResults(page, { kind: 'full' });
 		await expectZipFiles(zip, [

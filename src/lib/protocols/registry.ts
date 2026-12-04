@@ -134,3 +134,9 @@ export function addProtocolRegistry(
 		}
 	}
 }
+
+export function addLocalProtocolRegistry() {
+	addProtocolRegistry('http://localhost:3000/registry.json', {
+		priority: Infinity,
+	});
+}

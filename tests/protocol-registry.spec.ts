@@ -5,7 +5,6 @@ import { ms } from 'convert';
 import { assert, expect, test } from './fixtures.js';
 import {
 	goToProtocolManagement,
-	goToSessionPage,
 	importPhotos,
 	mockUrl,
 	newSession,
@@ -302,7 +301,6 @@ test('installs a protocol from the registry, including its external enum options
 	// And they can be used in a session
 	await app.tabs.go('sessions');
 	await newSession(page, { protocol: 'External options protocol' });
-	await goToSessionPage(page);
 
 	await importPhotos({ page }, 'leaf.jpeg');
 	await page.getByText('leaf.jpeg').first().click();
@@ -438,10 +436,10 @@ test('imports multiple protocols from files at once', async ({ page, context, ap
 
 	const list = page.getByTestId('protocols-list');
 	await expect(
-		list.getByRole('listitem').getByRole('code').getByText('com.e2e.multi1'),
+		list.getByRole('heading', { name: 'Multi one' }),
 	).toBeVisible({ timeout: ms('30s') });
 	await expect(
-		list.getByRole('listitem').getByRole('code').getByText('com.e2e.multi2'),
+		list.getByRole('heading', { name: 'Multi two' }),
 	).toBeVisible();
 
 	expect(await app.db.protocol.byId('com.e2e.multi1')).toBeDefined();

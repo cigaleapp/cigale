@@ -11,7 +11,7 @@ export async function dependentProtocols(
 		if (seen.has(p.id)) continue;
 		if (p.imports?.some((imp) => imp.from === childProtocol)) {
 			seen.add(p.id);
-			dependentProtocols(db, p.id, seen);
+			await dependentProtocols(db, p.id, seen);
 		}
 	}
 

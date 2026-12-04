@@ -28,7 +28,7 @@ import WebWorker from '#worker/start.js?worker';
 import '@andy0130tw/es-arraybuffer-base64/auto';
 import '@ungap/set-methods';
 
-import { addProtocolRegistry } from '#lib/protocols/registry.js';
+import { addLocalProtocolRegistry } from '#lib/protocols/registry.js';
 import { binaryStorage } from '#lib/storage/index.js';
 
 export const ssr = false;
@@ -169,9 +169,7 @@ export async function load({ url }) {
 	}
 
 	if (isLocalhost()) {
-		addProtocolRegistry('http://localhost:3000/registry.json', {
-			priority: Infinity,
-		});
+		addLocalProtocolRegistry();
 	}
 
 	console.time('background things');
