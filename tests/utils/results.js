@@ -80,10 +80,13 @@ export async function exportResults(
 	// The app shows a "Métadonnées incorrectes" confirmation modal when the
 	// session metadata has validation errors (e.g. required fields left empty).
 	// Confirm the export to proceed; if no modal appears the download starts directly.
-	const exportAnyway = page.getByRole('button', { name: 'Exporter quand même' });
-	await exportAnyway
-		.waitFor({ state: 'visible', timeout: 2000 })
-		.then(() => exportAnyway.click())
+	// The modal's <dialog> stays in the DOM when closed (opacity: 0), so waiting
+	// for the button to be "visible" resolves immediately — wait for the dialog
+	// to actually be open instead.
+	const exportModal = page.locator('dialog[data-key="modal_export_with_metadata_errors"][open]');
+	await exportModal
+		.waitFor({ timeout: 2000 })
+		.then(() => page.getByRole('button', { name: 'Exporter quand même' }).click())
 		.catch(() => {});
 
 	const download = await downloadPromise;
