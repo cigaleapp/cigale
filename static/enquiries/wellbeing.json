@@ -1,0 +1,4315 @@
+{
+  "id": "io.github.cigaleapp.enquiries.wellbeing",
+  "title": "Enquête bien-être et nature",
+  "description": "Gladys Barragan-Jason et Laura Fargeot, chercheuses à la Station d’Ecologie Théorique et Expérimentale du CNRS mènent une enquête sur\nle lien entre le bien-être et l’environnement naturel chez les adolescents (à partir de 15 ans) et les adultes en France.\n",
+  "surveys": [
+    {
+      "when": [
+        "enquiry-start",
+        "session-start",
+        "session-end",
+        "enquiry-end"
+      ],
+      "survey": {
+        "key": "consent",
+        "title": "Information et consentement éclairé",
+        "sections": [
+          {
+            "key": "consent",
+            "title": "Consentement à la participation",
+            "questions": [
+              "can_understand"
+            ],
+            "description": ""
+          }
+        ],
+        "questions": {
+          "can_understand": {
+            "type": "enum",
+            "required": true,
+            "label": "Je certifie n’avoir aucune condition de santé, trouble cognitif ou une difficulté de compréhensiondu français",
+            "description": "qui pourrait m’empêcher de lire, de comprendre ou de répondre au questionnaire",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              }
+            ],
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "understood": {
+            "type": "enum",
+            "required": true,
+            "label": "Je certifie avoir lu et compris les renseignements ci-dessus,",
+            "description": "avoir bien compris que j’étais libre d’annuler mon consentement ou de me retirer de cette recherche en tout temps, sans aucun préjudice, et que **j’accepte de plein gré de participer à cette recherche**",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              }
+            ],
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          }
+        }
+      }
+    },
+    {
+      "when": [
+        "enquiry-start",
+        "session-start",
+        "session-end",
+        "enquiry-end"
+      ],
+      "survey": {
+        "key": "identifier",
+        "title": "Identifiant",
+        "sections": [
+          {
+            "key": "id",
+            "questions": [
+              "personal_code",
+              "email"
+            ],
+            "description": ""
+          }
+        ],
+        "questions": {
+          "personal_code": {
+            "type": "string",
+            "required": true,
+            "label": "Code personnel unique",
+            "regex": "^\\d{2}\\p{Upper}\\p{Letter}{3}$",
+            "description": "Afin de garantir votre anonymat, **nous vous demandons de créer un code personnel** qui vous servira tout au long de l'étude.\n\nVotre code doit être composé comme ceci:\n\n1. Les 2 chiffres du jour de votre naissance\n1. La première lettre de votre prénom\n1. Les trois premières lettres de votre ville de naissance\n\n*Exemple*\n\n- Jour de naissance : 14.\n- Prénom : Marie.\n- Ville de naissance : Saint-Girons\n\nCode = 14MSA\n",
+            "images": [],
+            "mergeMethod": "none",
+            "groupable": false,
+            "sortable": false
+          },
+          "email": {
+            "type": "string",
+            "required": true,
+            "label": "Addresse e-mail",
+            "regex": "^.+@.+$",
+            "description": "",
+            "images": [],
+            "mergeMethod": "none",
+            "groupable": false,
+            "sortable": false
+          }
+        }
+      }
+    },
+    {
+      "when": [
+        "enquiry-start",
+        "session-start"
+      ],
+      "survey": {
+        "key": "sociodemo",
+        "title": "",
+        "sections": [
+          {
+            "key": "age_gender_language",
+            "questions": [
+              "age",
+              "gender",
+              "native_language",
+              "parents_language"
+            ],
+            "description": ""
+          },
+          {
+            "key": "study_level",
+            "questions": [
+              "study_level_parent1",
+              "study_level_parent2",
+              "study_level_self"
+            ],
+            "skip": "answers.age = null or answers.age < 18",
+            "description": ""
+          }
+        ],
+        "_options": {
+          "languages": [
+            {
+              "key": "fra",
+              "label": "Français"
+            },
+            {
+              "key": "ara",
+              "label": "Arabe"
+            },
+            {
+              "key": "deu",
+              "label": "Allemand"
+            },
+            {
+              "key": "eng",
+              "label": "Anglais"
+            },
+            {
+              "key": "esp",
+              "label": "Espagnol"
+            },
+            {
+              "key": "no_answer",
+              "label": "Je ne souhaite pas préciser"
+            }
+          ],
+          "studylevel": [
+            {
+              "key": "pas_fini_college",
+              "label": "N'a pas terminé le collège"
+            },
+            {
+              "key": "brevet_college",
+              "label": "Brevet des collèges"
+            },
+            {
+              "key": "cap_bep",
+              "label": "CAP, BEP ou équivalent"
+            },
+            {
+              "key": "baccalaureat",
+              "label": "Baccalaureat ou équivalent"
+            },
+            {
+              "key": "bts_dut_deug_socio_paramedicaux",
+              "label": "BTS, DUT, DEUG ou diplômes paramédicaux et sociaux (infirmières)"
+            },
+            {
+              "key": "universite",
+              "label": "Etudes universitaires (licence, master, doctorat), écoles d’ingénieures ou diplôme docteur en santé"
+            },
+            {
+              "key": "no_answer",
+              "label": "Je ne souhaite pas préciser"
+            }
+          ]
+        },
+        "questions": {
+          "age": {
+            "type": "integer",
+            "required": false,
+            "label": "Âge",
+            "description": "",
+            "images": [],
+            "mergeMethod": "none",
+            "groupable": false,
+            "sortable": false
+          },
+          "gender": {
+            "type": "enum",
+            "required": false,
+            "label": "Genre",
+            "options": [
+              {
+                "key": "woman",
+                "label": "Féminin"
+              },
+              {
+                "key": "man",
+                "label": "Masculin"
+              },
+              {
+                "key": "enby",
+                "label": "Non-binaire"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "native_language": {
+            "type": "enum",
+            "required": false,
+            "label": "Langue(s) maternelle(s)",
+            "multiple": true,
+            "allow_other": "Autre",
+            "options": [
+              {
+                "key": "fra",
+                "label": "Français"
+              },
+              {
+                "key": "ara",
+                "label": "Arabe"
+              },
+              {
+                "key": "deu",
+                "label": "Allemand"
+              },
+              {
+                "key": "eng",
+                "label": "Anglais"
+              },
+              {
+                "key": "esp",
+                "label": "Espagnol"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "parents_language": {
+            "type": "enum",
+            "required": false,
+            "label": "Autre(s) langue(s) parlée(s) par vos parents et grands-parents",
+            "multiple": true,
+            "allow_other": "Autre",
+            "options": [
+              {
+                "key": "fra",
+                "label": "Français"
+              },
+              {
+                "key": "ara",
+                "label": "Arabe"
+              },
+              {
+                "key": "deu",
+                "label": "Allemand"
+              },
+              {
+                "key": "eng",
+                "label": "Anglais"
+              },
+              {
+                "key": "esp",
+                "label": "Espagnol"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "study_level_parent1": {
+            "type": "enum",
+            "required": false,
+            "label": "Niveau d’études le plus haut obtenu par votre mère ou Parent 1",
+            "allow_other": true,
+            "options": [
+              {
+                "key": "pas_fini_college",
+                "label": "N'a pas terminé le collège"
+              },
+              {
+                "key": "brevet_college",
+                "label": "Brevet des collèges"
+              },
+              {
+                "key": "cap_bep",
+                "label": "CAP, BEP ou équivalent"
+              },
+              {
+                "key": "baccalaureat",
+                "label": "Baccalaureat ou équivalent"
+              },
+              {
+                "key": "bts_dut_deug_socio_paramedicaux",
+                "label": "BTS, DUT, DEUG ou diplômes paramédicaux et sociaux (infirmières)"
+              },
+              {
+                "key": "universite",
+                "label": "Etudes universitaires (licence, master, doctorat), écoles d’ingénieures ou diplôme docteur en santé"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "study_level_parent2": {
+            "type": "enum",
+            "required": false,
+            "label": "Niveau d’études le plus haut obtenu par votre père ou Parent 2",
+            "allow_other": true,
+            "options": [
+              {
+                "key": "pas_fini_college",
+                "label": "N'a pas terminé le collège"
+              },
+              {
+                "key": "brevet_college",
+                "label": "Brevet des collèges"
+              },
+              {
+                "key": "cap_bep",
+                "label": "CAP, BEP ou équivalent"
+              },
+              {
+                "key": "baccalaureat",
+                "label": "Baccalaureat ou équivalent"
+              },
+              {
+                "key": "bts_dut_deug_socio_paramedicaux",
+                "label": "BTS, DUT, DEUG ou diplômes paramédicaux et sociaux (infirmières)"
+              },
+              {
+                "key": "universite",
+                "label": "Etudes universitaires (licence, master, doctorat), écoles d’ingénieures ou diplôme docteur en santé"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "study_level_self": {
+            "type": "enum",
+            "required": false,
+            "label": "Quel est le niveau d'études le plus haut que vous avez obtenu ?",
+            "allow_other": true,
+            "options": [
+              {
+                "key": "pas_fini_college",
+                "label": "N'a pas terminé le collège"
+              },
+              {
+                "key": "brevet_college",
+                "label": "Brevet des collèges"
+              },
+              {
+                "key": "cap_bep",
+                "label": "CAP, BEP ou équivalent"
+              },
+              {
+                "key": "baccalaureat",
+                "label": "Baccalaureat ou équivalent"
+              },
+              {
+                "key": "bts_dut_deug_socio_paramedicaux",
+                "label": "BTS, DUT, DEUG ou diplômes paramédicaux et sociaux (infirmières)"
+              },
+              {
+                "key": "universite",
+                "label": "Etudes universitaires (licence, master, doctorat), écoles d’ingénieures ou diplôme docteur en santé"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          }
+        }
+      }
+    },
+    {
+      "when": [
+        "enquiry-start",
+        "enquiry-end"
+      ],
+      "survey": {
+        "key": "whoqol_geb_cns",
+        "title": "",
+        "description": "Le questionnaire porte sur la manière dont vous percevez votre qualité de vie, votre santé et d’autres aspects de votre vie.\n\nSi vous hésitez entre plusieurs réponses, choisissez celle qui vous semble la plus appropriée. Il s’agit souvent de votre première impression.\n\nVeuillez garder à l’esprit vos valeurs personnelles, attentes, sources de satisfaction et préoccupations.\n\nNous vous demandons de réfléchir à votre vie au cours des deux dernières semaines.\n\n*Exemple*\n\nEn pensant aux deux dernières semaines, une question pourrait être formulée ainsi : \"Recevez-vous le soutien dont vous avez besoin de la part des autres ?\"\n\n- 1 : Pas du tout\n- 2 : Un peu\n- 3 : Modérément\n- 4 : Beaucoup\n- 5 : Complètement\n\nVous devez sélectionner le chiffre qui correspond le mieux au niveau de soutien que vous avez reçu de la part des autres au cours des deux dernières semaines.\n\nPar exemple, vous choisirez 4 si vous avez reçu beaucoup de soutien de la part des autres.\n\nÀ l’inverse, vous choisirez 1 si vous n’avez reçu aucun soutien de la part des autres durant cette période.\n\nMerci de lire attentivement chaque question, d’évaluer vos ressentis, puis de sélectionner la réponse qui correspond le mieux à votre situation. \n",
+        "sections": [
+          {
+            "key": "whoqol_geb_cns",
+            "questions": [
+              "quality_of_life",
+              "health",
+              "physical_pain",
+              "medical_treatment",
+              "life_is_good",
+              "personal_beliefs",
+              "focus",
+              "security",
+              "sane_environment",
+              "everyday_energy_levels",
+              "physical_appearance",
+              "enough_money",
+              "well_informed",
+              "leisure_activities",
+              "mobility",
+              "sleep",
+              "daily_activities",
+              "work_capacity",
+              "self_esteem",
+              "personal_relationships",
+              "sexual_life",
+              "friend_support",
+              "living_place",
+              "healthcare_access",
+              "transport",
+              "negative_emotions",
+              "active_commute",
+              "organic_food",
+              "canned_drinks",
+              "oven_spray",
+              "full_load_laundry",
+              "car_in_city",
+              "winter_ventilation_heater_on",
+              "no_pre_wash",
+              "highway_speed_110",
+              "plastic_bag",
+              "local_transit_or_bike",
+              "paper_recycling",
+              "glass_recycling",
+              "point_out_envir_misbehavior",
+              "environmental_donations",
+              "tap_water",
+              "bleached_toilet_paper",
+              "prepared_meals",
+              "refill_products",
+              "local_wood_furniture",
+              "environmental_boycott",
+              "seasonal_produce",
+              "tumble_dryer",
+              "environmental_reading",
+              "environmental_discussions",
+              "long_distance_flying",
+              "engine_idling_rail_barrier",
+              "engine_idling_traffic_light",
+              "chemical_pest_control",
+              "lower_heating_when_away",
+              "car_to_walk_shower",
+              "meat_consumption",
+              "reusable_shopping_bags",
+              "winter_heating_comfort",
+              "fabric_softener",
+              "batteries_in_trash",
+              "food_waste_toilet",
+              "toilet_deodorant",
+              "environmental_org_member",
+              "hotel_towel_change",
+              "efficient_dishwasher",
+              "clean_after_picnic",
+              "solar_installation",
+              "solar_research",
+              "renewable_electricity",
+              "no_car",
+              "car_sharing",
+              "fuel_efficient_driving",
+              "low_consumption_car",
+              "vegetarian_diet",
+              "chemicals_down_drain",
+              "nature_community",
+              "life_cycle",
+              "kinship_animals_plants",
+              "part_of_earth",
+              "part_of_ecosystem",
+              "shared_life_force",
+              "part_of_nature"
+            ],
+            "description": ""
+          }
+        ],
+        "_options": {
+          "levels": [
+            {
+              "key": "not_at_all",
+              "label": "Pas du tout"
+            },
+            {
+              "key": "a_little",
+              "label": "Un peu"
+            },
+            {
+              "key": "somewhat",
+              "label": "Modérément"
+            },
+            {
+              "key": "very",
+              "label": "Beaucoup"
+            },
+            {
+              "key": "completely",
+              "label": "Complètement"
+            },
+            {
+              "key": "no_answer",
+              "label": "Je ne souhaite pas répondre"
+            }
+          ],
+          "good_bad": [
+            {
+              "key": "very_bad",
+              "label": "Très mauvaise"
+            },
+            {
+              "key": "bad",
+              "label": "Mauvaise"
+            },
+            {
+              "key": "neutral",
+              "label": "Ni bonne, ni mauvaise"
+            },
+            {
+              "key": "good",
+              "label": "Bonne"
+            },
+            {
+              "key": "very_good",
+              "label": "Très bonne"
+            },
+            {
+              "key": "no_answer",
+              "label": "Je ne souhaite pas répondre"
+            }
+          ],
+          "satisfaction": [
+            {
+              "key": "not_at_all",
+              "label": "Pas du tout satisfait·e"
+            },
+            {
+              "key": "no",
+              "label": "Pas satisfait·e"
+            },
+            {
+              "key": "neutral",
+              "label": "Ni satisfait·e, ni insatisfait·e"
+            },
+            {
+              "key": "yes",
+              "label": "Satisfait·e"
+            },
+            {
+              "key": "very",
+              "label": "Très satisfait·e"
+            },
+            {
+              "key": "no_answer",
+              "label": "Je ne souhaite pas répondre"
+            }
+          ],
+          "frequency": [
+            {
+              "key": "never",
+              "label": "Jamais"
+            },
+            {
+              "key": "sometimes",
+              "label": "Parfois"
+            },
+            {
+              "key": "often",
+              "label": "Souvent"
+            },
+            {
+              "key": "very_often",
+              "label": "Très souvent"
+            },
+            {
+              "key": "always",
+              "label": "Toujours"
+            },
+            {
+              "key": "no_answer",
+              "label": "Je ne souhaite pas répondre"
+            }
+          ],
+          "approval": [
+            {
+              "key": "not_at_all",
+              "label": "Pas du tout d'accord"
+            },
+            {
+              "key": "mostly_no",
+              "label": "Plutôt pas d'accord"
+            },
+            {
+              "key": "neutral",
+              "label": "Ni d'accord ni pas d'accord"
+            },
+            {
+              "key": "mostly_yes",
+              "label": "Plutôt d'accord"
+            },
+            {
+              "key": "absolutely",
+              "label": "Tout à fait d'accord"
+            },
+            {
+              "key": "cannot_answer",
+              "label": "Je ne peux pas répondre"
+            },
+            {
+              "key": "no_answer",
+              "label": "Je ne souhaite pas le préciser"
+            }
+          ],
+          "yes_no": [
+            {
+              "key": "yes",
+              "label": "Oui"
+            },
+            {
+              "key": "no",
+              "label": "Non"
+            },
+            {
+              "key": "cannot_answer",
+              "label": "Je ne peux pas répondre"
+            },
+            {
+              "key": "no_answer",
+              "label": "Je ne souhaite pas le préciser"
+            }
+          ]
+        },
+        "questions": {
+          "quality_of_life": {
+            "type": "enum",
+            "label": "Comment trouvez-vous votre qualité de vie ?",
+            "required": true,
+            "options": [
+              {
+                "key": "very_bad",
+                "label": "Très mauvaise"
+              },
+              {
+                "key": "bad",
+                "label": "Mauvaise"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni bonne, ni mauvaise"
+              },
+              {
+                "key": "good",
+                "label": "Bonne"
+              },
+              {
+                "key": "very_good",
+                "label": "Très bonne"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "health": {
+            "type": "enum",
+            "label": "Êtes-vous satisfait·e de votre santé ?",
+            "required": true,
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout satisfait·e"
+              },
+              {
+                "key": "no",
+                "label": "Pas satisfait·e"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni satisfait·e, ni insatisfait·e"
+              },
+              {
+                "key": "yes",
+                "label": "Satisfait·e"
+              },
+              {
+                "key": "very",
+                "label": "Très satisfait·e"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "physical_pain": {
+            "type": "enum",
+            "required": true,
+            "label": "La douleur (physique) vous empêche-t-elle de faire ce que vous avez à faire ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout"
+              },
+              {
+                "key": "a_little",
+                "label": "Un peu"
+              },
+              {
+                "key": "somewhat",
+                "label": "Modérément"
+              },
+              {
+                "key": "very",
+                "label": "Beaucoup"
+              },
+              {
+                "key": "completely",
+                "label": "Complètement"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "medical_treatment": {
+            "type": "enum",
+            "required": true,
+            "label": "Un traitement médical vous est-il nécessaire pour faire face à la vie de tous les jours ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout"
+              },
+              {
+                "key": "a_little",
+                "label": "Un peu"
+              },
+              {
+                "key": "somewhat",
+                "label": "Modérément"
+              },
+              {
+                "key": "very",
+                "label": "Beaucoup"
+              },
+              {
+                "key": "completely",
+                "label": "Complètement"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "life_is_good": {
+            "type": "enum",
+            "required": true,
+            "label": "Trouvez-vous la vie agréable ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout"
+              },
+              {
+                "key": "a_little",
+                "label": "Un peu"
+              },
+              {
+                "key": "somewhat",
+                "label": "Modérément"
+              },
+              {
+                "key": "very",
+                "label": "Beaucoup"
+              },
+              {
+                "key": "completely",
+                "label": "Complètement"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "personal_beliefs": {
+            "type": "enum",
+            "required": true,
+            "label": "Vos croyances personnelles donnent-elles un sens à votre vie ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout"
+              },
+              {
+                "key": "a_little",
+                "label": "Un peu"
+              },
+              {
+                "key": "somewhat",
+                "label": "Modérément"
+              },
+              {
+                "key": "very",
+                "label": "Beaucoup"
+              },
+              {
+                "key": "completely",
+                "label": "Complètement"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "focus": {
+            "type": "enum",
+            "required": true,
+            "label": "Etes-vous capable de vous concentrer ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout"
+              },
+              {
+                "key": "a_little",
+                "label": "Un peu"
+              },
+              {
+                "key": "somewhat",
+                "label": "Modérément"
+              },
+              {
+                "key": "very",
+                "label": "Beaucoup"
+              },
+              {
+                "key": "completely",
+                "label": "Complètement"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "security": {
+            "type": "enum",
+            "required": true,
+            "label": "Vous sentez vous en sécurité dans votre vie de tous les jours ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout"
+              },
+              {
+                "key": "a_little",
+                "label": "Un peu"
+              },
+              {
+                "key": "somewhat",
+                "label": "Modérément"
+              },
+              {
+                "key": "very",
+                "label": "Beaucoup"
+              },
+              {
+                "key": "completely",
+                "label": "Complètement"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "sane_environment": {
+            "type": "enum",
+            "required": true,
+            "label": "Votre environnement est-il sain (pollution, bruit, salubrité, etc.) ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout"
+              },
+              {
+                "key": "a_little",
+                "label": "Un peu"
+              },
+              {
+                "key": "somewhat",
+                "label": "Modérément"
+              },
+              {
+                "key": "very",
+                "label": "Beaucoup"
+              },
+              {
+                "key": "completely",
+                "label": "Complètement"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "everyday_energy_levels": {
+            "type": "enum",
+            "required": true,
+            "label": "Avez-vous assez d'énergie dans la vie de tous les jours ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout"
+              },
+              {
+                "key": "a_little",
+                "label": "Un peu"
+              },
+              {
+                "key": "somewhat",
+                "label": "Modérément"
+              },
+              {
+                "key": "very",
+                "label": "Beaucoup"
+              },
+              {
+                "key": "completely",
+                "label": "Complètement"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "physical_appearance": {
+            "type": "enum",
+            "required": true,
+            "label": "Acceptez-vous votre apparence physique ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout"
+              },
+              {
+                "key": "a_little",
+                "label": "Un peu"
+              },
+              {
+                "key": "somewhat",
+                "label": "Modérément"
+              },
+              {
+                "key": "very",
+                "label": "Beaucoup"
+              },
+              {
+                "key": "completely",
+                "label": "Complètement"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "enough_money": {
+            "type": "enum",
+            "required": true,
+            "label": "Avez-vous assez d'argent pour satisfaire vos besoins ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout"
+              },
+              {
+                "key": "a_little",
+                "label": "Un peu"
+              },
+              {
+                "key": "somewhat",
+                "label": "Modérément"
+              },
+              {
+                "key": "very",
+                "label": "Beaucoup"
+              },
+              {
+                "key": "completely",
+                "label": "Complètement"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "well_informed": {
+            "type": "enum",
+            "required": true,
+            "label": "Avez-vous le sentiment d'être assez informé·e pour faire face à la vie de tous les jours ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout"
+              },
+              {
+                "key": "a_little",
+                "label": "Un peu"
+              },
+              {
+                "key": "somewhat",
+                "label": "Modérément"
+              },
+              {
+                "key": "very",
+                "label": "Beaucoup"
+              },
+              {
+                "key": "completely",
+                "label": "Complètement"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "leisure_activities": {
+            "type": "enum",
+            "required": true,
+            "label": "Avez-vous la possibilité d'avoir des activités de loisirs ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout"
+              },
+              {
+                "key": "a_little",
+                "label": "Un peu"
+              },
+              {
+                "key": "somewhat",
+                "label": "Modérément"
+              },
+              {
+                "key": "very",
+                "label": "Beaucoup"
+              },
+              {
+                "key": "completely",
+                "label": "Complètement"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "mobility": {
+            "type": "enum",
+            "required": true,
+            "label": "Comment trouvez-vous votre capacité à vous déplacer seul ?",
+            "options": [
+              {
+                "key": "very_bad",
+                "label": "Très mauvaise"
+              },
+              {
+                "key": "bad",
+                "label": "Mauvaise"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni bonne, ni mauvaise"
+              },
+              {
+                "key": "good",
+                "label": "Bonne"
+              },
+              {
+                "key": "very_good",
+                "label": "Très bonne"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "sleep": {
+            "type": "enum",
+            "required": true,
+            "label": "Etes-vous satisfait·e de votre sommeil ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout satisfait·e"
+              },
+              {
+                "key": "no",
+                "label": "Pas satisfait·e"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni satisfait·e, ni insatisfait·e"
+              },
+              {
+                "key": "yes",
+                "label": "Satisfait·e"
+              },
+              {
+                "key": "very",
+                "label": "Très satisfait·e"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "daily_activities": {
+            "type": "enum",
+            "required": true,
+            "label": "Etes-vous satisfait·e de votre capacité à accomplir vos activités quotidiennes ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout satisfait·e"
+              },
+              {
+                "key": "no",
+                "label": "Pas satisfait·e"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni satisfait·e, ni insatisfait·e"
+              },
+              {
+                "key": "yes",
+                "label": "Satisfait·e"
+              },
+              {
+                "key": "very",
+                "label": "Très satisfait·e"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "work_capacity": {
+            "type": "enum",
+            "required": true,
+            "label": "Etes-vous satisfait·e de votre capacité à travailler ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout satisfait·e"
+              },
+              {
+                "key": "no",
+                "label": "Pas satisfait·e"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni satisfait·e, ni insatisfait·e"
+              },
+              {
+                "key": "yes",
+                "label": "Satisfait·e"
+              },
+              {
+                "key": "very",
+                "label": "Très satisfait·e"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "self_esteem": {
+            "type": "enum",
+            "required": true,
+            "label": "Avez-vous une bonne opinion de vous-même ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout"
+              },
+              {
+                "key": "a_little",
+                "label": "Un peu"
+              },
+              {
+                "key": "somewhat",
+                "label": "Modérément"
+              },
+              {
+                "key": "very",
+                "label": "Beaucoup"
+              },
+              {
+                "key": "completely",
+                "label": "Complètement"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "personal_relationships": {
+            "type": "enum",
+            "required": true,
+            "label": "Etes-vous satisfait·e de vos relations personnelles ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout satisfait·e"
+              },
+              {
+                "key": "no",
+                "label": "Pas satisfait·e"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni satisfait·e, ni insatisfait·e"
+              },
+              {
+                "key": "yes",
+                "label": "Satisfait·e"
+              },
+              {
+                "key": "very",
+                "label": "Très satisfait·e"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "sexual_life": {
+            "type": "enum",
+            "required": true,
+            "label": "Etes-vous satisfait·e de votre vie sexuelle ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout satisfait·e"
+              },
+              {
+                "key": "no",
+                "label": "Pas satisfait·e"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni satisfait·e, ni insatisfait·e"
+              },
+              {
+                "key": "yes",
+                "label": "Satisfait·e"
+              },
+              {
+                "key": "very",
+                "label": "Très satisfait·e"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "friend_support": {
+            "type": "enum",
+            "required": true,
+            "label": "Etes-vous satisfait·e du soutien que vous recevez de vos amis ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout satisfait·e"
+              },
+              {
+                "key": "no",
+                "label": "Pas satisfait·e"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni satisfait·e, ni insatisfait·e"
+              },
+              {
+                "key": "yes",
+                "label": "Satisfait·e"
+              },
+              {
+                "key": "very",
+                "label": "Très satisfait·e"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "living_place": {
+            "type": "enum",
+            "required": true,
+            "label": "Etes-vous satisfait·e de l'endroit où vous vivez ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout satisfait·e"
+              },
+              {
+                "key": "no",
+                "label": "Pas satisfait·e"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni satisfait·e, ni insatisfait·e"
+              },
+              {
+                "key": "yes",
+                "label": "Satisfait·e"
+              },
+              {
+                "key": "very",
+                "label": "Très satisfait·e"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "healthcare_access": {
+            "type": "enum",
+            "required": true,
+            "label": "Avez-vous facilement accès aux soins dont vous avez besoin ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout"
+              },
+              {
+                "key": "a_little",
+                "label": "Un peu"
+              },
+              {
+                "key": "somewhat",
+                "label": "Modérément"
+              },
+              {
+                "key": "very",
+                "label": "Beaucoup"
+              },
+              {
+                "key": "completely",
+                "label": "Complètement"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "transport": {
+            "type": "enum",
+            "required": true,
+            "label": "Etes-vous satisfait·e de vos moyens de transport ?",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout satisfait·e"
+              },
+              {
+                "key": "no",
+                "label": "Pas satisfait·e"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni satisfait·e, ni insatisfait·e"
+              },
+              {
+                "key": "yes",
+                "label": "Satisfait·e"
+              },
+              {
+                "key": "very",
+                "label": "Très satisfait·e"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "negative_emotions": {
+            "type": "enum",
+            "required": true,
+            "label": "Eprouvez-vous souvent des sentiments négatifs comme le cafard, le désespoir, l'anxiété ou la dépression ?",
+            "options": [
+              {
+                "key": "never",
+                "label": "Jamais"
+              },
+              {
+                "key": "sometimes",
+                "label": "Parfois"
+              },
+              {
+                "key": "often",
+                "label": "Souvent"
+              },
+              {
+                "key": "very_often",
+                "label": "Très souvent"
+              },
+              {
+                "key": "always",
+                "label": "Toujours"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "active_commute": {
+            "type": "enum",
+            "required": true,
+            "label": "Je prends le vélo, les transports en commun ou je marche à pied pour aller au travail ou à l‘école",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "organic_food": {
+            "type": "enum",
+            "required": true,
+            "label": "J’achète des aliments issus de l’agriculture biologique.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "canned_drinks": {
+            "type": "enum",
+            "required": true,
+            "label": "J‘achète des boissons en canette.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "oven_spray": {
+            "type": "enum",
+            "required": true,
+            "label": "Pour nettoyer le four, j’utilise un spray.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "full_load_laundry": {
+            "type": "enum",
+            "required": true,
+            "label": "J’attends d’avoir une machine pleine, avant de faire une lessive.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "car_in_city": {
+            "type": "enum",
+            "required": true,
+            "label": "Je vais en ville en voiture/je me déplace en voiture en ville.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "winter_ventilation_heater_on": {
+            "type": "enum",
+            "required": true,
+            "label": "En hiver, j’aère en entre-ouvrant la fenêtre avec le radiateur allumé.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "no_pre_wash": {
+            "type": "enum",
+            "required": true,
+            "label": "Je n’utilise pas de prélavage pour faire la lessive.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "highway_speed_110": {
+            "type": "enum",
+            "required": true,
+            "label": "Je roule à 110 km/h maximum sur l‘autoroute.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "plastic_bag": {
+            "type": "enum",
+            "required": true,
+            "label": "Lorsqu’on me propose un sac plastique dans un commerce, je l‘accepte.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "local_transit_or_bike": {
+            "type": "enum",
+            "required": true,
+            "label": "Pour des déplacements dans les environs (jusqu’à 30km), j’utilise les transports en commun ou le vélo.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "paper_recycling": {
+            "type": "enum",
+            "required": true,
+            "label": "Je collecte le papier usé pour qu’il soit recyclé.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "glass_recycling": {
+            "type": "enum",
+            "required": true,
+            "label": "J’amène le verre aux containers de collecte.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "point_out_envir_misbehavior": {
+            "type": "enum",
+            "required": true,
+            "label": "Lorsque quelqu’un se comporte en ne respectant pas l’environnement, je le lui fais remarquer.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "environmental_donations": {
+            "type": "enum",
+            "required": true,
+            "label": "Je fais des dons financiers aux organisations de protection de l’environnement.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "tap_water": {
+            "type": "enum",
+            "required": true,
+            "label": "Je bois l’eau du robinet plutôt que d’acheter de l’eau en bouteille.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "bleached_toilet_paper": {
+            "type": "enum",
+            "required": true,
+            "label": "J’achète du papier toilette blanchi ou coloré.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "prepared_meals": {
+            "type": "enum",
+            "required": true,
+            "label": "J’achète des plats préparés.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "refill_products": {
+            "type": "enum",
+            "required": true,
+            "label": "J’achète des produits en recharges.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "local_wood_furniture": {
+            "type": "enum",
+            "required": true,
+            "label": "J’achète des meubles fabriqués en bois local.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "environmental_boycott": {
+            "type": "enum",
+            "required": true,
+            "label": "Je boycotte les produits issus d’entreprises dont il est prouvé qu’elles agissent en ne respectant pas l’environnement.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "seasonal_produce": {
+            "type": "enum",
+            "required": true,
+            "label": "J’achète des fruits et légumes de saison.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "tumble_dryer": {
+            "type": "enum",
+            "required": true,
+            "label": "J’utilise un sèche-linge.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "environmental_reading": {
+            "type": "enum",
+            "required": true,
+            "label": "Je me procure des livres, des notes d’information ou d’autres documents, qui traitent de problèmes environnementaux.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "environmental_discussions": {
+            "type": "enum",
+            "required": true,
+            "label": "Je discute avec des connaissances/amis des conséquences de la pollution environnementale, du changement climatique, ou encore de la consommation d’énergie.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "long_distance_flying": {
+            "type": "enum",
+            "required": true,
+            "label": "Pour de longs voyages (qui correspondent à 6 heures de voiture ou plus), je prends l’avion.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "engine_idling_rail_barrier": {
+            "type": "enum",
+            "required": true,
+            "label": "Devant des barrières ferroviaires fermées, je laisse tourner le moteur.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "engine_idling_traffic_light": {
+            "type": "enum",
+            "required": true,
+            "label": "Aux feux rouges, je laisse tourner le moteur.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "chemical_pest_control": {
+            "type": "enum",
+            "required": true,
+            "label": "Je lutte contre les insectes avec des produits chimiques.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "lower_heating_when_away": {
+            "type": "enum",
+            "required": true,
+            "label": "En hiver, je baisse le chauffage lorsque je m’absente plus de 4 heures de mon appartement.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "car_to_walk_shower": {
+            "type": "enum",
+            "required": true,
+            "label": "Pour aller me promener, je me rends au point de départ de ma promenade en voiture.  Je prends une douche (au lieu d’un bain).",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "meat_consumption": {
+            "type": "enum",
+            "required": true,
+            "label": "Je consomme de la viande.",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "reusable_shopping_bags": {
+            "type": "enum",
+            "required": true,
+            "label": "Je réutilise les sacs de courses plusieurs fois.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "winter_heating_comfort": {
+            "type": "enum",
+            "required": true,
+            "label": "En hiver, mon appartement est chauffé de manière à ce qu’on n’ait pas froid sans pull.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "fabric_softener": {
+            "type": "enum",
+            "required": true,
+            "label": "J’utilise un assouplissant pour la lessive.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "batteries_in_trash": {
+            "type": "enum",
+            "required": true,
+            "label": "Je jette les piles vides aux ordures ménagères.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "food_waste_toilet": {
+            "type": "enum",
+            "required": true,
+            "label": "Je jette les restes de nourriture en bouillie aux toilettes.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "toilet_deodorant": {
+            "type": "enum",
+            "required": true,
+            "label": "Pour une bonne odeur, j’utilise des produits chimiques odorants dans les toilettes.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "environmental_org_member": {
+            "type": "enum",
+            "required": true,
+            "label": "Je suis membre d’une association de protection environnementale.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "hotel_towel_change": {
+            "type": "enum",
+            "required": true,
+            "label": "A l’hôtel, je fais changer les serviettes tous les jours.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "efficient_dishwasher": {
+            "type": "enum",
+            "required": true,
+            "label": "Je possède un lave-vaisselle de classé A+ ou mieux en efficience énergétique.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "clean_after_picnic": {
+            "type": "enum",
+            "required": true,
+            "label": "Après un pique-nique, je quitte les lieux tels que je les ai trouvés en arrivant.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "solar_installation": {
+            "type": "enum",
+            "required": true,
+            "label": "J’ai acheté une installation solaire pour la génération d’énergie ou d‘eau-chaude.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "solar_research": {
+            "type": "enum",
+            "required": true,
+            "label": "Je me suis informée sur les avantages et inconvénients d’une installation solaire.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "renewable_electricity": {
+            "type": "enum",
+            "required": true,
+            "label": "Mon électricité est issue d’énergie renouvelable.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "no_car": {
+            "type": "enum",
+            "required": true,
+            "label": "J’ai renoncé à posséder une voiture.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "car_sharing": {
+            "type": "enum",
+            "required": true,
+            "label": "Je fais partie d’un réseau de \"car sharing\".",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "fuel_efficient_driving": {
+            "type": "enum",
+            "required": true,
+            "label": "J’adapte ma conduite afin de consommer le moins d’essence possible.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "low_consumption_car": {
+            "type": "enum",
+            "required": true,
+            "label": "Je possède une voiture à consommation réduite (moins de 6 litre d’essence pour 100 km).",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "vegetarian_diet": {
+            "type": "enum",
+            "required": true,
+            "label": "Je me nourris de manière végétarienne.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "chemicals_down_drain": {
+            "type": "enum",
+            "required": true,
+            "label": "Je jette les produits chimiques liquides (produits de bricolage, de jardinage…) dans le lavabo ou aux toilettes.",
+            "options": [
+              {
+                "key": "yes",
+                "label": "Oui"
+              },
+              {
+                "key": "no",
+                "label": "Non"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "nature_community": {
+            "type": "enum",
+            "required": true,
+            "label": "Je pense à la nature comme à une communauté à laquelle j’appartiens",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "life_cycle": {
+            "type": "enum",
+            "required": true,
+            "label": "Quand je pense à ma vie, je m’imagine faisant partie d’un cycle de vie plus large",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "kinship_animals_plants": {
+            "type": "enum",
+            "required": true,
+            "label": "Je me sens souvent un lien de parenté avec les animaux et les plantes",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "part_of_earth": {
+            "type": "enum",
+            "required": true,
+            "label": "Je me considère comme faisant partie de la Terre de la même façon qu’elle fait partie de moi",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "part_of_ecosystem": {
+            "type": "enum",
+            "required": true,
+            "label": "Je me sens souvent comme faisant partie d’un écosystème plus large",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "shared_life_force": {
+            "type": "enum",
+            "required": true,
+            "label": "Je pense que tous les habitants de la Terre, humains et non humains, partagent une « force vitale » commune",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "part_of_nature": {
+            "type": "enum",
+            "required": true,
+            "label": "Tout comme l’arbre fait partie de la forêt, je me sens comme faisant partie de la nature",
+            "options": [
+              {
+                "key": "not_at_all",
+                "label": "Pas du tout d'accord"
+              },
+              {
+                "key": "mostly_no",
+                "label": "Plutôt pas d'accord"
+              },
+              {
+                "key": "neutral",
+                "label": "Ni d'accord ni pas d'accord"
+              },
+              {
+                "key": "mostly_yes",
+                "label": "Plutôt d'accord"
+              },
+              {
+                "key": "absolutely",
+                "label": "Tout à fait d'accord"
+              },
+              {
+                "key": "cannot_answer",
+                "label": "Je ne peux pas répondre"
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas le préciser"
+              }
+            ],
+            "description": "",
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          }
+        }
+      }
+    },
+    {
+      "when": [
+        "enquiry-start",
+        "session-start",
+        "session-end",
+        "enquiry-end"
+      ],
+      "survey": {
+        "key": "iins",
+        "title": "",
+        "sections": [
+          {
+            "key": "iins",
+            "questions": [
+              "iins"
+            ],
+            "description": ""
+          }
+        ],
+        "questions": {
+          "iins": {
+            "type": "enum",
+            "label": "Veuillez sélectionner l'image qui représente le mieux votre sentiment d'appartenance à la nature.",
+            "description": "Chaque image montre deux cercles (“Moi” et “Les autres”). Plus les cercles se chevauchent, plus vous vous sentez intégré(e) et connecté(e) à la nature.\nChoisissez l’image qui correspond le mieux à ce que vous ressentez actuellement (au moment où vous répondez).\nIl n’y a pas de bonne ou de mauvaise réponse.\n",
+            "options": [
+              {
+                "key": "1",
+                "label": ""
+              },
+              {
+                "key": "2",
+                "label": ""
+              },
+              {
+                "key": "3",
+                "label": ""
+              },
+              {
+                "key": "4",
+                "label": ""
+              },
+              {
+                "key": "5",
+                "label": ""
+              },
+              {
+                "key": "6",
+                "label": ""
+              },
+              {
+                "key": "7",
+                "label": ""
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "required": false,
+            "sortable": false
+          }
+        }
+      }
+    },
+    {
+      "when": [
+        "enquiry-start",
+        "session-start",
+        "session-end",
+        "enquiry-end"
+      ],
+      "survey": {
+        "key": "ios",
+        "title": "",
+        "sections": [
+          {
+            "key": "ios",
+            "questions": [
+              "ios"
+            ],
+            "description": ""
+          }
+        ],
+        "questions": {
+          "ios": {
+            "type": "enum",
+            "required": true,
+            "label": "Veuillez sélectionner l’image qui représente le mieux votre sentiment d’intégration au sein des êtres humains.",
+            "description": "Chaque image montre deux cercles (“Moi” et “Les autres”). Plus les cercles se chevauchent, plus vous vous sentez intégré(e) et connecté(e) aux autres.\n\nChoisissez l’image qui correspond le mieux à ce que vous ressentez actuellement (au moment où vous répondez).\n\nIl n’y a pas de bonne ou de mauvaise réponse.\n",
+            "options": [
+              {
+                "key": "1",
+                "label": ""
+              },
+              {
+                "key": "2",
+                "label": ""
+              },
+              {
+                "key": "3",
+                "label": ""
+              },
+              {
+                "key": "4",
+                "label": ""
+              },
+              {
+                "key": "5",
+                "label": ""
+              },
+              {
+                "key": "6",
+                "label": ""
+              },
+              {
+                "key": "7",
+                "label": ""
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          }
+        }
+      }
+    },
+    {
+      "when": [
+        "enquiry-start",
+        "session-start",
+        "session-end",
+        "enquiry-end"
+      ],
+      "survey": {
+        "key": "sam",
+        "title": "",
+        "sections": [
+          {
+            "key": "sam",
+            "questions": [
+              "pleasure_right_now",
+              "activation_level_right_now",
+              "control_sentiment_right_now"
+            ],
+            "description": ""
+          }
+        ],
+        "questions": {
+          "pleasure_right_now": {
+            "type": "enum",
+            "required": true,
+            "label": "",
+            "description": "Ces dessins représentent votre niveau de plaisir/déplaisir, allant de très triste à très joyeux.se.\n\nSélectionnez la figure qui correspond le mieux à votre ressenti actuel, à cet instant précis.\n\n\nIl n’y a pas de bonne ou de mauvaise réponse.\n",
+            "options": [
+              {
+                "key": "1",
+                "label": ""
+              },
+              {
+                "key": "2",
+                "label": ""
+              },
+              {
+                "key": "3",
+                "label": ""
+              },
+              {
+                "key": "4",
+                "label": ""
+              },
+              {
+                "key": "5",
+                "label": ""
+              },
+              {
+                "key": "6",
+                "label": ""
+              },
+              {
+                "key": "7",
+                "label": ""
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "activation_level_right_now": {
+            "type": "enum",
+            "required": true,
+            "label": "",
+            "description": "Ces dessins représentent votre niveau d’activation, allant de très calme à très excité·e.\n\nSélectionnez la figure qui correspond le mieux à votre ressenti actuel, à cet instant précis.\n\n\nIl n’y a pas de bonne ou de mauvaise réponse.\n",
+            "options": [
+              {
+                "key": "1",
+                "label": ""
+              },
+              {
+                "key": "2",
+                "label": ""
+              },
+              {
+                "key": "3",
+                "label": ""
+              },
+              {
+                "key": "4",
+                "label": ""
+              },
+              {
+                "key": "5",
+                "label": ""
+              },
+              {
+                "key": "6",
+                "label": ""
+              },
+              {
+                "key": "7",
+                "label": ""
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          },
+          "control_sentiment_right_now": {
+            "type": "enum",
+            "required": true,
+            "label": "",
+            "description": "Ces dessins représentent votre sentiment de contrôle, allant de complètement submergé·e à parfaitement en contrôle.\n\nSélectionnez la figure qui correspond le mieux à votre ressenti actuel, à cet instant précis.\n\n\nIl n’y a pas de bonne ou de mauvaise réponse.\n",
+            "options": [
+              {
+                "key": "1",
+                "label": ""
+              },
+              {
+                "key": "2",
+                "label": ""
+              },
+              {
+                "key": "3",
+                "label": ""
+              },
+              {
+                "key": "4",
+                "label": ""
+              },
+              {
+                "key": "5",
+                "label": ""
+              },
+              {
+                "key": "6",
+                "label": ""
+              },
+              {
+                "key": "7",
+                "label": ""
+              },
+              {
+                "key": "no_answer",
+                "label": "Je ne souhaite pas répondre"
+              }
+            ],
+            "images": [],
+            "presentation": "auto",
+            "mergeMethod": "none",
+            "_optionsCount": 0,
+            "groupable": false,
+            "sortable": false
+          }
+        }
+      }
+    },
+    {
+      "when": [
+        "enquiry-start",
+        "session-start",
+        "session-end",
+        "enquiry-end"
+      ],
+      "survey": {
+        "key": "now",
+        "title": "",
+        "sections": [
+          {
+            "key": "now",
+            "questions": [
+              "now_tiredness",
+              "now_stress",
+              "now_careplanet",
+              "now_carehuman"
+            ],
+            "description": ""
+          }
+        ],
+        "questions": {
+          "now_tiredness": {
+            "type": "integer",
+            "label": "Indiquez votre niveau de fatigue actuelle (au moment où vous répondez) en déplaçant le curseur sur la ligne ci-dessous",
+            "description": "Il n’y a pas de bonne ou de mauvaise réponse.",
+            "range": "0..100",
+            "images": [],
+            "mergeMethod": "none",
+            "groupable": false,
+            "required": false,
+            "sortable": false
+          },
+          "now_stress": {
+            "type": "integer",
+            "label": "Indiquez votre niveau de stress actuel en déplaçant le curseur sur la ligne ci-dessous.",
+            "description": "Il n’y a pas de bonne ou de mauvaise réponse.",
+            "range": "0..100",
+            "images": [],
+            "mergeMethod": "none",
+            "groupable": false,
+            "required": false,
+            "sortable": false
+          },
+          "now_careplanet": {
+            "type": "integer",
+            "label": "A cet instant précis, à quel point avez-vous envie d’agir pour prendre soin de la planète ?",
+            "description": "Il n’y a pas de bonne ou de mauvaise réponse.",
+            "range": "0..100",
+            "images": [],
+            "mergeMethod": "none",
+            "groupable": false,
+            "required": false,
+            "sortable": false
+          },
+          "now_carehuman": {
+            "type": "integer",
+            "label": "A cet instant précis, à quel point avez-vous envie d’agir pour prendre soin des autres êtres humains ?",
+            "description": "Il n’y a pas de bonne ou de mauvaise réponse.",
+            "range": "0..100",
+            "images": [],
+            "mergeMethod": "none",
+            "groupable": false,
+            "required": false,
+            "sortable": false
+          }
+        }
+      }
+    },
+    {
+      "when": [
+        "enquiry-start",
+        "session-start",
+        "session-end",
+        "enquiry-end"
+      ],
+      "survey": {
+        "key": "peb_knowledge",
+        "title": "",
+        "description": "Veuillez indiquer dans quelle mesure vous êtes d'accord ou en désaccord avec l'énoncé suivant à l'aide de l'échelle ci-dessous :\n",
+        "sections": [
+          {
+            "key": "peb_knowledge",
+            "questions": [
+              "peb_knowledge"
+            ],
+            "description": ""
+          }
+        ],
+        "questions": {
+          "peb_knowledge": {
+            "type": "integer",
+            "required": true,
+            "label": "\"Le changement climatique est causé par les activités humaines et aura des conséquences largement négatives.\"\n",
+            "scale": "-5..5",
+            "description": "",
+            "images": [],
+            "mergeMethod": "none",
+            "groupable": false,
+            "sortable": false
+          }
+        }
+      }
+    }
+  ]
+}

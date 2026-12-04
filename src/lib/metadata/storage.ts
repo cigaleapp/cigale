@@ -320,6 +320,7 @@ export async function storeMetadataValue<Type extends DB.MetadataType>({
 	const image = await db.get('Image', subjectId);
 	const observation = await db.get('Observation', subjectId);
 	const session = await db.get('Session', subjectId);
+	const fillout = await db.get('Fillout', subjectId)
 	const imagesFromImageFile = await db.getAllFromIndex('Image', 'fileId', subjectId);
 
 	abortSignal?.throwIfAborted();
