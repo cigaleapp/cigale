@@ -1,9 +1,9 @@
 XXX: DONT MERGE
 
-- [ ] correctly shows .zip preview
-- [ ] (ecosignal) can upload a session
+- [x] correctly shows .zip preview
+- [x] (ecosignal) can upload a session
 - [x] can export to a DarwinCore Archive
-- [ ] collapse and expand groups
+- [x] collapse and expand groups
 - [x] Métadonnée…: order
 - [ ] has the correct bounding boxes @webkit-no-parallelization
 - [x] can import a RAW image
