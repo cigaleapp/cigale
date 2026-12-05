@@ -95,12 +95,10 @@
 	/** @type {HTMLDialogElement | undefined} */
 	let modalElement = $state();
 	$effect(() => {
-		console.debug(`[modal] effect ${stateKey}`, {
 			hasElement: !!modalElement,
 			mobile: mobile.current,
 		});
 		if (!modalElement) return;
-		console.debug(`[modal] ${stateKey} state =`, page.state[stateKey]);
 
 		// page.state is replaced (not merged) on each goto, so a modal's key
 		// becomes undefined when another modal opens or a navigation occurs.
