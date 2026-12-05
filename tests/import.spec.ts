@@ -414,7 +414,7 @@ test('can import a RAW image', issue(413), async ({ page, app, browserName }) =>
 	// TODO: use a test raw photo that has GPS data
 	expect(await app.db.metadata.of({ image: 'IMG_6173.CR2.jpeg' })).toMatchObject({
 		species: {
-			parsedValue: '4538732',
+			parsedValue: '4KVTM',
 			confidence: assert.closeTo(0.27, 0.01),
 		},
 		shoot_date: {

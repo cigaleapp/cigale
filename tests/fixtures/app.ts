@@ -34,10 +34,10 @@ const springtailsProtocolId = 'io.github.cigaleapp.examples.springtails';
 // type RemoveNamespace<Key extends `io.github.cigaleapp.examples.springtails__${string}`> =
 // 	Key extends `io.github.cigaleapp.examples.springtails__${infer Rest}` ? Rest : never;
 
-// type RemoveSuffix<
-// 	Suffix extends string,
-// 	Subject extends `${string}${Suffix}`,
-// > = Subject extends `${infer S}${Suffix}` ? S : never;
+type RemoveSuffix<
+	Suffix extends string,
+	Subject extends `${string}${Suffix}`,
+> = Subject extends `${infer S}${Suffix}` ? S : never;
 
 type Autocomplete<Suggestions extends string> = Suggestions | (string & {});
 
@@ -89,7 +89,7 @@ export type AppFixture = {
 				observation?: string;
 				/** The session's name */
 				session?: string;
-				/** Remove namespace from metadata id (keys of returned object). By default, set to lightweight protocol's id */
+				/** Remove namespace from metadata id (keys of returned object). By default, removes namespaces from ALL protocols */
 				protocolId?: string | null;
 			}): Promise<
 				Record<
@@ -227,13 +227,7 @@ export async function app({ page }: { page: Page }, use: (fixture: AppFixture) =
 			},
 			metadata: {
 				get: async (id) => getDatabaseRowById(page, 'Metadata', id),
-				async of({
-					session,
-					image,
-					imageId,
-					observation: obs,
-					protocolId = springtailsProtocolId,
-				}) {
+				async of({ session, image, imageId, observation: obs, protocolId }) {
 					let object:
 						undefined | IDBDatabaseType['Image' | 'Observation' | 'Session']['value'];
 
@@ -268,7 +262,7 @@ export async function app({ page }: { page: Page }, use: (fixture: AppFixture) =
 								protocolId ? id.startsWith(`${protocolId}__`) : true
 							)
 							.map(([id, { value, ...rest }]) => [
-								protocolId ? id.replace(`${protocolId}__`, '') : id,
+								id.replace(protocolId ? `${protocolId}__` : /^.+__/, ''),
 								{ ...rest, rawValue: value, parsedValue: safeJSONParse(value) },
 							])
 					);

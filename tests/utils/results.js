@@ -8,9 +8,11 @@ import { FixturePaths } from '../filepaths.js';
 import {
 	absoluteFixturePath,
 	goToTab,
+	modal,
 	newSession,
 	pickFiles,
 	setSettings,
+	waitForDownload,
 	waitForLoadingEnd,
 } from './index.js';
 
@@ -42,11 +44,17 @@ export async function importResults(page, filepath, { waitForLoading = true } = 
 /**
  * Exports the results of the analysis.
  * @param {Page} page
- * @param {{ cropPadding?: `${number}${"%"|"px"}`, kind?: 'metadata' | 'cropped' | 'full', saveAs?: FixturePaths.Any }} options
+ * @param {{ cropPadding?: `${number}${"%"|"px"}`, kind?: 'metadata' | 'cropped' | 'full', saveAs?: FixturePaths.Any, bypassValidation?: boolean }} options
  */
 export async function exportResults(
 	page,
-	{ cropPadding = '0px', kind = 'cropped', saveAs: _saveAs } = {}
+	{
+		cropPadding = '0px',
+		kind = 'cropped',
+		saveAs: _saveAs,
+		/** Ignore the session metadata validation errors modal if one shows up */
+		bypassValidation = true,
+	} = {}
 ) {
 	const saveAs = _saveAs ? absoluteFixturePath(_saveAs) : `tests/results/${nanoid()}.zip`;
 
@@ -74,22 +82,22 @@ export async function exportResults(
 		)
 		.click();
 
-	const downloadPromise = page.waitForEvent('download');
-	await area.getByRole('button', { name: 'Archive ZIP' }).click();
+	const download = await waitForDownload(page, async () => {
+		await area.getByRole('button', { name: 'Archive ZIP' }).click();
 
-	// The app shows a "Métadonnées incorrectes" confirmation modal when the
-	// session metadata has validation errors (e.g. required fields left empty).
-	// Confirm the export to proceed; if no modal appears the download starts directly.
-	// The modal's <dialog> stays in the DOM when closed (opacity: 0), so waiting
-	// for the button to be "visible" resolves immediately — wait for the dialog
-	// to actually be open instead.
-	const exportModal = page.locator('dialog[data-key="modal_export_with_metadata_errors"][open]');
-	await exportModal
-		.waitFor({ timeout: 2000 })
-		.then(() => page.getByRole('button', { name: 'Exporter quand même' }).click())
-		.catch(() => {});
-
-	const download = await downloadPromise;
+		if (!bypassValidation) return;
+		// The app shows a "Métadonnées incorrectes" confirmation modal when the
+		// session metadata has validation errors (e.g. required fields left empty).
+		// Confirm the export to proceed; if no modal appears the download starts directly.
+		// The modal's <dialog> stays in the DOM when closed (opacity: 0), so waiting
+		// for the button to be "visible" resolves immediately — wait for the dialog
+		// to actually be open instead.
+		const validationErrors = modal(page, { title: 'Métadonnées incorrectes' });
+		await validationErrors
+			.waitFor({ timeout: 2000 })
+			.then(() => page.getByRole('button', { name: 'Exporter quand même' }).click())
+			.catch(() => {});
+	});
 
 	expect(download.suggestedFilename()).toBe('results.zip');
 	await download.saveAs(saveAs);
