@@ -212,7 +212,7 @@
 		}
 	});
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 </script>
 
 <TopbarOpenSession />

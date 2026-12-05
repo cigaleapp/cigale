@@ -87,7 +87,7 @@
 		...inputProps
 	}: Props = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	/** If we have addToAlternativesBySelect, the alternatives are already shown for enum metadata */
 	const showSuggestions = $derived(

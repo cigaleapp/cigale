@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Keybind, Keymap } from '#lib/uistate.svelte.js';
 
+	import { on } from 'svelte/events';
 	import { tinykeys } from 'tinykeys';
 
 	import { page } from '$app/state';
@@ -107,18 +108,15 @@
 		).toSorted(([a], [b]) => GROUPS_ORDER.indexOf(a) - GROUPS_ORDER.indexOf(b))
 	);
 
-	$effect(() => {
-		// "?" doesnt work with tinykeys, see https://github.com/jamiebuilds/tinykeys/issues/130
-		const handler = (e: KeyboardEvent) => {
+	$effect(() =>
+		on(window, 'keyup', (e: KeyboardEvent) => {
+			// "?" doesnt work with tinykeys, see https://github.com/jamiebuilds/tinykeys/issues/130
 			if (e.key === '?' && !isTextEntryEvent(e) && !hasAnyModalOpen(page)) {
 				// Call the function that opens the keyboard shortcuts help modal
 				openHelp?.();
 			}
-		};
-
-		window.addEventListener('keyup', handler);
-		return () => window.removeEventListener('keyup', handler);
-	});
+		})
+	);
 </script>
 
 <Modal bind:open={openHelp} key="modal_keyboard_shortcuts_help" title="Raccourcis clavier">

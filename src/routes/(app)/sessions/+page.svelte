@@ -41,7 +41,7 @@
 
 	const sessionsCache = new SvelteMap<string, any[]>();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	defineKeyboardShortcuts('debugmode', {
 		's d a y': {

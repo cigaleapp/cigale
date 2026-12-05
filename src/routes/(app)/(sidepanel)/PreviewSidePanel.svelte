@@ -76,7 +76,7 @@
 		metadata,
 	}: Props = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 	let collapsed = $derived(mobile.current);
 
 	const definitions = $derived.by(() => {

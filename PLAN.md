@@ -1,7 +1,7 @@
 XXX: DONT MERGE
 
-- [S] correctly shows .zip preview
-- [ ] can upload a session
+- [ ] correctly shows .zip preview
+- [x] (ecosignal) can upload a session
 - [ ] can export to a DarwinCore Archive
 - [ ] collapse and expand groups
 - [ ] Métadonnée…: order

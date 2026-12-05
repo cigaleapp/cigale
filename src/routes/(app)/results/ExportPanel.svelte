@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { innerWidth as windowWidth } from 'svelte/reactivity/window';
+
 	import ButtonIcon from '#lib/ButtonIcon.svelte';
 	import SegmentedGroup from '#lib/SegmentedGroup.svelte';
 	import { uiState } from '#lib/uistate.svelte.js';
@@ -25,12 +27,8 @@
 		remoteExporter.compatibleAccounts.length > 0 ? 'platforms' : 'local'
 	);
 
-	let windowWidth: number | undefined = $state();
-
 	let collapsedExportPanel = $derived((windowWidth ?? 0) <= 1400);
 </script>
-
-<svelte:window bind:innerWidth={windowWidth} />
 
 <section class="export" pw-testid="export-results" class:collapsed={collapsedExportPanel}>
 	<header>

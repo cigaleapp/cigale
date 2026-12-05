@@ -38,7 +38,7 @@
 	const { children, data } = $props();
 	const { swarpc, parallelism } = $derived(data);
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	initializeProcessingQueue({ swarpc, cancellers, parallelism });
 

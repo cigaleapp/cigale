@@ -14,7 +14,7 @@
 	};
 
 	const { children, desktop }: Props = $props();
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 </script>
 
 {#if mobile.current || desktop}

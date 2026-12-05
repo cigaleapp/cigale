@@ -177,7 +177,7 @@
 		icon?: string | import('svelte').Component;
 	};
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	const bottomNavHasCapture = $derived(
 		mobile.current && Boolean(uiState.currentProtocol?.capture)

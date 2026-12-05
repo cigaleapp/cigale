@@ -92,7 +92,7 @@
 		onretry,
 	});
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	const stacked = $derived(stacksize > 1);
 

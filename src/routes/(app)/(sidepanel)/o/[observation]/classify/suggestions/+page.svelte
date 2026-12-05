@@ -39,7 +39,7 @@
 		allOptions: options,
 	} = $derived(data);
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 	const ismobile = $derived(mobile.current);
 	const isdesktop = $derived(!mobile.current);
 

@@ -52,6 +52,10 @@ export type AppFixture = {
 			name: T,
 			key: string
 		): Promise<undefined | IDBDatabaseType[T]['value']>;
+		set<T extends keyof IDBDatabaseType>(
+			name: T,
+			object: IDBDatabaseType[T]['value']
+		): Promise<void>;
 		count(name: keyof IDBDatabaseType): Promise<number>;
 		protocol: {
 			byId(id: string): Promise<IDBDatabaseType['Protocol']['value'] | undefined>;
@@ -187,6 +191,15 @@ export async function app({ page }: { page: Page }, use: (fixture: AppFixture) =
 			},
 			async get<T extends keyof IDBDatabaseType>(name: T, key: string) {
 				return getDatabaseRowById(page, name, key);
+			},
+			async set<T extends keyof IDBDatabaseType>(
+				name: T,
+				object: IDBDatabaseType[T]['value']
+			) {
+				return page.evaluate(async ({ name, object }) => window.DB.put(name, object), {
+					name,
+					object,
+				});
 			},
 			async count(name) {
 				return page.evaluate(async (name) => window.DB.count(name), name);

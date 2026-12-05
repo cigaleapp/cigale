@@ -22,7 +22,7 @@
 
 	const { data } = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	/**
 	 * Protocol we're confirming deletion for

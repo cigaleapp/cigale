@@ -93,7 +93,7 @@
 	// Perf hit if too much
 	const usingPreloadedItems = $derived(preloadedItems.length <= 100);
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	let suggestions = $state<I[]>([]);
 	const itemsByKey = new SvelteMap<string, I>();

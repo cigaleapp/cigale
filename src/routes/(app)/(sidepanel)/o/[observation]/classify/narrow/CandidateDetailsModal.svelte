@@ -28,7 +28,7 @@
 
 	let { open = $bindable() }: Props = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 	const ismobile = $derived(mobile.current);
 
 	const db = $derived(page.data.db);

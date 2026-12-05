@@ -95,9 +95,6 @@
 	/** @type {HTMLDialogElement | undefined} */
 	let modalElement = $state();
 	$effect(() => {
-			hasElement: !!modalElement,
-			mobile: mobile.current,
-		});
 		if (!modalElement) return;
 
 		// page.state is replaced (not merged) on each goto, so a modal's key
@@ -113,7 +110,7 @@
 		}
 	});
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 </script>
 
 <!-- 

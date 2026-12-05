@@ -1,26 +1,36 @@
 import * as yauzl from 'yauzl-promise';
 
-import protocol from '../examples/arthropods.light.cigaleprotocol.json' with { type: 'json' };
-import { expect, testBasic } from './fixtures.js';
+import * as DB from '#lib/database.js';
+
+import { assert, expect } from './assertions.js';
+import { testBasic } from './fixtures.js';
 import { expectZipFiles, waitAndSaveDownload } from './utils/core.js';
 import { goToSessionPage } from './utils/navigation.js';
 import { importProtocol } from './utils/protocols.js';
 import { chooseFirstSession } from './utils/sessions.js';
 
+const SPRINGTAILS_BASE_PROTOCOL_ID = 'io.github.cigaleapp.base.springtails';
+
 testBasic('can export to a DarwinCore Archive', async ({ page, app }) => {
 	await app.tabs.go('protocols');
 
-	await importProtocol(page, 'protocols/bases/springtails.cigaleprotocol.yaml', (p) => {
-		if (p.metadata.species.type !== 'enum') throw 'species is not enum';
+	type MetadataEnum = Extract<typeof DB.Schemas.Metadata.inferIn, { type: 'enum' }>;
 
-		p.metadata.species.darwincore = {
-			key: 'dwc:acceptedNameUsageID',
-			label: 'dwc:scientificName',
-			image: 'expl:image',
-		};
-	});
+	const species = (await app.db.get(
+		'Metadata',
+		`${SPRINGTAILS_BASE_PROTOCOL_ID}__species`
+	)) as MetadataEnum;
+
+	species.darwincore = {
+		key: 'dwc:acceptedNameUsageID',
+		label: 'dwc:scientificName',
+		image: 'expl:image',
+	};
+
+	await app.db.set('Metadata', species);
 
 	await importProtocol(page, 'protocols/examples/springtails.cigaleprotocol.yaml', (p) => {
+		p.updates = 'manual';
 		p.darwincore = {
 			eml: { language: 'en', title: 'Example protocol', license: 'CC-BY-SA 4.0' },
 			namespaces: { expl: 'https://example.com/fields/' },
@@ -58,10 +68,9 @@ testBasic('can export to a DarwinCore Archive', async ({ page, app }) => {
 			],
 		};
 
-		if (p.sessionMetadata.distance.type !== 'float')
-			throw 'distance is not float';
+		if (p.sessionMetadata!.distance.type !== 'float') throw 'distance is not float';
 
-		p.sessionMetadata.distance.darwincore = {
+		p.sessionMetadata!.distance.darwincore = {
 			value: 'dwc:sampleSizeValue',
 			unit: 'dwc:sampleSizeUnit',
 		};
@@ -206,15 +215,16 @@ testBasic('can export to a DarwinCore Archive', async ({ page, app }) => {
 				},
 			},
 			'occurences.txt': {
-				tsv([header, ...rows]) {
-					const species = protocol.metadata[`${protocol.id}__species`].options;
-
+				async tsv([header, ...rows]) {
 					expect(header).toEqual(['sessionId', 'acceptedNameUsageID', 'scientificName']);
 					expect(rows).toHaveLength(4);
 					for (const [sessionid, acceptedNameUsageID, scientificName] of rows) {
 						expect(sessionid).toEqual(session.id);
 						if (acceptedNameUsageID) {
-							const option = species.find((opt) => opt.key === acceptedNameUsageID);
+							const option = await app.db.get(
+								'MetadataOption',
+								`${SPRINGTAILS_BASE_PROTOCOL_ID}__species:${acceptedNameUsageID}`
+							);
 							expect(option).toBeDefined();
 							expect(scientificName).toBe(option?.label);
 						}

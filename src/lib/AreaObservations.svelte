@@ -61,7 +61,7 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 	/** @type {Props } */
 	let { items, item, zone, highlight, unroll = ['', []] } = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	const componentId = $props.id();
 

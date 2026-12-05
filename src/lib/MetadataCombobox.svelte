@@ -77,7 +77,7 @@
 		return confidences?.[serializeMetadataValue(key)] ?? confidences?.[key];
 	}
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 	const ismobile = $derived(mobile.current);
 
 	type I = Item & { option: DB.MetadataEnumVariant };

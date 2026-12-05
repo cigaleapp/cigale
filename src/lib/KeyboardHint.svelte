@@ -108,7 +108,7 @@
 	/** @type {Props} */
 	const { shortcut, help = '', mobile: showOnMobile = false } = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 </script>
 
 {#if !mobile.current || showOnMobile}

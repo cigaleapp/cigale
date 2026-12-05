@@ -86,7 +86,9 @@ export default defineConfig({
 		'import.meta.env.buildCommit': JSON.stringify(env.BUILD_COMMIT),
 		'import.meta.env.previewingPrNumber': JSON.stringify(env.PR_NUMBER),
 		'import.meta.env.webOrigin': JSON.stringify(env.WEB_ORIGIN),
-		'import.meta.env.protocolRegistryUrls': JSON.stringify(JSON.stringify(env.PROTOCOL_REGISTRY_URLS)),
+		'import.meta.env.protocolRegistryUrls': JSON.stringify(
+			JSON.stringify(env.PROTOCOL_REGISTRY_URLS)
+		),
 		'import.meta.env.androidNativeCodeVersion': JSON.stringify(
 			readFileSync('android/.native-code-version', {
 				encoding: 'utf8',
