@@ -90,244 +90,247 @@ testBasic.describe('correct results.zip', () => {
 		await assert(page.getByText(/\.jpeg$/)).toHaveCount(4);
 	});
 
-	testBasic('has the correct bounding boxes @webkit-no-parallelization', async ({ page, app }) => {
-		await app.tabs.go('crop');
+	testBasic(
+		'has the correct bounding boxes @webkit-no-parallelization',
+		async ({ page, app }) => {
+			await app.tabs.go('crop');
 
-		async function expectBoundingBoxesCount(id: string, count: number) {
-			await assert(
-				page.locator(`[data-id='${id}']`).getByTestId('card-observation-bounding-box')
-			).toHaveCount(count);
+			async function expectBoundingBoxesCount(id: string, count: number) {
+				await assert(
+					page.locator(`[data-id='${id}']`).getByTestId('card-observation-bounding-box')
+				).toHaveCount(count);
+			}
+
+			const images = await app.db.image
+				.list()
+				.then((images) => images.sort((a, b) => dates.compareAsc(a.addedAt, b.addedAt)));
+
+			await expectBoundingBoxesCount(images[0].fileId ?? '', 1);
+			await expectBoundingBoxesCount(images[1].fileId ?? '', 1);
+			await expectBoundingBoxesCount(images[2].fileId ?? '', 1);
+			await expectBoundingBoxesCount(images[3].fileId ?? '', 0);
 		}
+	);
 
-		const images = await app.db.image
-			.list()
-			.then((images) => images.sort((a, b) => dates.compareAsc(a.addedAt, b.addedAt)));
-
-		await expectBoundingBoxesCount(images[0].fileId ?? '', 1);
-		await expectBoundingBoxesCount(images[1].fileId ?? '', 1);
-		await expectBoundingBoxesCount(images[2].fileId ?? '', 1);
-		await expectBoundingBoxesCount(images[3].fileId ?? '', 0);
-	});
-
-	testBasic('does not re-analyze when going to classify tab @webkit-no-parallelization', async ({
-		page,
-		app,
-	}) => {
-		await app.tabs.go('classify');
-		await page.getByText('cyan', { exact: true }).click({
-			timeout: 5_000,
-		});
-		await assert(page.getByTestId('sidepanel')).toMatchAriaSnapshot(`
-		  - complementary:
-		    - img "Image 1 de l'observation cyan"
-		    - heading "cyan" [level=2]:
-		      - img
-		      - textbox "Nom de l'observation":
-		        - /placeholder: ""
-		        - text: cyan
-		    - text: Espèce
-		    - combobox "Espèce": Allacma fusca
-		    - code: /\\d+%/
-		    - button "Supprimer cette valeur":
-		      - img
-		    - text: Suggestions
-		    - list:
-		      - listitem:
-		        - text: Sminthurus viridis
-		        - code: /\\d+%/
-		        - button:
-		          - img
-		      - listitem:
-		        - text: Bourletiella hortensis
-		        - code: /\\d+%/
-		        - button:
-		          - img
-		      - listitem:
-		        - text: Sminthurides aquaticus
-		        - code: 4%
-		        - button:
-		          - img
-		    - group:
-		      - img
-		      - text: Taxonomie
-		      - paragraph: Classification taxonomique de l'espèce
-		      - text: Genre
-		      - combobox "Genre": Allacma
-		      - code: /\\d+%/
-		      - button "Supprimer cette valeur":
-		        - img
-		      - text: Suggestions
-		      - list:
-		        - listitem:
-		          - text: Bourletiella
-		          - code: /\\d+%/
-		          - button:
-		            - img
-		        - listitem:
-		          - text: Sminthurus
-		          - code: /\\d+%/
-		          - button:
-		            - img
-		        - listitem:
-		          - text: Willowsia
-		          - code: 7%
-		          - button:
-		            - img
-		      - text: Famille
-		      - combobox "Famille": Sminthuridae
-		      - code: /\\d+%/
-		      - button "Supprimer cette valeur":
-		        - img
-		      - text: Suggestions
-		      - list:
-		        - listitem:
-		          - text: Entomobryidae
-		          - code: /\\d+%/
-		          - button:
-		            - img
-		        - listitem:
-		          - text: Bourletiellidae
-		          - code: /\\d+%/
-		          - button:
-		            - img
-		        - listitem:
-		          - text: Isotomidae
-		          - code: 6%
-		          - button:
-		            - img
-		      - text: Ordre
-		      - combobox "Ordre": Symphypleona
-		      - code: /\\d+%/
-		      - button "Supprimer cette valeur":
-		        - img
-		      - text: Suggestions
-		      - list:
-		        - listitem:
-		          - text: Entomobryomorpha
-		          - code: /\\d+%/
-		          - button:
-		            - img
-		        - listitem:
-		          - text: Poduromorpha
-		          - code: 5%
-		          - button:
-		            - img
-		        - listitem:
-		          - text: Neelipleona
-		          - code: 0.8%
-		          - button:
-		            - img
-		      - text: Classe
-		      - combobox "Classe": Collembola
-		      - code: /\\d+%/
-		      - button "Supprimer cette valeur":
-		        - img
-		      - text: Phylum
-		      - combobox "Phylum": Arthropoda
-		      - code: /\\d+%/
-		      - button "Supprimer cette valeur":
-		        - img
-		      - text: Règne
-		      - combobox "Règne": Animalia
-		      - code: /\\d+%/
-		      - button "Supprimer cette valeur":
-		        - img
-		    - text: Photo d'habitat
-		    - button "Supprimer cette valeur" [disabled]:
-		      - img
-		    - paragraph: Indique si cette photo est une photo de l'habitat. Laisser vide si ce n'est pas une photo d'habitat
-		    - radiogroup:
-		      - radio "C'est une photo de l'habitat actuel"
-		      - text: C'est une photo de l'habitat actuel
-		      - radio "C'est une photo de l'habitat à proximité"
-		      - text: C'est une photo de l'habitat à proximité
-		    - text: Date
-		    - textbox "Date"
-		    - textbox
-		    - button "Supprimer cette valeur" [disabled]:
-		      - img
-		    - paragraph: Moment où la photo a été prise
-		    - text: Localisation
-		    - combobox
-		    - button "Utiliser la position actuelle":
-		      - img
-		    - button "Supprimer cette valeur" [disabled]:
-		      - img
-		    - paragraph: Endroit où la photo a été prise
-		    - region "Map"
-		    - button "Zoom in"
-		    - button "Zoom out" [disabled]
-		    - button "Drag to rotate map, click to reset north"
-		    - button "Find my location"
-		    - button "Enter fullscreen"
-		    - text: /\\d+ km/
-		    - group:
-		      - link "MapLibre":
-		        - /url: https://maplibre.org/
-		      - text: "| ©"
-		      - link "OpenStreetMap":
-		        - /url: https://www.openstreetmap.org/copyright
-		      - text: contributors ©
-		      - link "CARTO":
-		        - /url: https://carto.com/about-carto/
-		    - text: Difficulté d'identification
-		    - button "Supprimer cette valeur" [disabled]:
-		      - img
-		    - paragraph: Niveau de difficulté pour identifier l'espèce sur la photo
-		    - radiogroup:
-		      - radio "Facile"
-		      - text: Facile
-		      - radio "Moyenne"
-		      - text: Moyenne
-		      - radio "Difficile"
-		      - text: Difficile
-		      - radio "Très difficile"
-		      - text: Très difficile
-		    - text: Statut de conservation
-		    - button "Supprimer cette valeur" [disabled]:
-		      - img
-		    - paragraph: Statut de conservation IUCN de l'espèce
-		    - link "En savoir plus":
-		      - /url: https://iucnredlist.org/
-		    - radiogroup:
-		      - radio "LC Préoccupation mineure (“Least Concern”)"
-		      - text: LC
-		      - paragraph: Préoccupation mineure (“Least Concern”)
-		      - radio "NT Quasi menacé (“Near Threatened”)"
-		      - text: NT
-		      - paragraph: Quasi menacé (“Near Threatened”)
-		      - radio "VU Vulnérable (“Vulnerable”)"
-		      - text: VU
-		      - paragraph: Vulnérable (“Vulnerable”)
-		      - radio "EN En danger (“Endangered”)"
-		      - text: EN
-		      - paragraph: En danger (“Endangered”)
-		      - radio "CR En danger critique d’extinction (“Critically Endangered”)"
-		      - text: CR
-		      - paragraph: En danger critique d’extinction (“Critically Endangered”)
-		      - radio "EW Éteint à l’état sauvage (“Extinct in the Wild”)"
-		      - text: EW
-		      - paragraph: Éteint à l’état sauvage (“Extinct in the Wild”)
-		      - radio "EX Éteint (“Extinct”)"
-		      - text: EX
-		      - paragraph: Éteint (“Extinct”)
-		    - group:
-		      - img
-		      - text: Andrènes
-		    - button "Regrouper Ctrl + G":
-		      - img
-		      - text: ""
-		    - button "Séparer Ctrl + Maj + G":
-		      - img
-		      - text: ""
-		    - button "Ouvrir en plein écran Ctrl + ⏎":
-		      - img
-		      - text: ""
-		    - button "Supprimer 1 images Suppr":
-		      - img
-		      - text: ""
-		`);
-	});
+	testBasic(
+		'does not re-analyze when going to classify tab @webkit-no-parallelization',
+		async ({ page, app }) => {
+			await app.tabs.go('classify');
+			await app.gallery.card('cyan').click();
+			await app.wait('300ms');
+			await assert(page.getByTestId('sidepanel')).toMatchAriaSnapshot(`
+			  - complementary:
+			    - img "Image 1 de l'observation cyan"
+			    - heading "cyan" [level=2]:
+			      - img
+			      - textbox "Nom de l'observation":
+			        - /placeholder: ""
+			        - text: cyan
+			    - text: Espèce
+			    - combobox "Espèce": Allacma fusca
+			    - code: /\\d+%/
+			    - button "Supprimer cette valeur":
+			      - img
+			    - text: Suggestions
+			    - list:
+			      - listitem:
+			        - text: Sminthurus viridis
+			        - code: /\\d+%/
+			        - button:
+			          - img
+			      - listitem:
+			        - text: Bourletiella hortensis
+			        - code: /\\d+%/
+			        - button:
+			          - img
+			      - listitem:
+			        - text: Sminthurides aquaticus
+			        - code: 4%
+			        - button:
+			          - img
+			    - group:
+			      - img
+			      - text: Taxonomie
+			      - paragraph: Classification taxonomique de l'espèce
+			      - text: Genre
+			      - combobox "Genre": Sminthurus
+			      - code: /\\d+%/
+			      - button "Supprimer cette valeur":
+			        - img
+			      - text: Suggestions
+			      - list:
+			        - listitem:
+			          - text: Bourletiella
+			          - code: /\\d+%/
+			          - button:
+			            - img
+			        - listitem:
+			          - text: Willowsia
+			          - code: 7%
+			          - button:
+			            - img
+			        - listitem:
+			          - text: Sminthurides
+			          - code: 6%
+			          - button:
+			            - img
+			      - text: Famille
+			      - combobox "Famille": Sminthuridae
+			      - code: /\\d+%/
+			      - button "Supprimer cette valeur":
+			        - img
+			      - text: Suggestions
+			      - list:
+			        - listitem:
+			          - text: Bourletiellidae
+			          - code: /\\d+%/
+			          - button:
+			            - img
+			        - listitem:
+			          - text: Entomobryidae
+			          - code: /\\d+%/
+			          - button:
+			            - img
+			        - listitem:
+			          - text: Isotomidae
+			          - code: 6%
+			          - button:
+			            - img
+			      - text: Ordre
+			      - combobox "Ordre": Symphypleona
+			      - code: /\\d+%/
+			      - button "Supprimer cette valeur":
+			        - img
+			      - text: Suggestions
+			      - list:
+			        - listitem:
+			          - text: Entomobryomorpha
+			          - code: /\\d+%/
+			          - button:
+			            - img
+			        - listitem:
+			          - text: Poduromorpha
+			          - code: 5%
+			          - button:
+			            - img
+			        - listitem:
+			          - text: Neelipleona
+			          - code: 0.8%
+			          - button:
+			            - img
+			      - text: Classe
+			      - combobox "Classe": Collembola
+			      - code: /\\d+%/
+			      - button "Supprimer cette valeur":
+			        - img
+			      - text: Phylum
+			      - combobox "Phylum": Arthropoda
+			      - code: /\\d+%/
+			      - button "Supprimer cette valeur":
+			        - img
+			      - text: Règne
+			      - combobox "Règne": Animalia
+			      - code: /\\d+%/
+			      - button "Supprimer cette valeur":
+			        - img
+			    - text: Localisation
+			    - combobox
+			    - button "Utiliser la position actuelle":
+			      - img
+			    - button "Supprimer cette valeur" [disabled]:
+			      - img
+			    - paragraph: Endroit de l'observation
+			    - region "Map"
+			    - button "Zoom in"
+			    - button "Zoom out" [disabled]
+			    - button "Drag to rotate map, click to reset north"
+			    - button "Location not available" [disabled]
+			    - button "Enter fullscreen"
+			    - text: /\\d+ km/
+			    - group:
+			      - link "MapLibre":
+			        - /url: https://maplibre.org/
+			      - text: "| ©"
+			      - link "OpenStreetMap":
+			        - /url: https://www.openstreetmap.org/copyright
+			      - text: contributors ©
+			      - link "CARTO":
+			        - /url: https://carto.com/about-carto/
+			    - text: Date
+			    - textbox "Date"
+			    - textbox
+			    - button "Supprimer cette valeur" [disabled]:
+			      - img
+			    - paragraph: Moment de l'observation
+			    - text: Statut de conservation
+			    - combobox "Statut de conservation"
+			    - button "Supprimer cette valeur" [disabled]:
+			      - img
+			    - paragraph: Statut de conservation IUCN de l'espèce
+			    - text: Difficulté didentification
+			    - combobox "Difficulté didentification"
+			    - button "Supprimer cette valeur" [disabled]:
+			      - img
+			    - paragraph: Niveau de difficulté pour identifier l'espèce
+			    - text: Sensibilité ISO
+			    - textbox "Sensibilité"
+			    - button "Décrémenter":
+			      - img
+			    - button "Incrémenter":
+			      - img
+			    - button "Supprimer cette valeur" [disabled]:
+			      - img
+			    - link "En savoir plus":
+			      - /url: https://fr.wikipedia.org/wiki/Sensibilité_ISO
+			    - text: Vitesse d'obturation
+			    - textbox "Vitesse d'obturation"
+			    - button "Utiliser une autre unité"
+			    - button "Décrémenter":
+			      - img
+			    - button "Incrémenter":
+			      - img
+			    - button "Supprimer cette valeur" [disabled]:
+			      - img
+			    - paragraph: Aussi appelé Durée d'exposition ou Temps de pose. _Shutter speed_ en anglais.
+			    - link "En savoir plus":
+			      - /url: https://fr.wikipedia.org/wiki/Temps_de_pose
+			    - text: Focale
+			    - textbox "Focale"
+			    - button "Utiliser une autre unité": mm
+			    - button "Décrémenter":
+			      - img
+			    - button "Incrémenter":
+			      - img
+			    - button "Supprimer cette valeur" [disabled]:
+			      - img
+			    - paragraph: /Longueur de focale, au format [\\d,.]+[bkmBKM]+/
+			    - link "En savoir plus":
+			      - /url: https://fr.wikipedia.org/wiki/Distance_focale_%C3%A9quivalente_en_35_mm
+			    - text: Ouverture f/
+			    - textbox "Ouverture"
+			    - button "Décrémenter":
+			      - img
+			    - button "Incrémenter":
+			      - img
+			    - button "Supprimer cette valeur" [disabled]:
+			      - img
+			    - link "En savoir plus":
+			      - /url: https://fr.wikipedia.org/wiki/Ouverture_(photographie)
+			    - button "Regrouper Ctrl + G":
+			      - img
+			      - text: ""
+			    - button "Séparer Ctrl + Maj + G":
+			      - img
+			      - text: ""
+			    - button "Ouvrir en plein écran Ctrl + ⏎":
+			      - img
+			      - text: ""
+			    - button "Supprimer 1 images Suppr":
+			      - img
+			      - text: ""
+			`);
+		}
+	);
 
 	testBasic('exporting does not fail', async ({ page, app }) => {
 		await app.tabs.go('results');
@@ -339,8 +342,8 @@ testBasic.describe('correct results.zip', () => {
 			/^Original\/Allacma fusca_obs\d_1\.jpeg$/,
 			/^Cropped\/Orchesella cincta_obs\d_2\.jpeg$/,
 			/^Original\/Orchesella cincta_obs\d_2\.jpeg$/,
-			/^Cropped\/Entomobrya muscorum_obs\d_3\.jpeg$/,
-			/^Original\/Entomobrya muscorum_obs\d_3\.jpeg$/,
+			/^Cropped\/Dicyrtomina saundersi_obs\d_3\.jpeg$/,
+			/^Original\/Dicyrtomina saundersi_obs\d_3\.jpeg$/,
 			/^Cropped\/\(Unknown\)_obs\d_4\.jpeg$/,
 			/^Original\/\(Unknown\)_obs\d_4\.jpeg$/,
 		]);

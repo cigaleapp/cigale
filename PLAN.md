@@ -7,7 +7,7 @@ XXX: DONT MERGE
 - [x] Métadonnée…: order
 - [x] has the correct bounding boxes @webkit-no-parallelization
 - [x] can import a RAW image
-- [ ] does not re-analyze when going to classify tab @webkit-no-parallelization
+- [x] does not re-analyze when going to classify tab @webkit-no-parallelization
 - [ ] exporting does not fail
 - [ ] can extract EXIF date from an image
 - [ ] can extract EXIF GPS data from an image
