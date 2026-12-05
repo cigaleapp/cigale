@@ -121,7 +121,7 @@ export async function load({ url }) {
 					localStorage.getItem('playwright_mock_opfs') ?? ('false' as const),
 			} satisfies (typeof import('#worker/procedures.js').LOCAL_STORAGE)['inferIn'],
 			hooks: {
-				success({ procedure, data, duration }) {
+				async success({ procedure, data, duration }) {
 					performance.measure(procedure, {
 						start: performance.now() - duration,
 						detail: {
@@ -144,6 +144,8 @@ export async function load({ url }) {
 								missing
 							);
 						});
+
+						await tables.Protocol.refresh(null)
 					}
 				},
 			},
