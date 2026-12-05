@@ -1,6 +1,6 @@
 import type { GROUP_FIELDS, SORT_FIELDS } from '../src/lib/schemas/sessions.js';
 import type { FixturePaths } from './filepaths.js';
-import type { AppFixture } from './fixtures.js';
+import type { AppFixture } from './fixtures/app.js';
 import type { Tuple } from './utils/index.js';
 import type { Locator } from '@playwright/test';
 

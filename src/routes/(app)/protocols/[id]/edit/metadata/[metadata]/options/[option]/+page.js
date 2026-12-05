@@ -40,7 +40,7 @@ export async function load({ parent, params }) {
 		})
 	);
 
-	const options = await metadataOptionsOf(databaseHandle(), params.id, null);
+	const options = await metadataOptionsOf(databaseHandle(), protocol.metadata);
 
 	const reverseCascades = await Promise.all(
 		protocol.metadata.flatMap(async (mid) => {

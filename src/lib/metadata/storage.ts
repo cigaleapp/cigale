@@ -22,7 +22,7 @@ import {
 	namespaceOfMetadataId,
 } from '#lib/schemas/metadata.js';
 import { toasts } from '#lib/toasts.svelte.js';
-import { groupBy, orEmptyObj3, prefixIDBKeyRange, safeJSONParse } from '#lib/utils.js';
+import { ensureArray, groupBy, orEmptyObj3, prefixIDBKeyRange, safeJSONParse } from '#lib/utils.js';
 
 import { httpInferencesToRefresh, inferHttp } from './inference/http.js';
 import { serializeMetadataValue } from './serializing.js';
@@ -81,13 +81,10 @@ export async function metadataOption(
 
 /**
  * Options are cached. Use clearMetadataOptionsCache to clear that cache.
- * @param protocolId ID of the protocol
- * @param metadataId ID(s) of the metadata. Null to get all metadata from the protocol
  */
 export async function metadataOptionsOf(
 	db: DatabaseHandle,
-	protocolId: string,
-	metadataId: NamespacedMetadataID | NamespacedMetadataID[] | null
+	metadataId: NamespacedMetadataID | NamespacedMetadataID[]
 ) {
 	function arrayAndMap<Prop extends string, K extends string, V>(prop: Prop, map: Map<K, V[]>) {
 		// @ts-expect-error does not include [prop] yet
@@ -100,14 +97,7 @@ export async function metadataOptionsOf(
 
 	const options: typeof METADATA_OPTIONS_CACHE = new Map();
 
-	const protocol = await db.get('Protocol', protocolId);
-	if (!protocol) return arrayAndMap('byMetadata', options);
-
-	let metadatas = Array.isArray(metadataId)
-		? metadataId
-		: typeof metadataId === 'string'
-			? [metadataId]
-			: protocol.metadata;
+	let metadatas = ensureArray(metadataId);
 
 	for (const m of metadatas) {
 		const cached = METADATA_OPTIONS_CACHE.get(m);

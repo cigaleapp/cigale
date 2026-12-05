@@ -41,7 +41,7 @@ export async function toExportedProtocol(
 	db: DatabaseHandle,
 	protocol: typeof Tables.Protocol.infer
 ) {
-	const metadataOptions = await metadataOptionsOf(db, protocol.id, null);
+	const metadataOptions = await metadataOptionsOf(db, protocol.metadata);
 
 	const allMetadataDefs = Object.fromEntries(
 		await db.getAll('Metadata').then((defs) =>

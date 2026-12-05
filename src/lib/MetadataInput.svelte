@@ -142,7 +142,6 @@
 			signal.throwIfAborted();
 			options = await metadataOptionsOf(
 				databaseHandle(),
-				uiState.currentProtocolId,
 				metadataId
 			);
 			console.info('Fetched options for metadata', metadataId, options);
