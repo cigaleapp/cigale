@@ -59,6 +59,15 @@
 
 	let imageElement = $state<HTMLImageElement>();
 
+	// Without a zoomlock, the image is zoomed with the `scale` & `translate` CSS properties
+	// (see E2E tests/cropper.spec.js); with one, a `transform` is used instead
+	// (each axis can have a different scale).
+	const imgScaleStyle = $derived(defaultZoomlock ? undefined : zoom.scale);
+	const imgTranslateStyle = $derived(
+		defaultZoomlock ? undefined : `${zoom.origin.x}px ${zoom.origin.y}px`
+	);
+	const imgTransformStyle = $derived(defaultZoomlock ? zoom.cssTransforms() : undefined);
+
 	function willPanWithMouse(e: Pick<PointerEvent, 'button'>) {
 		if (activeTool().name === 'Main') return true;
 		if (e.button === 1) return true;
@@ -146,7 +155,9 @@
 		src={imageSrc}
 		alt=""
 		bind:this={imageElement}
-		style:transform={zoom.cssTransforms()}
+		style:scale={imgScaleStyle}
+		style:translate={imgTranslateStyle}
+		style:transform={imgTransformStyle}
 		onload={() => {
 			imageIsLoading = false;
 		}}

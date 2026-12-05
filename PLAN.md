@@ -1,124 +1,122 @@
 # Plan — Fix failing E2E tests
 
 **PR:** branch `code/fix-failing-e2e-tests-on-a566` → `audio`
-**Source of the list:** run 47405621095 @ `0d2772ca` (17 failing tests, 8 shards).
+**PR:** https://github.com/cigaleapp/cigale/pull/2323 (label `speedy-e2e`)
+**Tracked run:** 47457361520 @ `86361084` — failures parsed from
+`gh api …/check-runs/<jobId>/annotations` (raw logs/artifacts are
+egress-blocked; keep the first summary annotation with the failed list).
 
 ## Rules
 
-- Fix **one failing E2E test at a time**.
-- After each fix: commit → push → wait for the PR checks (CI) to run again.
-- Record each test here as **to-fix** (discovered from CI failures) and move it
-  to **fixed** once a CI run shows it passing.
+- Fix **one failing E2E test group at a time**.
+- After each fix: commit → push → wait for the PR checks (CI) to re-run
+  (~25–30 min; a push cancels the in-progress run).
+- Record each group here as **to-fix** and move it to **fixed** once a CI
+  run shows it passing.
 
 ## Workflow notes
 
-- CI: `.github/workflows/check.yml` → build (debug) → `playwright.yml` (16 shards, chromium + webkit for core/perf).
-- Failures are reported in the **E2E** job (check name `E2E`), shard by shard.
-- A full E2E run takes a while (up to ~25 min test timeout + build before it).
-- Diagnosis without local repro (browser CDNs, HuggingFace and model CDNs are
-  egress-blocked here; no container engine):
-  `gh api repos/cigaleapp/cigale/check-runs/<jobId>/annotations --paginate`
-  gives the Playwright github-reporter failure text (which test, which expect,
-  expected vs actual). Raw job logs and artifacts are not reachable.
-- Out of scope (pre-existing on `audio`, verified on audio's own run): Lint
-  (39 pre-existing eslint errors) and Check for clutter (knip `audio.svelte.ts`).
+- CI: build (debug) → `playwright.yml` (16 shards).
+- Out of scope (pre-existing on `audio`): Lint (39 eslint errors) and
+  Check-for-clutter (knip `audio.svelte.ts`).
+- Local repro stack (works): `bun run build` → `bun serve.mjs` (0.0.0.0:4173)
+  + `measure-crop.mjs` (builds the `basic` state in-context, ~3–5 min; the
+  saved-state loading path is flaky — don't rely on it).
+- **Layout caveat:** local viewport fonts (sparticuz bundle) ≠ CI (Google
+  Fonts). Local change-area ≈ 774×516.25 px; CI ≈ 763.6×510.4 px (back-computed
+  from the box-test expected sizes: 40 px box → 327 = 40·6240/763.3,
+  20 px → 163 = 20·4160/510.4). Recalibrating CI test values from local
+  measurements is risky; verify empirically in CI.
+- Heap: `--max-old-space-size=512` crashes the renderer — do not use.
+- The wheel `test.fixme` at cropper.spec.js:454 **must keep failing**
+  (its 3rd check expects scale 2.75188, unreachable with the 3-event
+  `zoomAt(500, 400, 400)` sequence — it would produce 1.91105).
+
+## Awaiting CI
+
+### cropper zoom group (:470, :498, :518) — fix applied, this commit
+
+- **Root cause (confirmed):** audio's `CropSurface.svelte` replaced
+  `style:scale={zoom.scale}` + `style:translate="{x}px {y}px"` with
+  `style:transform={zoom.cssTransforms()}` (emits `scaleX/scaleY +
+  translateX/translateY`, for the audio zoomlock). The tests read
+  `i.style.scale` / `i.style.translate` → empty → all three fail. On top
+  of that, `zoom.svelte.ts` replaced main's `update()` dx/dy math and
+  `pan()` (÷scale) with transform-origin anchor math for **all** cases.
+- **Fix:** conditional on `defaultZoomlock` (audio spectrogram keeps
+  `transform`): no zoomlock → `style:scale`/`style:translate` (main
+  behavior); `update()` no-lock path → main's dx/dy formula; `pan()` no-lock
+  path → 1:1 (no ÷scale). Audio anchor math + `maxScale` + keyboard
+  centering kept for the zoomlock path.
+- **Local measurement** (fixed build, lil-fella, 3 wheel events @ (100,100)):
+  `scale 1.728`, translate `(222.94, 139.614)`; with-exif-gps, 2 events @
+  (150,150): `(116.113, 76.8878)`. Test expects `(222.94, 139.978)` /
+  `(116.113, 77.1078)`. X matches the CI-calibrated values exactly; Y is
+  off by 0.36/0.22 px — expected local↔CI layout difference (see caveat);
+  the calibrated values come from CI (commit 0c37b693, same math), so CI
+  should still land on them. If CI shows a different Y, recalibrate
+  cropper.spec.js:505/:512/:521/:528/:533 (precedent: 0c37b693).
+- :470 (keyboard) only checks `scale` — fixed by the `style:scale` restore.
 
 ## To-fix
 
-### 1. cropper.spec.js `should not skip on confirmation keybind` (:85) — **fix applied, awaiting CI**
+### 1. Box-list ordering group (8 cropper tests + Entomoscope) — root cause confirmed
 
-- **Root cause:** audio branch changed the confirm-and-next shortcut from
-  `Space` to `Enter` (`TopbarExtras.svelte`, `defineKeyboardShortcuts`) because
-  the new `AudioPlayer.svelte` registers `Space` = play/pause in the same
-  `'cropping'` keyboard category. Test still pressed `Space` → navigation never
-  happened, `leaf.jpeg` stayed visible. Button-click twin test (:75) passes.
-- **Fix (this commit):** test presses `Enter` (cropper.spec.js:90); stale
-  `keyboard="Space"` hint on the 'Suivante' button → `keyboard="Enter"`.
+Failing: cropper :212/:223/:233 (clickanddrag), :291/:302/:312 (2-point),
+:353/:363 (4-point), and real-protocols :15 (Entomoscope).
 
-### 2. cropper box-size group (7 tests) — not fixed
+- **Root cause (confirmed):** `Boxes.svelte` (audio WIP commit b01c42fa)
+  sorts the box list by center x:
+  `.toSorted(compareBy((m) => boundingBoxes[m.id].x))`. Main has no sort —
+  natural (insertion) order. The fixture's `correct.zip` ships a pre-existing
+  crop box on **lil-fella** (obs 3: center x_norm 0.6396, conf 0.9315 →
+  1441×1881 px at the original 6240×4160 — the "mystery box"). With the
+  sort, a small test box (center x_norm ≈ 0.039) lands at **#1** and the zip
+  box at **#2**; the tests expect the new box at #2 (main order) and read
+  the zip box instead:
+  - CI error 0.7730742539902845 = |327−1441|/1441 (2-point/4-point/drag
+    40 px boxes), 0.8299791811242193 = |245−1441|/1441 (30 px drag box).
+  - Entomoscope: with the sort, box #1 is the leftmost detection
+    (117×149·71%), not the highest-confidence one (399×288·90%); expected
+    values were calibrated against natural order = confidence-desc order
+    (89.8% … 55.9%).
+- **Box creation itself is correct** (locally: 40 px 2-point box → 322×322
+  at local width, stable over time).
+- **Fix (next commit):** remove `.toSorted(compareBy(…))` from
+  `Boxes.svelte` (1 line + the `compareBy` import). No audio e2e test
+  depends on the sort (only cropper.spec.js and real-protocols.spec.ts
+  reference `Boîte #N`). Restores main order → all 9 tests' expectations
+  hold again.
 
-All seven assert the bounding-box list shows the expected pixel size of a
-created box; on audio they all show `1441` px instead:
+### 2. cropper :247 `dragging outside the crop surface cancels` — root cause confirmed
 
-| line | test |
-| ---- | ---- |
-| :212 | `should create boxes on mouseup` |
-| :223 | `should mark the image as confirmed if image was untouched` (clickanddrag) |
-| :233 | `undo/redo` (clickanddrag) |
-| :291 | `should create boxes every 2 clicks` |
-| :302 | `should mark the image as confirmed if image was untouched` (2point) |
-| :312 | `undo/redo` (2point) |
-| :353 | `should create boxes every 4 clicks` |
+- **Root cause:** audio moved the debug readout from inside `.change-area`
+  (`<code class="debug">`) to a sibling `<div class="debuginfo">`
+  (DraggableBoundingBox.svelte:229, positioned absolute top-left of the
+  crop surface). Text content is identical. Test locates
+  `.change-area .debug` → never found → 5 s timeout.
+- **Fix (test-only):** selector `.change-area .debug` → `.debuginfo` at
+  cropper.spec.js:250 and :253. The subsequent aria snapshot (1 listitem,
+  2 buttons) passed on main with identical list markup, so it should hold.
 
-- **Symptom:** every box (30 px drag, 40 px 2-point, 4-point) lists as `1441`
-  px. `(W−10)/W × 6240 = 1441` ⇒ fitted image width ≈ **13 px** ⇒ the
-  `<img>` client box is ~13×8.67 px in CI, i.e. the crop surface is
-  collapsed. Error values 0.83 / 0.77 = 1196/1441 and 1114/1441 confirm the
-  list value, not the expectation, is the constant.
-- **Open question:** why is the element ~13 px wide in CI when the CSS chain
-  (`.layout` flex → `main` 100% → `.media-area` 100% → `.editor` absolute
-  100% → CropSurface 100% → img 100%) looks correct, and the passing
-  zoom/pan tests imply a ~778×~527 px media area? Paradox: pan test (:498)
-  passed with values only reproducible by the **main-branch** zoom formula
-  with a normal-sized element, while audio's CropSurface switched
-  `style:scale`/`style:translate` to `style:transform={zoom.cssTransforms()}`
-  (commit 8a4417a2). Need to re-read what the passing zoom tests actually
-  assert, then find the layout regression (suspects: `MediaArea.svelte`
-  wrapper nesting/scoped CSS, `{#key cropperSidebarCollapsed}` remount,
-  `100lvw` on `.editor`).
+### 3. capture.spec.ts ×4 (:65, :92, :109, :239) — not diagnosed
 
-### 3. core.spec.ts `basic functionality` (:27) — not fixed
+- All four fail with `locator.click: Test timeout of 90000ms exceeded`
+  (shard 1, job 145474961762); 4 more "did not run" (same describe,
+  aborted). The "Prendre des photos" button (import/+page.svelte:132)
+  never appears. That page has a 60-line audio diff (media-type
+  conditional) — check whether it hides the photo-capture UI in the test
+  state.
 
-- Crop-tab part passes (detection bbox asserted OK). Fails at line 77:
-  `app.loading.wait()` after `tabs.go('classify')` —
-  `/Chargement…|Analyse…|En attente/` never becomes visible within 60 s
-  (`tests/utils/loading.js:36`).
-- **Suspects:** classification never queued on the classify page —
-  `queueClassificationsIfReady` / `loadAllClassifModels` path in
-  `classify/+page.svelte`; note the model-loading screen text
-  "Chargement du modèle de classification" does **not** match the loading
-  regex, so if a model load starts instead of a per-item "Analyse…", the wait
-  misses it. Also check `classifmodelLoaded` / `enabledClassificationMetadata`.
-- Page logic looks identical to main except sound-only changes (diff reviewed).
+## Watchlist (passed in run 47457361520 — re-verify on the next run)
 
-### 4. gallery.spec.ts `deleting an observation does not delete ImageFiles that appear in other observations` (:130) — not fixed
-
-- Extra observations/images were deleted that should have survived.
-- **Bug candidate:** `ensureNoEmptyObservations` in `src/lib/observations.js`
-  has a copy-paste bug for sounds: it maps `observation.images` and uses the
-  `'Image'` table where it should use `observation.sounds` / `'Sound'`.
-
-### 5. capture.spec.ts (2 tests) — not fixed
-
-- :65 `can snap pics and save them`
-- :92 `can review the snapped picks and delete some them save`
-- **Symptom:** beforeEach times out (90 s) on
-  `getByRole('button', {name: 'Prendre des photos'})` (capture.spec.ts:60) —
-  the button never appears.
-- Button exists at `import/+page.svelte:132`; that page had a 60-line audio
-  diff (new media-type conditional) — check whether a missing/extra condition
-  hides the photo-capture UI in the test state.
-
-### 6. real-protocols.spec.ts `Entomoscope @real-protocol` (:15) — not fixed
-
-- Box #1: expected `90%` / `399×288`, got `71%` / `117×149`;
-  box #14: expected `56%` / `115×108`, got `83%` / `105×216`.
-- "HF model was updated" theory weakened: in the same run, core.spec.ts
-  detection values passed **with the expected numbers** (same protocol,
-  same model). Re-examine the crop-to-metadata conversion for a real
-  regression (e.g. the box-size collapse from group 2 affecting the
-  Entomoscope crop flow would produce exactly this kind of mismatch).
-
-### 7. ECONNREFUSED ::1:4173 infra flakes (4 tests) — not fixed
-
-- modal.spec.js:6 `when clicking outside` (issue 469)
-- neural.spec.ts:8 `honors infer.neural.output.select for enum metadata` (pr 1751)
-- sidepanel.spec.js:480 `can update a string-type metadata`
-- sidepanel.spec.js:507 `displays metadata groups`
-- Preview server died mid-shard (shards 11 & 15); all four failed with
-  `ECONNREFUSED 127.0.0.1:4173`. Expect pass on rerun; if they fail again,
-  investigate preview-server stability.
+- core.spec.ts:27 `basic functionality`
+- gallery.spec.ts:130 `deleting an observation does not delete ImageFiles…`
+- ECONNREFUSED ::1:4173 infra flakes: modal.spec.js:6, neural.spec.ts:8,
+  sidepanel.spec.js:480, sidepanel.spec.js:507 (preview server died
+  mid-shard in the first run)
 
 ## Fixed
 
-_(none yet)_
+- cropper :85 `should not skip on confirmation keybind` — keybind Space→Enter
+  (commit `86361084`), confirmed passing in run 47457361520.
