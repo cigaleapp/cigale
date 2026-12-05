@@ -239,7 +239,7 @@
 		<div class="continue">
 			<ButtonSecondary
 				tight
-				keyboard="Space"
+				keyboard="Enter"
 				help="Marquer l'{labels.item.toLowerCase()} comme confirmée et passer à la prochaine non confirmée"
 				onclick={async () => confirmAndNext()}
 				loading
