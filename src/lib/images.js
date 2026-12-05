@@ -400,9 +400,9 @@ export async function loadPreviewImage(id, scope = 'session') {
 	} else {
 		const file = await idb.get('AudioFile', id);
 		if (!file) return;
-		console.log('loading preview img for ', file);
+		console.debug('loading preview img for ', file);
 		const bytes = await accessImages('AudioFile', file, 'preview');
-		console.log('loading preview img bytes is ', bytes);
+		console.debug('loading preview img bytes is ', bytes);
 		const blob = new Blob([bytes], { type: 'image/png' });
 		uiState.setPreviewURL(id, URL.createObjectURL(blob), scope === 'global');
 	}

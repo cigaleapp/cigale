@@ -17,7 +17,7 @@ class Playhead {
 		if (!this.#player) throw new Error('No player bound to playhead');
 		if (!this.#duration) throw new Error('No duration available for playhead');
 		this.position = normalized * this.#duration;
-		console.log(`Seeking to ${this.position}ms (${normalized * 100}%)`);
+		console.debug(`Seeking to ${this.position}ms (${normalized * 100}%)`);
 		this.#player.currentTime = this.position / 1e3;
 	}
 

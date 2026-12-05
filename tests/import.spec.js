@@ -7,7 +7,6 @@ import {
 	chooseFirstSession,
 	expectZipFiles,
 	exportResults,
-	galleryCard,
 	importPhotos,
 	importResults,
 	loadingText,

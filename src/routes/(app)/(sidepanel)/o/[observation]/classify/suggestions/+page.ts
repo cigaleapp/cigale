@@ -49,7 +49,7 @@ export async function load({ params, depends, parent }) {
 		...(await tables.Sound.getMany(observation.sounds)),
 	];
 
-	console.log('media', mediaOfObservation);
+	console.debug('media', mediaOfObservation);
 
 	return {
 		observation,
