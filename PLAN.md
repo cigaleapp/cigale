@@ -1,0 +1,32 @@
+XXX: DONT MERGE
+
+- [S] correctly shows .zip preview
+- [ ] can upload a session
+- [ ] can export to a DarwinCore Archive
+- [ ] collapse and expand groups
+- [ ] Métadonnée…: order
+- [ ] has the correct bounding boxes @webkit-no-parallelization
+- [ ] can import a RAW image
+- [ ] does not re-analyze when going to classify tab @webkit-no-parallelization
+- [ ] exporting does not fail
+- [ ] can extract EXIF date from an image
+- [ ] can extract EXIF GPS data from an image
+- [ ] can split merged observations
+- [ ] can download a session from a kobotoolbox account
+- [ ] allows merging a second time into the same observation
+- [ ] selecting multiple images
+- [ ] without WebGPU
+- [ ] deleting a protocol also deletes the protocols that depend on it
+- [ ] does not auto-update when disabled
+- [ ] can auto-update a protocol
+- [ ] can use a protocol that imports metadata from another protocol
+- [ ] Entomoscope @real-protocol
+- [ ] can infer metadata from a sidecar file
+- [ ] can update a enum-type metadata with cascades
+- [ ] basic functionality
+- [ ] can export to a DarwinCore Archive
+- [ ] can import a protocol via ∕protocols∕import∕url
+- [ ] run 4∕5
+- [ ] run 2∕5
+
+- [S] = snapshot only
