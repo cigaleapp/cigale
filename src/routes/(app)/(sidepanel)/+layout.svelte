@@ -67,6 +67,9 @@
 			}
 		});
 
+		// wait for gallery to have new cards
+		await tick();
+
 		uiState.setSelection?.(toselect);
 	}
 

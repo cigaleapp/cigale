@@ -11,7 +11,7 @@ XXX: DONT MERGE
 - [ ] exporting does not fail
 - [x] can extract EXIF date from an image
 - [x] can extract EXIF GPS data from an image
-- [ ] can split merged observations
+- [x] can split merged observations
 - [ ] can download a session from a kobotoolbox account
 - [ ] allows merging a second time into the same observation
 - [ ] selecting multiple images
