@@ -495,9 +495,13 @@ export async function waitForDownload(page, trigger) {
  *
  * @param {Locator} button
  * @param {string} [extension=""] including the dot
+ * @param {() => Promise<void>} [after] things to run after the button was clicked but before the download event occurs
  */
-export async function waitAndSaveDownload(button, extension = '') {
-	const download = await waitForDownload(button.page(), async () => button.click());
+export async function waitAndSaveDownload(button, extension = '', after) {
+	const download = await waitForDownload(button.page(), async () => {
+		await button.click();
+		after?.();
+	});
 
 	const path = `tests/results/${nanoid()}${extension}`;
 	await download.saveAs(path);

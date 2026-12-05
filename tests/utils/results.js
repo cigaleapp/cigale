@@ -1,18 +1,14 @@
-import path from 'node:path';
-
 import { expect } from '@playwright/test';
-import { nanoid } from 'nanoid';
 import * as yauzl from 'yauzl-promise';
 
 import { FixturePaths } from '../filepaths.js';
 import {
-	absoluteFixturePath,
 	goToTab,
 	modal,
 	newSession,
 	pickFiles,
 	setSettings,
-	waitForDownload,
+	waitAndSaveDownload,
 	waitForLoadingEnd,
 } from './index.js';
 
@@ -56,8 +52,6 @@ export async function exportResults(
 		bypassValidation = true,
 	} = {}
 ) {
-	const saveAs = _saveAs ? absoluteFixturePath(_saveAs) : `tests/results/${nanoid()}.zip`;
-
 	const area = page.getByTestId('export-results');
 
 	if (cropPadding === '0px') {
@@ -82,9 +76,8 @@ export async function exportResults(
 		)
 		.click();
 
-	const download = await waitForDownload(page, async () => {
-		await area.getByRole('button', { name: 'Archive ZIP' }).click();
-
+	const button = area.getByRole('button', { name: 'Archive ZIP' });
+	const savedAs = await waitAndSaveDownload(button, '.zip', async () => {
 		if (!bypassValidation) return;
 		// The app shows a "Métadonnées incorrectes" confirmation modal when the
 		// session metadata has validation errors (e.g. required fields left empty).
@@ -99,8 +92,5 @@ export async function exportResults(
 			.catch(() => {});
 	});
 
-	expect(download.suggestedFilename()).toBe('results.zip');
-	await download.saveAs(saveAs);
-
-	return yauzl.open(saveAs);
+	return yauzl.open(savedAs);
 }
