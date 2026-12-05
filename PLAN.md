@@ -16,7 +16,7 @@ XXX: DONT MERGE
 - [ ] allows merging a second time into the same observation
 - [x] selecting multiple images
 - [ ] without WebGPU
-- [ ] deleting a protocol also deletes the protocols that depend on it
+- [x] deleting a protocol also deletes the protocols that depend on it
 - [ ] does not auto-update when disabled
 - [ ] can auto-update a protocol
 - [ ] can use a protocol that imports metadata from another protocol

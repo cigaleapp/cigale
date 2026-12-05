@@ -3,12 +3,7 @@ import type { BrowserContext, Page } from '@playwright/test';
 import { ms } from 'convert';
 
 import { assert, expect, test } from './fixtures.js';
-import {
-	goToProtocolManagement,
-	importPhotos,
-	mockUrl,
-	newSession,
-} from './utils/index.js';
+import { goToProtocolManagement, importPhotos, mockUrl, newSession } from './utils/index.js';
 
 /**
  * In dev mode (localhost), the app adds `http://localhost:3000/registry.json`
@@ -108,11 +103,12 @@ const hiddenProtocol = {
 	metadata: {},
 };
 
-const speciesOptionsFile = [
-	JSON.stringify({ count: 2 }),
-	JSON.stringify({ key: 'andrena-cerata', label: 'Andrena cerata' }),
-	JSON.stringify({ key: 'andrena-furfuracea', label: 'Andrena furfuracea' }),
-].join('\n') + '\n';
+const speciesOptionsFile =
+	[
+		JSON.stringify({ count: 2 }),
+		JSON.stringify({ key: 'andrena-cerata', label: 'Andrena cerata' }),
+		JSON.stringify({ key: 'andrena-furfuracea', label: 'Andrena furfuracea' }),
+	].join('\n') + '\n';
 
 function registryFixture() {
 	return {
@@ -227,7 +223,7 @@ async function mockProtocolRegistry(page: Page, context: BrowserContext) {
 		page,
 		context,
 		'http://localhost:3000/e2e/options/species.jsonl',
-		speciesOptionsFile,
+		speciesOptionsFile
 	);
 
 	await page.reload();
@@ -246,7 +242,7 @@ test('lists installed protocols alongside protocols from the registries', async 
 
 	// The protocol installed in the storage state
 	await expect(
-		list.getByRole('listitem').filter({ hasText: 'Collemboles (exemple)' }),
+		list.getByRole('listitem').filter({ hasText: 'Collemboles (exemple)' })
 	).toBeVisible();
 
 	// Uninstalled protocols from the registry, with an install button
@@ -295,7 +291,7 @@ test('installs a protocol from the registry, including its external enum options
 
 	// The external options were streamed from the remote file and imported
 	const options = (await app.db.list('MetadataOption')).filter(
-		(o) => o.metadataId === 'com.e2e.external__species',
+		(o) => o.metadataId === 'com.e2e.external__species'
 	);
 	expect(options.map((o) => o.key).toSorted()).toEqual(['andrena-cerata', 'andrena-furfuracea']);
 	expect(options.map((o) => o.label).toSorted()).toEqual([
@@ -389,7 +385,9 @@ test('deleting a protocol also deletes the protocols that depend on it', async (
 	await expect(deletionModal).toBeVisible();
 
 	// The modal warns that the child protocol will be deleted too
-	await expect(deletionModal.getByText('La suppression du protocole Child protocol')).toBeVisible();
+	await expect(
+		deletionModal.getByText('La suppression du protocole Child protocol')
+	).toBeVisible();
 
 	await app.modals.confirmDeletion('modal_delete_protocol', 'Base protocol');
 
@@ -400,9 +398,11 @@ test('deleting a protocol also deletes the protocols that depend on it', async (
 	await expect(app.db.protocol.byId('com.e2e.child')).resolves.toBeUndefined();
 	expect(await app.db.get('Metadata', 'com.e2e.base__color')).toBeUndefined();
 
-	// …and from the list
-	await expect(baseLi).toHaveCount(0);
-	await expect(childLi).toHaveCount(0);
+	// and are no longer shown as installed in the UI
+	await expect(baseLi).toHaveCount(1);
+	await expect(baseLi.getByRole('button', { name: 'Installer' })).toBeVisible();
+	await expect(childLi).toHaveCount(1);
+	await expect(childLi.getByRole('button', { name: 'Installer' })).toBeVisible();
 });
 
 test('imports multiple protocols from files at once', async ({ page, context, app, tempfiles }) => {
@@ -416,7 +416,13 @@ test('imports multiple protocols from files at once', async ({ page, context, ap
 		description: 'First of a multi import',
 		authors: [],
 		metadata: {
-			a: { type: 'string', label: 'A', description: '', required: false, mergeMethod: 'none' },
+			a: {
+				type: 'string',
+				label: 'A',
+				description: '',
+				required: false,
+				mergeMethod: 'none',
+			},
 		},
 	};
 	const multiTwo = {
@@ -425,7 +431,13 @@ test('imports multiple protocols from files at once', async ({ page, context, ap
 		description: 'Second of a multi import',
 		authors: [],
 		metadata: {
-			b: { type: 'string', label: 'B', description: '', required: false, mergeMethod: 'none' },
+			b: {
+				type: 'string',
+				label: 'B',
+				description: '',
+				required: false,
+				mergeMethod: 'none',
+			},
 		},
 	};
 
@@ -434,18 +446,15 @@ test('imports multiple protocols from files at once', async ({ page, context, ap
 
 	const filechooser = page.waitForEvent('filechooser');
 	await page.locator('header').getByRole('button', { name: 'Importer' }).click();
-	await (await filechooser).setFiles([
-		`tests/results/${fileOne.filename}`,
-		`tests/results/${fileTwo.filename}`,
-	]);
+	await (
+		await filechooser
+	).setFiles([`tests/results/${fileOne.filename}`, `tests/results/${fileTwo.filename}`]);
 
 	const list = page.getByTestId('protocols-list');
-	await expect(
-		list.getByRole('heading', { name: 'Multi one' }),
-	).toBeVisible({ timeout: ms('30s') });
-	await expect(
-		list.getByRole('heading', { name: 'Multi two' }),
-	).toBeVisible();
+	await expect(list.getByRole('heading', { name: 'Multi one' })).toBeVisible({
+		timeout: ms('30s'),
+	});
+	await expect(list.getByRole('heading', { name: 'Multi two' })).toBeVisible();
 
 	expect(await app.db.protocol.byId('com.e2e.multi1')).toBeDefined();
 	expect(await app.db.protocol.byId('com.e2e.multi2')).toBeDefined();
@@ -463,14 +472,9 @@ test('debug mode: uninstall all protocols', async ({ page, context, app }) => {
 	const countBefore = await app.db.count('Protocol');
 	expect(countBefore).toBeGreaterThan(0);
 
-	await page
-		.locator('header')
-		.getByRole('button', { name: 'Tout désinstaller' })
-		.click();
+	await page.locator('header').getByRole('button', { name: 'Tout désinstaller' }).click();
 
-	await expect
-		.poll(async () => app.db.count('Protocol'), { timeout: ms('30s') })
-		.toBe(0);
+	await expect.poll(async () => app.db.count('Protocol'), { timeout: ms('30s') }).toBe(0);
 
 	// The registry protocols are all listed as not installed
 	const list = page.getByTestId('protocols-list');
