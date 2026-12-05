@@ -119,7 +119,7 @@ testBasic('can upload a session', async ({ page, app, networkWithAssets }) => {
 	await chooseFirstSession(page);
 	await goToSessionPage(page);
 
-	const habitat = app.metadata.section(/^\s*Habitat$/);
+	const habitat = app.metadata.section('Photo du milieu');
 	await pickFiles(habitat.getByRole('button', { name: 'Ajouter' }), 'debugsquare.png');
 	await expect(habitat).toHaveText(/debugsquare\.png/);
 
