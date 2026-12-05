@@ -180,11 +180,25 @@ export async function waitForRoute(page, route) {
 		path = '/' + path;
 	}
 
-	await page.waitForURL((u) => {
-		if (path instanceof RegExp) {
-			return path.test(u.pathname);
-		} else {
-			return [path, path + '/'].includes(u.pathname);
-		}
-	});
+	// `page.waitForURL` hangs on SPA same-document (pushState) navigations:
+	// the navigation event fires and the URL predicate matches, but Playwright
+	// then waits for a document lifecycle event that is never re-emitted for
+	// same-document navigations, so the promise never resolves (this happens
+	// with both `waitUntil: 'load'` and `waitUntil: 'commit'`). Poll the URL
+	// directly instead, which is robust for both full and same-document
+	// navigations.
+	await expect
+		.poll(
+			() => {
+				const pathname = new URL(page.url()).pathname;
+				return path instanceof RegExp
+					? path.test(pathname)
+					: [path, path + '/'].includes(pathname);
+			},
+			{
+				message: `waiting for route ${route}`,
+				timeout: 30_000,
+			}
+		)
+		.toBe(true);
 }

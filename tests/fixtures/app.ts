@@ -29,15 +29,15 @@ import {
 	waitForRoute,
 } from '#e2e/utils/index.js';
 
-import lightProtocol from '../../examples/arthropods.light.cigaleprotocol.json' with { type: 'json' };
+const springtailsProtocolId = 'io.github.cigaleapp.examples.springtails';
 
-type RemoveNamespace<Key extends `io.github.cigaleapp.arthropods.example.light__${string}`> =
-	Key extends `io.github.cigaleapp.arthropods.example.light__${infer Rest}` ? Rest : never;
+// type RemoveNamespace<Key extends `io.github.cigaleapp.examples.springtails__${string}`> =
+// 	Key extends `io.github.cigaleapp.examples.springtails__${infer Rest}` ? Rest : never;
 
-type RemoveSuffix<
-	Suffix extends string,
-	Subject extends `${string}${Suffix}`,
-> = Subject extends `${infer S}${Suffix}` ? S : never;
+// type RemoveSuffix<
+// 	Suffix extends string,
+// 	Subject extends `${string}${Suffix}`,
+// > = Subject extends `${infer S}${Suffix}` ? S : never;
 
 type Autocomplete<Suggestions extends string> = Suggestions | (string & {});
 
@@ -111,7 +111,7 @@ export type AppFixture = {
 				/** The image/observation's ID  */
 				subjectId: string,
 				/** The metadata key. If not namespaced, it'll be namespaced to the lightweight protocol's id */
-				key: RemoveNamespace<keyof typeof lightProtocol.metadata> | (string & {}),
+				key: string,
 				/** The new value to set it as. Use null to remove the value  */
 				value: null | RuntimeValue | { confidence: number; value?: RuntimeValue }
 			): Promise<void>;
@@ -219,7 +219,7 @@ export async function app({ page }: { page: Page }, use: (fixture: AppFixture) =
 					image,
 					imageId,
 					observation: obs,
-					protocolId = lightProtocol.id,
+					protocolId = springtailsProtocolId,
 				}) {
 					let object:
 						undefined | IDBDatabaseType['Image' | 'Observation' | 'Session']['value'];
@@ -269,17 +269,25 @@ export async function app({ page }: { page: Page }, use: (fixture: AppFixture) =
 				async set(subjectId, key, value) {
 					const original =
 						(await getDatabaseRowById(page, 'Image', subjectId)) ??
-						(await getDatabaseRowById(page, 'Observation', subjectId));
+						(await getDatabaseRowById(page, 'Observation', subjectId)) ??
+						(await getDatabaseRowById(page, 'Session', subjectId));
 					if (!original) {
-						throw new Error(`Could not find image or observation with ID ${subjectId}`);
+						throw new Error(
+							`Could not find image, observation or session with ID ${subjectId}`
+						);
 					}
 
+					const isSession = 'protocol' in original;
 					const isObservation = 'metadataOverrides' in original;
-					const subjectType = isObservation ? 'Observation' : 'Image';
 					const property = isObservation ? 'metadataOverrides' : 'metadata';
+					const subjectType = isSession
+						? 'Session'
+						: isObservation
+							? 'Observation'
+							: 'Image';
 
 					if (!key.includes('__')) {
-						key = `${lightProtocol.id}__${key}`;
+						key = `${springtailsProtocolId}__${key}`;
 					}
 
 					if (value === null) {

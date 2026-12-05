@@ -6,7 +6,6 @@ import type { Locator } from '@playwright/test';
 
 import { addDays } from 'date-fns';
 
-import lightProtocol from '../examples/arthropods.light.cigaleprotocol.json' with { type: 'json' };
 import { issue } from './annotations.js';
 import { assert, expect, test, testBasic } from './fixtures.js';
 import { chooseFirstSession, chooseInDropdown, setInferenceModels } from './utils/index.js';
@@ -18,8 +17,19 @@ const photos = [
 	'with-exif-gps.jpeg',
 ] as const satisfies FixturePaths.Photos[];
 
-const orders =
-	lightProtocol.metadata['io.github.cigaleapp.arthropods.example.light__order'].options;
+// `order`, `conservation_status` and `shoot_date` are imported from the base
+// springtails protocol, so the app namespaces them with the base protocol ID
+// (see TabSettings.svelte, which stores `m.id` from `protocol.metadata`).
+const springtailsBaseProtocolId = 'io.github.cigaleapp.base.springtails';
+
+// Springtails order options (from protocols/options/springtails/order.jsonl).
+// The test writes `orders[index % 2].key` for photo indices 1-3, so:
+//   cyan (1) -> 62376 (Poduromorpha), leaf (2) -> 46N (Symphypleona),
+//   with-exif-gps (3) -> 62376 (Poduromorpha).
+const orders = [
+	{ key: '46N', label: 'Symphypleona' },
+	{ key: '62376', label: 'Poduromorpha' },
+];
 
 test.use({
 	storageState: 'tests/fixtures/storage-states/basic.json',
@@ -44,17 +54,25 @@ test.beforeEach(async ({ page, app }) => {
 
 	await Promise.all(
 		photos.map(async (filename, index) => {
-			await app.db.metadata.set(ids[filename], 'shoot_date', days(index));
-			await app.db.metadata.set(ids[filename], 'conservation_status', {
-				value: 'ex',
-				confidence: 1 - index / 4,
-			});
+			await app.db.metadata.set(
+				ids[filename],
+				`${springtailsBaseProtocolId}__shoot_date`,
+				days(index)
+			);
+			await app.db.metadata.set(
+				ids[filename],
+				`${springtailsBaseProtocolId}__conservation_status`,
+				{
+					value: 'ex',
+					confidence: 1 - index / 4,
+				}
+			);
 
 			if (index === 0) {
 				// Delete order metadata for the first photo, so we can test "no metadata" grouping
-				await app.db.metadata.set(ids[filename], 'order', null);
+				await app.db.metadata.set(ids[filename], `${springtailsBaseProtocolId}__order`, null);
 			} else {
-				await app.db.metadata.set(ids[filename], 'order', {
+				await app.db.metadata.set(ids[filename], `${springtailsBaseProtocolId}__order`, {
 					value: orders[index % 2].key,
 					confidence: index / 4,
 				});
@@ -91,7 +109,7 @@ test.describe('sorting', () => {
 test.describe('grouping', () => {
 	testCardsGroups('Métadonnée…', 'order', {
 		'Ordre = Symphypleona': ['leaf.jpeg'],
-		'Ordre = Hymenoptera': ['cyan.jpeg', 'with-exif-gps.jpeg'],
+		'Ordre = Poduromorpha': ['cyan.jpeg', 'with-exif-gps.jpeg'],
 		'Sans Ordre': ['lil-fella.jpeg'],
 	});
 
@@ -188,7 +206,7 @@ function testCardsOrder<Label extends Exclude<keyof SortFieldByLabel, 'ID'>>(
 	const label = [field, metadata].filter(Boolean).join(': ');
 
 	if (metadata && !metadata.includes('__')) {
-		metadata = `io.github.cigaleapp.arthropods.example.light__${metadata}`;
+		metadata = `${springtailsBaseProtocolId}__${metadata}`;
 	}
 
 	test(label, async ({ page, app }) => {
@@ -222,7 +240,7 @@ function testCardsGroups<Field extends keyof GroupFieldByLabel>(
 
 	let metadata: string | undefined = metadataKey;
 	if (metadata && !metadata.includes('__')) {
-		metadata = `io.github.cigaleapp.arthropods.example.light__${metadata}`;
+		metadata = `${springtailsBaseProtocolId}__${metadata}`;
 	}
 
 	test(label, async ({ page, app }) => {

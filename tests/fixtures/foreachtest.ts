@@ -1,23 +1,17 @@
 import { mkdir, rm } from 'node:fs/promises';
-import type { ExtraTestArgs } from '#e2e/fixtures.ts';
+import type { AllFixtures } from '#e2e/fixtures.ts';
 import type { PredownloadedModel } from '#e2e/utils/index.js';
 import type { ExportedProtocol } from '#lib/schemas/protocols.js';
 
-import {
-	type PlaywrightTestArgs,
-	type PlaywrightTestOptions,
-	type PlaywrightWorkerArgs,
-	type TestInfo,
-} from '@playwright/test';
+import { type PlaywrightWorkerArgs, type TestInfo } from '@playwright/test';
 
 import { parseNavigatorDefineAnnotations } from '#e2e/annotations.js';
 import {
 	defineNavigatorProperties,
 	dumpDatabase,
-	getPredownloadedModel,
+	loadPredownloadedModels,
 	mockPredownloadedModels,
 	mockProtocolSourceURL,
-	mockUrl,
 } from '#e2e/utils/index.js';
 import { mockOPFSOnWebWorkers, restoreOPFSState } from '#e2e/utils/opfs.ts';
 
@@ -26,15 +20,19 @@ import lightProtocol from '../../examples/arthropods.light.cigaleprotocol.json' 
 
 const fullProtocol = _fullProtocol as (typeof ExportedProtocol)['inferIn'];
 
-let arthropodaClassifierModel: PredownloadedModel | null = null;
-let collembolaClassifierModel: PredownloadedModel | null = null;
-let arthropodaDetectionModel: PredownloadedModel | null = null;
+let preloadedModels: PredownloadedModel[] = [];
 
 export async function forEachTest(
-	{ page, context, app, opfsState }: PlaywrightTestArgs & PlaywrightTestOptions & ExtraTestArgs,
+	{ page, context, browserName, app, opfsState }: AllFixtures,
 	use: () => Promise<void>,
 	info: TestInfo
 ) {
+	if (browserName === 'chromium') {
+		await context.grantPermissions(['local-network-access'], {
+			origin: 'http://localhost:5173',
+		});
+	}
+
 	if (opfsState) {
 		await restoreOPFSState(page, opfsState);
 	}
@@ -77,33 +75,6 @@ export async function forEachTest(
 	await rm('./tests/results', { recursive: true, force: true });
 	await mkdir('./tests/results', { recursive: true });
 
-	// XXX: 404 all other protocols so that no other built-in protocols appears before the Example: one in the protocols list
-	// TODO: modify newSession/etc in the tests to target lightProtocol by default instead, test failures happened on main and I was doing sth else
-	const ALLOWED_PROTOCOLS = [fullProtocol.source, lightProtocol.source];
-	await mockUrl(
-		page,
-		context,
-		(u) =>
-			Boolean(
-				new URLPattern('https://*/**/*.cigaleprotocol.*').test(u) &&
-				!ALLOWED_PROTOCOLS.some((source) => {
-					if (typeof source !== 'string') return false;
-					const src = new URL(source);
-					return new URLPattern({
-						hostname: src.hostname,
-						pathname: src.pathname.replace(
-							'cigaleapp/cigale/main/',
-							'cigaleapp/cigale/:branch/'
-						),
-					}).test(u);
-				})
-			),
-		{
-			status: 404,
-			body: '',
-		}
-	);
-
 	if (!info.tags.includes('@real-protocol')) {
 		// @ts-expect-error we don't support non-string protocol source values for now
 		await mockProtocolSourceURL(page, context, fullProtocol.source, {
@@ -115,10 +86,7 @@ export async function forEachTest(
 		});
 	}
 
-	await mockPredownloadedModels(page, context, fullProtocol, {
-		crop: [arthropodaDetectionModel],
-		species: [collembolaClassifierModel, arthropodaClassifierModel],
-	});
+	await mockPredownloadedModels(page, context, preloadedModels);
 
 	await defineNavigatorProperties(page, parseNavigatorDefineAnnotations(info.annotations));
 
@@ -157,14 +125,6 @@ export async function forEachTest(
 
 // oxlint-disable-next-line no-empty-pattern required by playwright
 export async function forEachWorker({}: PlaywrightWorkerArgs, use: () => Promise<void>) {
-	arthropodaClassifierModel = await getPredownloadedModel(
-		'classifier-collembola.onnx',
-		'classifier-collembola-classmapping.txt'
-	);
-	collembolaClassifierModel = await getPredownloadedModel(
-		'classifier-arthropoda.onnx',
-		'classifier-arthropoda-classmapping.txt'
-	);
-	arthropodaDetectionModel = await getPredownloadedModel('detector-arthropoda.onnx');
+	preloadedModels = await loadPredownloadedModels();
 	await use();
 }

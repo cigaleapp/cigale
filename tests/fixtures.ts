@@ -17,8 +17,9 @@ import { app } from './fixtures/app.js';
 import { forEachTest, forEachWorker } from './fixtures/foreachtest.js';
 import { onnxmodels } from './fixtures/onnxmodels.js';
 import { tempfiles } from './fixtures/tempfiles.js';
+import type { PlaywrightBuiltinFixtures } from './utils/types.js';
 
-export type ExtraTestArgs = {
+type ExtraTestArgs = {
 	forEachTest: void;
 	app: AppFixture;
 	tempfiles: TempFilesFixture;
@@ -36,6 +37,8 @@ export type ExtraTestArgs = {
 		| FixturePaths.Absolute<FixturePaths.StorageStates>
 		| Exclude<import('@playwright/test').BrowserContextOptions['storageState'], string>;
 };
+
+export type AllFixtures = PlaywrightBuiltinFixtures & ExtraTestArgs
 
 const _test = base.extend<ExtraTestArgs, { forEachWorker: void }>({
 	tempfiles,

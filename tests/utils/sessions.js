@@ -37,7 +37,7 @@ export async function newSession(page, { name, protocol, models, goto = 'import'
 	const protocolPicker = modal(page, { key: 'modal_pick_protocol' });
 	await protocolPicker.waitFor({ state: 'visible' });
 	await protocolPicker
-		.getByRole('menuitem', { name: protocol ?? 'Example: arthropodes (lightweight)' })
+		.getByRole('menuitem', { name: protocol ?? 'Collemboles (exemple)' })
 		.click();
 
 	await waitForRoute(page, '/(app)/sessions/[id]');

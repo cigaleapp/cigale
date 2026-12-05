@@ -45,7 +45,7 @@ test(
 									normalized: true,
 								},
 								model: [0.1, 0.2, 0.4, 0.05, 0.05, 0.2],
-								classmapping: ['a', 'b', 'c', 'd', 'e', 'f'],
+								classes: ['a', 'b', 'c', 'd', 'e', 'f'],
 								output: {
 									name: 'output',
 									select: `
@@ -142,7 +142,7 @@ test.describe('respects hardware requirements', () => {
 								},
 								output: { name: 'output' },
 								model: [0.1, 0.2, 0.4, 0.05, 0.05, 0.2],
-								classmapping: ['a', 'b', 'c', 'd', 'e', 'f'],
+								classes: ['a', 'b', 'c', 'd', 'e', 'f'],
 							}),
 							onnxmodels.declare({
 								name: 'light',
@@ -154,7 +154,7 @@ test.describe('respects hardware requirements', () => {
 								},
 								output: { name: 'output' },
 								model: [0.5, 0.4, 0.01, 0.02, 0.03, 0.01],
-								classmapping: ['a', 'b', 'c', 'd', 'e', 'f'],
+								classes: ['a', 'b', 'c', 'd', 'e', 'f'],
 							}),
 						],
 					},

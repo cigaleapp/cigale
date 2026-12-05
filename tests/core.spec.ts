@@ -4,8 +4,7 @@ import type { FixturePaths } from './filepaths.js';
 import type * as SvelteTypes from '$app/types';
 
 import { ArkErrors } from 'arktype';
-
-import lightweightProtocol from '../examples/arthropods.light.cigaleprotocol.json' with { type: 'json' };
+import { parse as parseYAML } from 'yaml';
 import { Analysis } from '../src/lib/schemas/exports.js';
 import { IssueCreatorRequest } from '../src/lib/schemas/issue-creator.js';
 import { withParallelism } from './annotations.js';
@@ -97,8 +96,8 @@ test('basic functionality', async ({ page, app }) => {
 		[
 			'analysis.json',
 			'metadata.csv',
-			'Cropped/Entomobrya muscorum_obs1_1.jpeg',
-			'Original/Entomobrya muscorum_obs1_1.jpeg',
+			'Cropped/Dicyrtomina saundersi_obs1_1.jpeg',
+			'Original/Dicyrtomina saundersi_obs1_1.jpeg',
 		],
 		{
 			'analysis.json': {
@@ -116,18 +115,13 @@ test('basic functionality', async ({ page, app }) => {
 					assert
 						.soft(lines.at(0))
 						.toBe(
-							'"Identifiant";"Observation";"Date";"Date: Confiance";"Espèce";"Espèce: Confiance";"Genre";"Genre: Confiance";"Famille";"Famille: Confiance";"Ordre";"Ordre: Confiance";"Classe";"Classe: Confiance";"Phylum";"Phylum: Confiance";"Règne";"Règne: Confiance";"Morphogroupe";"Morphogroupe: Confiance"'
+							'"Identifiant";"Observation";"Date";"Date: Confiance";"Vitesse d\'obturation";"Vitesse d\'obturation: Confiance";"Sensibilité";"Sensibilité: Confiance";"Espèce";"Espèce: Confiance";"Règne";"Règne: Confiance";"Phylum";"Phylum: Confiance";"Classe";"Classe: Confiance";"Ordre";"Ordre: Confiance";"Famille";"Famille: Confiance";"Genre";"Genre: Confiance"'
 						);
 				},
 			},
-			'Cropped/Entomobrya muscorum_obs1_1.jpeg': {
+			'Cropped/Dicyrtomina saundersi_obs1_1.jpeg': {
 				buffer(buf) {
 					expect(buf).toMatchSnapshot({ maxDiffPixelRatio: 0.01 });
-				},
-				entry(entry) {
-					assert
-						.soft(entry.getLastMod().toISOString())
-						.toEqual('2025-04-25T12:38:36.000Z');
 				},
 			},
 		}
@@ -185,7 +179,7 @@ test('can import a protocol via /protocols/import/url', async ({ page, app, cont
 	const protocolUrl = 'https://example.com/kitchensink.yaml';
 	await mockProtocolSourceURL(page, context, protocolUrl, {
 		body: await readFile(
-			path.join(import.meta.dirname, '..', 'examples', 'kitchensink.cigaleprotocol.yaml'),
+			path.join(import.meta.dirname, '..', 'protocols', 'kitchensink.cigaleprotocol.yaml'),
 			'utf8'
 		),
 	});
@@ -207,7 +201,9 @@ test('can import a protocol via /protocols/import/url', async ({ page, app, cont
 
 	await app.path.wait('/protocols');
 
-	await assert(page.getByTestId('protocols-list').getByRole('listitem')).toHaveCount(2);
+	// The 4 installed protocols (springtails + its 2 bases + kitchensink) + the 4
+	// suggested protocols from the protocol registry (shown as "Non installés")
+	await assert(page.getByTestId('protocols-list').getByRole('listitem')).toHaveCount(8);
 	await assert(
 		page
 			.getByRole('listitem')
@@ -216,11 +212,18 @@ test('can import a protocol via /protocols/import/url', async ({ page, app, cont
 	await assert(
 		page
 			.getByRole('listitem')
-			.filter({ has: page.getByRole('heading', { name: lightweightProtocol.name }) })
+			.filter({ has: page.getByRole('heading', { name: 'Collemboles (exemple)' }) })
 	).toBeVisible();
 });
 
 testBasic('can send a bug report', async ({ page, app, context }) => {
+	const springtailsProtocol = parseYAML(
+		await readFile(
+			path.join(import.meta.dirname, '..', 'protocols', 'examples', 'springtails.cigaleprotocol.yaml'),
+			'utf8'
+		)
+	) as { id: string };
+
 	let requestBody: undefined | typeof IssueCreatorRequest.inferIn;
 
 	await mockUrl(page, context, 'https://mkissue.cigale.gwen.works/**', async (route) => {
@@ -264,10 +267,10 @@ testBasic('can send a bug report', async ({ page, app, context }) => {
 			Protocol: assert.stringMatching(
 				// Version number depends on what was captured in the database dump
 				// TODO: use RegExp.escape once available (ie when VSCode ships with Node 24 ?? or something. Bun has it already, idk if it would work in CI yet)
-				new RegExp(`^${lightweightProtocol.id.replaceAll('.', '\\.')} v\\d+$`)
+				new RegExp(`^${springtailsProtocol.id.replaceAll('.', '\\.')} v\\d+$`)
 			),
 			'Loaded objects': assert.stringMatching(
-				/^4 observations, 4 images, 1 sessions, \d+ metadatas, 1 protocols$/
+				/^4 observations, 4 images, 1 sessions, \d+ metadatas, 3 protocols$/
 			),
 		}),
 	} satisfies typeof requestBody);

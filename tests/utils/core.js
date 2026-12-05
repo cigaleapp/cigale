@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 // TODO: remove once we get on Node >=25
 import 'urlpattern-polyfill';
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { ms } from 'convert';
@@ -111,7 +111,7 @@ export async function expectTooltipContent(page, locator, content, { timeout } =
  * @param {import('@playwright/test').Page} page
  * @param {import('@playwright/test').BrowserContext} context
  * @param {string | URLPattern | ((u: URL) => boolean)} url  string form is passed to new URLPattern(...)
- * @param {MaybeAsyncFunction<[import('@playwright/test').Route, URLPatternResult|undefined], {json:object}|{status?: number; body:string|Buffer}|{file: import('../filepaths.js').FixturePaths.Any }>} result
+ * @param {MaybeAsyncFunction<[import('@playwright/test').Route, URLPatternResult|undefined], {json:object}|{status?: number; headers?: Record<string,string>; body?:string|Buffer}|{file: import('../filepaths.js').FixturePaths.Any }>} result
  */
 export async function mockUrl(page, context, url, result) {
 	if (typeof url === 'string') {
@@ -456,14 +456,29 @@ export async function clickInDropdown(page, trigger, ...option) {
  * Clicks the trigger, wait for a filechooser even and sets the files.
  * Filepaths are relative to {@link FixturePaths.root}
  * @param {Locator} trigger
- * @param {...(string & {}) | FixturePaths.Any} files
+ * @param {Array<(string & {}) | FixturePaths.Any> | File[]} files
  */
 export async function pickFiles(trigger, ...files) {
 	const filepicker = trigger.page().waitForEvent('filechooser');
 	await trigger.click();
-	await filepicker.then((picker) =>
-		picker.setFiles(files.map((f) => `${FixturePaths.root}/${f}`))
-	);
+	const picker = await filepicker;
+
+	const fileobjects = files.filter((f) => f instanceof File);
+	const filenames = files.filter((f) => typeof f === 'string');
+
+	if (filenames.length > 0) {
+		await picker.setFiles(filenames.map((f) => `${FixturePaths.root}/${f}`));
+	} else {
+		await picker.setFiles(
+			await Promise.all(
+				fileobjects.map(async (f) => ({
+					name: f.name,
+					mimeType: f.type,
+					buffer: Buffer.from(await f.arrayBuffer()),
+				}))
+			)
+		);
+	}
 }
 
 /**
@@ -540,6 +555,13 @@ export function absoluteFixturePath(pathname) {
  */
 export function absoluteFixtureFilepath(pathname) {
 	return path.join(path.resolve(import.meta.dirname), '../..', FixturePaths.root, pathname);
+}
+
+/**
+ * @param {FixturePaths.Any} pathname
+ */
+export function fixtureExists(pathname) {
+	return existsSync(absoluteFixtureFilepath(pathname));
 }
 
 /**
