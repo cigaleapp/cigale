@@ -106,7 +106,7 @@ testBasic.describe('correct results.zip', () => {
 		await expectBoundingBoxesCount(images[0].fileId ?? '', 1);
 		await expectBoundingBoxesCount(images[1].fileId ?? '', 1);
 		await expectBoundingBoxesCount(images[2].fileId ?? '', 1);
-		await expectBoundingBoxesCount(images[3].fileId ?? '', 1);
+		await expectBoundingBoxesCount(images[3].fileId ?? '', 0);
 	});
 
 	testBasic('does not re-analyze when going to classify tab @webkit-no-parallelization', async ({

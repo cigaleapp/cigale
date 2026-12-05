@@ -5,7 +5,7 @@ XXX: DONT MERGE
 - [x] can export to a DarwinCore Archive
 - [ ] collapse and expand groups
 - [x] Métadonnée…: order
-- [ ] has the correct bounding boxes @webkit-no-parallelization
+- [x] has the correct bounding boxes @webkit-no-parallelization
 - [ ] can import a RAW image
 - [ ] does not re-analyze when going to classify tab @webkit-no-parallelization
 - [ ] exporting does not fail
