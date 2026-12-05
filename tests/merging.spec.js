@@ -165,9 +165,8 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 
 	// Set identification_difficulty on one of the observations
 	await page.getByRole('article', { name: 'cyan' }).click();
-	const medium = app.metadata.radio(/Difficulté d'identification/, 'Moyenne');
-	await medium.scrollIntoViewIfNeeded();
-	await medium.check({ force: true });
+	await app.metadata.combobox(/Difficulté d'?identification/).scrollIntoViewIfNeeded();
+	await app.metadata.selectInCombobox(/Difficulté d'?identification/, 'Moyenne');
 	await page.getByRole('article', { name: 'cyan' }).click();
 
 	// Select multiple observations
@@ -185,7 +184,7 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 	    - img "Image 3 de la sélection"
 	    - heading "3 observations" [level=2]
 	    - text: Espèce
-	    - combobox "Espèce": Entomobrya muscorum
+	    - combobox "Espèce": Orchesella cincta
 	    - code: /\\d+%/
 	    - img
 	    - button "Supprimer cette valeur":
@@ -193,7 +192,12 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 	    - text: Suggestions
 	    - list:
 	      - listitem:
-	        - text: Orchesella cincta
+	        - text: Dicyrtomina saundersi
+	        - code: /\\d+%/
+	        - button:
+	          - img
+	      - listitem:
+	        - text: Entomobrya muscorum
 	        - code: /\\d+%/
 	        - button:
 	          - img
@@ -202,40 +206,35 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 	        - code: /\\d+%/
 	        - button:
 	          - img
-	      - listitem:
-	        - text: Dicyrtomina saundersi
-	        - code: /\\d+%/
-	        - button:
-	          - img
 	    - group:
 	      - img
 	      - text: Taxonomie
 	      - paragraph: Classification taxonomique de l'espèce
 	      - text: Genre
-	      - combobox "Genre": Entomobrya
+	      - combobox "Genre": Dicyrtomina
 	      - code: /\\d+%/
 	      - img
 	      - button "Supprimer cette valeur":
 	        - img
 	      - text: Suggestions
 	      - list:
-	        - listitem:
-	          - text: Dicyrtomina
-	          - code: /\\d+%/
-	          - button:
-	            - img
 	        - listitem:
 	          - text: Orchesella
 	          - code: /\\d+%/
 	          - button:
 	            - img
 	        - listitem:
-	          - text: Allacma
+	          - text: Sminthurus
+	          - code: /\\d+%/
+	          - button:
+	            - img
+	        - listitem:
+	          - text: Entomobrya
 	          - code: /\\d+%/
 	          - button:
 	            - img
 	      - text: Famille
-	      - combobox "Famille": Entomobryidae
+	      - combobox "Famille": Dicyrtomidae
 	      - code: /\\d+%/
 	      - img
 	      - button "Supprimer cette valeur":
@@ -243,17 +242,17 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 	      - text: Suggestions
 	      - list:
 	        - listitem:
+	          - text: Orchesellidae
+	          - code: /\\d+%/
+	          - button:
+	            - img
+	        - listitem:
 	          - text: Sminthuridae
 	          - code: /\\d+%/
 	          - button:
 	            - img
 	        - listitem:
-	          - text: Dicyrtomidae
-	          - code: /\\d+%/
-	          - button:
-	            - img
-	        - listitem:
-	          - text: Orchesellidae
+	          - text: Entomobryidae
 	          - code: /\\d+%/
 	          - button:
 	            - img
@@ -295,34 +294,18 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 	      - code: /\\d+%/
 	      - button "Supprimer cette valeur":
 	        - img
-	    - text: Photo d'habitat
-	    - button "Supprimer cette valeur" [disabled]:
-	      - img
-	    - paragraph: Indique si cette photo est une photo de l'habitat. Laisser vide si ce n'est pas une photo d'habitat
-	    - radiogroup:
-	      - radio "C'est une photo de l'habitat actuel"
-	      - text: C'est une photo de l'habitat actuel
-	      - radio "C'est une photo de l'habitat à proximité"
-	      - text: C'est une photo de l'habitat à proximité
-	    - text: Date
-	    - textbox "Date": /\\d+-\\d+-\\d+/
-	    - textbox: /\\d+:\\d+/
-	    - code: /\\d+%/
-	    - button "Supprimer cette valeur":
-	      - img
-	    - paragraph: Moment où la photo a été prise
 	    - text: Localisation
 	    - combobox
 	    - button "Utiliser la position actuelle":
 	      - img
 	    - button "Supprimer cette valeur" [disabled]:
 	      - img
-	    - paragraph: Endroit où la photo a été prise
+	    - paragraph: Endroit de l'observation
 	    - region "Map"
 	    - button "Zoom in"
 	    - button "Zoom out" [disabled]
 	    - button "Drag to rotate map, click to reset north"
-	    - button "Find my location"
+	    - button "Location not available" [disabled]
 	    - button "Enter fullscreen"
 	    - text: /\\d+ km/
 	    - group:
@@ -334,50 +317,69 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 	      - text: contributors ©
 	      - link "CARTO":
 	        - /url: https://carto.com/about-carto/
-	    - text: Difficulté d'identification
+	    - text: Date
+	    - textbox "Date": /\\d+-\\d+-\\d+/
+	    - textbox: /\\d+:\\d+/
+	    - code: /\\d+%/
 	    - button "Supprimer cette valeur":
 	      - img
-	    - paragraph: Niveau de difficulté pour identifier l'espèce sur la photo
-	    - radiogroup:
-	      - radio "Facile"
-	      - text: Facile
-	      - radio "Moyenne" [checked]
-	      - text: Moyenne
-	      - radio "Difficile"
-	      - text: Difficile
-	      - radio "Très difficile"
-	      - text: Très difficile
+	    - paragraph: Moment de l'observation
 	    - text: Statut de conservation
+	    - combobox "Statut de conservation"
 	    - button "Supprimer cette valeur" [disabled]:
 	      - img
 	    - paragraph: Statut de conservation IUCN de l'espèce
-	    - link "En savoir plus":
-	      - /url: https://iucnredlist.org/
-	    - radiogroup:
-	      - radio "LC Préoccupation mineure (“Least Concern”)"
-	      - text: LC
-	      - paragraph: Préoccupation mineure (“Least Concern”)
-	      - radio "NT Quasi menacé (“Near Threatened”)"
-	      - text: NT
-	      - paragraph: Quasi menacé (“Near Threatened”)
-	      - radio "VU Vulnérable (“Vulnerable”)"
-	      - text: VU
-	      - paragraph: Vulnérable (“Vulnerable”)
-	      - radio "EN En danger (“Endangered”)"
-	      - text: EN
-	      - paragraph: En danger (“Endangered”)
-	      - radio "CR En danger critique d’extinction (“Critically Endangered”)"
-	      - text: CR
-	      - paragraph: En danger critique d’extinction (“Critically Endangered”)
-	      - radio "EW Éteint à l’état sauvage (“Extinct in the Wild”)"
-	      - text: EW
-	      - paragraph: Éteint à l’état sauvage (“Extinct in the Wild”)
-	      - radio "EX Éteint (“Extinct”)"
-	      - text: EX
-	      - paragraph: Éteint (“Extinct”)
-	    - group:
+	    - text: Difficulté didentification
+	    - combobox "Difficulté didentification": Moyenne
+	    - button "Supprimer cette valeur":
 	      - img
-	      - text: Andrènes
+	    - paragraph: Niveau de difficulté pour identifier l'espèce
+	    - text: Sensibilité ISO
+	    - textbox "Sensibilité": /\\d+/
+	    - button "Décrémenter":
+	      - img
+	    - button "Incrémenter":
+	      - img
+	    - code: /\\d+%/
+	    - button "Supprimer cette valeur":
+	      - img
+	    - link "En savoir plus":
+	      - /url: https://fr.wikipedia.org/wiki/Sensibilité_ISO
+	    - text: Vitesse d'obturation
+	    - textbox "Vitesse d'obturation": /1\\/\\d+/
+	    - button "Utiliser une autre unité"
+	    - button "Décrémenter":
+	      - img
+	    - button "Incrémenter":
+	      - img
+	    - code: /\\d+%/
+	    - button "Supprimer cette valeur":
+	      - img
+	    - paragraph: Aussi appelé Durée d'exposition ou Temps de pose. _Shutter speed_ en anglais.
+	    - link "En savoir plus":
+	      - /url: https://fr.wikipedia.org/wiki/Temps_de_pose
+	    - text: Focale
+	    - textbox "Focale"
+	    - button "Utiliser une autre unité": mm
+	    - button "Décrémenter":
+	      - img
+	    - button "Incrémenter":
+	      - img
+	    - button "Supprimer cette valeur" [disabled]:
+	      - img
+	    - paragraph: /Longueur de focale, au format [\\d,.]+[bkmBKM]+/
+	    - link "En savoir plus":
+	      - /url: https://fr.wikipedia.org/wiki/Distance_focale_%C3%A9quivalente_en_35_mm
+	    - text: Ouverture f/
+	    - textbox "Ouverture"
+	    - button "Décrémenter":
+	      - img
+	    - button "Incrémenter":
+	      - img
+	    - button "Supprimer cette valeur" [disabled]:
+	      - img
+	    - link "En savoir plus":
+	      - /url: https://fr.wikipedia.org/wiki/Ouverture_(photographie)
 	    - button "Regrouper Ctrl + G":
 	      - img
 	      - text: ""

@@ -11,10 +11,10 @@ XXX: DONT MERGE
 - [ ] exporting does not fail
 - [x] can extract EXIF date from an image
 - [x] can extract EXIF GPS data from an image
-- [x] can split merged observations
+- [ ] can split merged observations
 - [x] can download a session from a kobotoolbox account
 - [ ] allows merging a second time into the same observation
-- [ ] selecting multiple images
+- [x] selecting multiple images
 - [ ] without WebGPU
 - [ ] deleting a protocol also deletes the protocols that depend on it
 - [ ] does not auto-update when disabled
