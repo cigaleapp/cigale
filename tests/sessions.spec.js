@@ -107,7 +107,7 @@ test('changing session info saves in the database', async ({ page, app }) => {
 		createdAt: assert.stringMatching(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d+Z/),
 		openedAt: assert.stringMatching(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d+Z/),
 		description: '',
-		protocol: exampleProtocol.id,
+		protocol: 'io.github.cigaleapp.examples.springtails',
 		metadata: {},
 	});
 

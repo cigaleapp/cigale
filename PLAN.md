@@ -24,7 +24,7 @@ XXX: DONT MERGE
 - [ ] can infer metadata from a sidecar file
 - [ ] can update a enum-type metadata with cascades
 - [ ] basic functionality
-- [ ] can export to a DarwinCore Archive
+- [x] can export to a DarwinCore Archive
 - [ ] can import a protocol via ∕protocols∕import∕url
 - [ ] run 4∕5
 - [ ] run 2∕5
