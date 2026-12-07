@@ -1,3 +1,5 @@
+import { renameSync } from 'node:fs';
+
 import { expect } from '@playwright/test';
 import * as yauzl from 'yauzl-promise';
 
@@ -47,7 +49,7 @@ export async function exportResults(
 	{
 		cropPadding = '0px',
 		kind = 'cropped',
-		saveAs: _saveAs,
+		saveAs,
 		/** Ignore the session metadata validation errors modal if one shows up */
 		bypassValidation = true,
 	} = {}
@@ -77,7 +79,7 @@ export async function exportResults(
 		.click();
 
 	const button = area.getByRole('button', { name: 'Archive ZIP' });
-	const savedAs = await waitAndSaveDownload(button, '.zip', async () => {
+	let savedAs = await waitAndSaveDownload(button, '.zip', async () => {
 		if (!bypassValidation) return;
 		// The app shows a "Métadonnées incorrectes" confirmation modal when the
 		// session metadata has validation errors (e.g. required fields left empty).
@@ -91,6 +93,11 @@ export async function exportResults(
 			.then(() => page.getByRole('button', { name: 'Exporter quand même' }).click())
 			.catch(() => {});
 	});
+
+	if (saveAs) {
+		renameSync(savedAs, saveAs);
+		savedAs = saveAs;
+	}
 
 	return yauzl.open(savedAs);
 }

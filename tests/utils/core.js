@@ -500,7 +500,7 @@ export async function waitForDownload(page, trigger) {
 export async function waitAndSaveDownload(button, extension = '', after) {
 	const download = await waitForDownload(button.page(), async () => {
 		await button.click();
-		after?.();
+		await after?.();
 	});
 
 	const path = `tests/results/${nanoid()}${extension}`;

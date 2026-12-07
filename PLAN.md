@@ -1,32 +1,139 @@
-XXX: DONT MERGE
-
-- [x] correctly shows .zip preview
-- [x] (ecosignal) can upload a session
-- [x] can export to a DarwinCore Archive
-- [x] collapse and expand groups
-- [x] Métadonnée…: order
-- [ ] has the correct bounding boxes @webkit-no-parallelization
-- [x] can import a RAW image
-- [ ] does not re-analyze when going to classify tab @webkit-no-parallelization
-- [ ] exporting does not fail
-- [x] can extract EXIF date from an image
-- [x] can extract EXIF GPS data from an image
-- [ ] can split merged observations
-- [x] can download a session from a kobotoolbox account
-- [ ] allows merging a second time into the same observation
-- [x] selecting multiple images
-- [ ] without WebGPU
-- [x] deleting a protocol also deletes the protocols that depend on it
-- [ ] does not auto-update when disabled
-- [x] can auto-update a protocol
-- [ ] can use a protocol that imports metadata from another protocol
-- [ ] Entomoscope @real-protocol
-- [ ] can infer metadata from a sidecar file
-- [ ] can update a enum-type metadata with cascades
-- [ ] basic functionality
-- [x] can export to a DarwinCore Archive
-- [ ] can import a protocol via ∕protocols∕import∕url
-- [ ] run 4∕5
-- [ ] run 2∕5
-
-- [S] = snapshot only
+- [ ] (webkit) [core.spec.ts:183](./tests/core.spec.ts:183:1) [can import a protocol via ∕protocols∕import∕url](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F9a4b599c1a3477b2aa387c59eb4a626cc33ac6d1.zip%3F>)
+- [ ] [import.spec.ts:85](<file://./tests/import.spec.ts:85:2>) [correct results.zip › has all the images](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F8a4031ae39e940b07279aea01672c231edba003c.zip%3F>)
+- [ ] [import.spec.ts:93](<file://./tests/import.spec.ts:93:2>) [correct results.zip › has the correct bounding boxes @webkit-no-parallelization](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2Fb6b43d3ae54c5035f01f407c0c7ca913ab5c0652.zip%3F>)
+- [ ] [import.spec.ts:115](<file://./tests/import.spec.ts:115:2>) [correct results.zip › does not re-analyze when going to classify tab @webkit-no-parallelization](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F7668855103b59e686e0315eeddfe05fe6e717538.zip%3F>)
+- [ ] [import.spec.ts:335](<file://./tests/import.spec.ts:335:2>) [correct results.zip › exporting does not fail](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F4a4a118c7f08418bc73a8202647a499a0161bf03.zip%3F>)
+- [ ] [import.spec.ts:360](<file://./tests/import.spec.ts:360:2>) [missing original photos › fails with the appropriate error message](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2Fe8a41509342d9517155b2c6b18dc52ce03d4cf2d.zip%3F>)
+- [ ] [import.spec.ts:370](<file://./tests/import.spec.ts:370:2>) [missing analysis file › fails with the appriopriate error message](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F35e578b5462c6b8ec3263464a89c87a024048f81.zip%3F>)
+- [ ] [import.spec.ts:380](<file://./tests/import.spec.ts:380:2>) [wrong protocol used › fails with the appriopriate error message](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F3a751f4ac09da510ef67233fb86614de3752866b.zip%3F>)
+- [ ] [import.spec.ts:390](<file://./tests/import.spec.ts:390:2>) [invalid json analysis › fails with the appriopriate error message](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F239cfc5dcbff8b81b231eff991c79638086e1cb4.zip%3F>)
+- [ ] [merging.spec.js:103](<file://./tests/merging.spec.js:103:1>) [allows merging a second time into the same observation](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2Fea8e4db6b212caafa40a4468592542fd3103f88f.zip%3F>)
+- [ ] [merging.spec.js:133](<file://./tests/merging.spec.js:133:1>) [can split merged observations](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2Fae4ba1415e266d56c2ff7e71ecf039cfd5b533c1.zip%3F>)
+- [ ] [merging.spec.js:159](<file://./tests/merging.spec.js:159:1>) [selecting multiple images](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F74f6175a59695d2f173f0cc2fe089583f863aeaf.zip%3F>)
+- [ ] [neural.spec.ts:226](<file://./tests/neural.spec.ts:226:4>) [respects hardware requirements › hardware requirements met › with WebGPU](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F900bcf7d2aa5ca36f121edae1ce4528fbd8dd907.zip%3F>)
+- [ ] [neural.spec.ts:226](<file://./tests/neural.spec.ts:226:4>) [respects hardware requirements › hardware requirements met › without WebGPU](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F2d9358932fd3ae5a02519448f956bd7da2e2769e.zip%3F>)
+- [x] [protocols.spec.ts:69](<file://./tests/protocols.spec.ts:69:1>) [can auto-update a protocol](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F1a71dea95fc92c0a4b8b21afa06cd20049d607ee.zip%3F>)
+- [ ] [protocols.spec.ts:100](<file://./tests/protocols.spec.ts:100:1>) [does not auto-update when disabled](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2Ff73c3914b2a8ff630be602ac5124394f6eac1fba.zip%3F>)
+- [ ] [protocols.spec.ts:116](<file://./tests/protocols.spec.ts:116:1>) [can use a protocol that imports metadata from another protocol](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F07d8b8752b9a31de181ddc84bf1fe0d15f26ec1e.zip%3F>)
+- [ ] [protocols.spec.ts:462](<file://./tests/protocols.spec.ts:462:1>) [can infer metadata from a sidecar file](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F73d0767e8d4e54c5e9ed13aa7ad1be6f732833bd.zip%3F>)
+- [ ] [real-protocols.spec.ts:15](<file://./tests/real-protocols.spec.ts:15:1>) [Entomoscope @real-protocol](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2Fdeb3336b9db84975f3fc8e7f5b35649ef1a08567.zip%3F>)
+- [ ] [sidepanel.spec.js:116](<file://./tests/sidepanel.spec.js:116:1>) [can update a enum-type metadata with cascades](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2Fdaf0e8f4eb205b8028181b3d1d746a0c363089bf.zip%3F>)
+- [ ] [surface-metadata.spec.ts:91](<file://./tests/surface-metadata.spec.ts:91:3>) [surface metadata › "use current location" button › does not add a duplicate point when the location has not changed](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2Ff335c777ab05274a2d3678499784ada07e9e3d9f.zip%3F>)
+- [ ] [surface-metadata.spec.ts:131](<file://./tests/surface-metadata.spec.ts:131:2>) [surface metadata › deleting a marker removes just that point, unless it is the last one left](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F43ba7bccd3e9a09367b44bdadae9875cc42b3861.zip%3F>)
+- [x] [beamup.spec.ts:30](<file://./tests/beamup.spec.ts:30:2>) no consent › not given
+- [x] [beamup.spec.ts:43](<file://./tests/beamup.spec.ts:43:2>) no consent › revoked
+- [x] [beamup.spec.ts:70](<file://./tests/beamup.spec.ts:70:1>) sends corrections when given consent
+- [x] [capture.spec.ts:65](<file://./tests/capture.spec.ts:65:2>) Camera › can snap pics and save them
+- [x] [capture.spec.ts:92](<file://./tests/capture.spec.ts:92:2>) Camera › can review the snapped picks and delete some them save
+- [x] [capture.spec.ts:109](<file://./tests/capture.spec.ts:109:2>) Camera › can quit out of the camera and abandon the pics
+- [x] [capture.spec.ts:239](<file://./tests/capture.spec.ts:239:2>) Timers › can use an active timer
+- [x] [capture.spec.ts:321](<file://./tests/capture.spec.ts:321:2>) Timers › can use a passive timer
+- [x] [classification.spec.ts:28](<file://./tests/classification.spec.ts:28:1>) allows cancelling classification of an observation
+- [x] [classification.spec.ts:102](<file://./tests/classification.spec.ts:102:4>) full-screen classification view › with the default layout › displays the correct information
+- [x] [classification.spec.ts:102](<file://./tests/classification.spec.ts:102:4>) full-screen classification view › with the other layout › displays the correct information
+- [x] [classification.spec.ts:201](<file://./tests/classification.spec.ts:201:5>) full-screen classification view › with the other layout › can change the selected option › using the combobox
+- [x] [classification.spec.ts:220](<file://./tests/classification.spec.ts:220:5>) full-screen classification view › with the default layout › can change the selected option › using the next∕previous buttons
+- [x] [classification.spec.ts:220](<file://./tests/classification.spec.ts:220:5>) full-screen classification view › with the other layout › can change the selected option › using the next∕previous buttons
+- [x] [classification.spec.ts:239](<file://./tests/classification.spec.ts:239:4>) full-screen classification view › with the default layout › can go to the crop view and back
+- [x] [classification.spec.ts:239](<file://./tests/classification.spec.ts:239:4>) full-screen classification view › with the other layout › can go to the crop view and back
+- [x] [classification.spec.ts:255](<file://./tests/classification.spec.ts:255:5>) full-screen classification view › with the default layout › can exit out to the classification tab › with the button
+- [x] [classification.spec.ts:255](<file://./tests/classification.spec.ts:255:5>) full-screen classification view › with the other layout › can exit out to the classification tab › with the button
+- [x] [classification.spec.ts:264](<file://./tests/classification.spec.ts:264:5>) full-screen classification view › with the default layout › can exit out to the classification tab › with the keyboard
+- [x] [classification.spec.ts:270](<file://./tests/classification.spec.ts:270:4>) full-screen classification view › with the default layout › can navigate to other images
+- [x] [classification.spec.ts:270](<file://./tests/classification.spec.ts:270:4>) full-screen classification view › with the other layout › can navigate to other images
+- [x] [classification.spec.ts:317](<file://./tests/classification.spec.ts:317:2>) full-screen classification view › classification confirmation
+- [x] [classification.spec.ts:441](<file://./tests/classification.spec.ts:441:2>) full-screen classification view › handles merged observations
+- [x] [core.spec.ts:27](<file://./tests/core.spec.ts:27:1>) basic functionality
+- [x] (chromium) [core.spec.ts:183](<file://./tests/core.spec.ts:183:1>) can import a protocol via ∕protocols∕import∕url
+- [x] [core.spec.ts:223](<file://./tests/core.spec.ts:223:1>) can send a bug report
+- [x] [cropper.spec.js:41](<file://./tests/cropper.spec.js:41:2>) Cropper view › should have all cards visible @webkit-no-parallelization
+- [x] [cropper.spec.js:47](<file://./tests/cropper.spec.js:47:2>) Cropper view › navigate with arrow keys
+- [x] [cropper.spec.js:62](<file://./tests/cropper.spec.js:62:2>) Cropper view › go back to import view with escape key
+- [x] [cropper.spec.js:75](<file://./tests/cropper.spec.js:75:2>) Cropper view › should not skip on confirm button click
+- [x] [cropper.spec.js:85](<file://./tests/cropper.spec.js:85:2>) Cropper view › should not skip on confirmation keybind
+- [x] [cropper.spec.js:120](<file://./tests/cropper.spec.js:120:3>) Cropper view › deleting an image › should delete the image on ctrl-delete and go to the next image
+- [x] [cropper.spec.js:129](<file://./tests/cropper.spec.js:129:3>) Cropper view › deleting an image › should delete the image via delete button and go to the next image
+- [x] [cropper.spec.js:212](<file://./tests/cropper.spec.js:212:4>) Cropper view › creating a new bounding box › with click-and-drag tool › should create boxes on mouseup
+- [x] [cropper.spec.js:223](<file://./tests/cropper.spec.js:223:4>) Cropper view › creating a new bounding box › with click-and-drag tool › should mark the image as confirmed if image was untouched
+- [x] [cropper.spec.js:233](<file://./tests/cropper.spec.js:233:4>) Cropper view › creating a new bounding box › with click-and-drag tool › undo∕redo
+- [x] [cropper.spec.js:247](<file://./tests/cropper.spec.js:247:4>) Cropper view › creating a new bounding box › with click-and-drag tool › dragging outside the crop surface cancels
+- [x] [cropper.spec.js:291](<file://./tests/cropper.spec.js:291:4>) Cropper view › creating a new bounding box › with 2-point tool › should create boxes every 2 clicks
+- [x] [cropper.spec.js:302](<file://./tests/cropper.spec.js:302:4>) Cropper view › creating a new bounding box › with 2-point tool › should mark the image as confirmed if image was untouched
+- [x] [cropper.spec.js:312](<file://./tests/cropper.spec.js:312:4>) Cropper view › creating a new bounding box › with 2-point tool › undo∕redo
+- [x] [cropper.spec.js:353](<file://./tests/cropper.spec.js:353:4>) Cropper view › creating a new bounding box › with 4-point tool › should create boxes every 4 clicks
+- [x] [cropper.spec.js:363](<file://./tests/cropper.spec.js:363:4>) Cropper view › creating a new bounding box › with 4-point tool › should mark the image as confirmed if image was untouched
+- [x] [cropper.spec.js:373](<file://./tests/cropper.spec.js:373:4>) Cropper view › creating a new bounding box › with 4-point tool › does not leave ghost boxes
+- [x] [cropper.spec.js:470](<file://./tests/cropper.spec.js:470:3>) Cropper view › zooming and panning › should zoom in and out with the keyboard
+- [x] [cropper.spec.js:498](<file://./tests/cropper.spec.js:498:3>) Cropper view › zooming and panning › should pan with the mouse
+- [x] [cropper.spec.js:518](<file://./tests/cropper.spec.js:518:3>) Cropper view › zooming and panning › recalls zoom and pan between image changes
+- [x] [custom-models.spec.ts:87](<file://./tests/custom-models.spec.ts:87:2>) use a custom model from a local file
+- [x] [custom-models.spec.ts:87](<file://./tests/custom-models.spec.ts:87:2>) use a custom model from a remote source
+- [x] [darwincore.spec.ts:10](<file://./tests/darwincore.spec.ts:10:1>) can export to a DarwinCore Archive
+- [x] [ecosignal.spec.ts:80](<file://./tests/ecosignal.spec.ts:80:2>) adding a ecosignal account › works when entering the correct credentials
+- [x] [ecosignal.spec.ts:94](<file://./tests/ecosignal.spec.ts:94:2>) adding a ecosignal account › fails when entering the wrong credentials
+- [x] [ecosignal.spec.ts:107](<file://./tests/ecosignal.spec.ts:107:1>) can upload a session
+- [x] [export.spec.ts:22](<file://./tests/export.spec.ts:22:1>) [correctly applies crop padding](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F14d5f3208cc0236b84e97cb1c4f52c2aaf892ac0.zip%3F>)
+- [x] [export.spec.ts:59](<file://./tests/export.spec.ts:59:1>) correctly shows .zip preview
+- [x] [export.spec.ts:236](<file://./tests/export.spec.ts:236:1>) includes metadata files in export
+- [x] [gallery.spec.ts:128](<file://./tests/gallery.spec.ts:128:2>) grouping › collapse and expand groups
+- [x] [gallery.spec.ts:148](<file://./tests/gallery.spec.ts:148:1>) deleting an observation does not delete ImageFiles that appear in other observations
+- [x] [gallery.spec.ts:212](<file://./tests/gallery.spec.ts:212:2>) sorting › Confiance en…: conservation_status
+- [x] [gallery.spec.ts:212](<file://./tests/gallery.spec.ts:212:2>) sorting › Métadonnée…: shoot_date
+- [x] [gallery.spec.ts:212](<file://./tests/gallery.spec.ts:212:2>) sorting › Nom
+- [x] [gallery.spec.ts:246](<file://./tests/gallery.spec.ts:246:2>) grouping › Confiance en…: order
+- [x] [gallery.spec.ts:246](<file://./tests/gallery.spec.ts:246:2>) grouping › Métadonnée…: order
+- [x] [gallery.spec.ts:246](<file://./tests/gallery.spec.ts:246:2>) grouping › Présence de…: order
+- [x] [http-inference.spec.ts:17](<file://./tests/http-inference.spec.ts:17:1>) can infer metadata from http
+- [x] [i18n.spec.js:4](<file://./tests/i18n.spec.js:4:1>) can switch languages
+- [x] [import.spec.ts:395](<file://./tests/import.spec.ts:395:1>) can import a RAW image
+- [x] [import.spec.ts:443](<file://./tests/import.spec.ts:443:1>) can import a large image
+- [x] [import.spec.ts:452](<file://./tests/import.spec.ts:452:1>) cannot import an extremely large image
+- [x] [import.spec.ts:481](<file://./tests/import.spec.ts:481:1>) can import in multiple batches
+- [x] [import.spec.ts:499](<file://./tests/import.spec.ts:499:1>) deleting an image in the import tab does not create ghost observation cards
+- [x] [import.spec.ts:517](<file://./tests/import.spec.ts:517:1>) cannot go to classify tab while detection is ongoing
+- [x] [import.spec.ts:536](<file://./tests/import.spec.ts:536:1>) can extract EXIF date from an image
+- [x] [import.spec.ts:552](<file://./tests/import.spec.ts:552:1>) can extract EXIF GPS data from an image
+- [x] [kobotoolbox.spec.ts:22](<file://./tests/kobotoolbox.spec.ts:22:2>) adding a kobotoolbox account › works when pasting entire page content
+- [x] [kobotoolbox.spec.ts:45](<file://./tests/kobotoolbox.spec.ts:45:2>) adding a kobotoolbox account › works when pasting the {...}
+- [x] [kobotoolbox.spec.ts:54](<file://./tests/kobotoolbox.spec.ts:54:2>) adding a kobotoolbox account › works when pasting the inside of the {...}
+- [x] [kobotoolbox.spec.ts:63](<file://./tests/kobotoolbox.spec.ts:63:2>) adding a kobotoolbox account › works when pasting just the token
+- [x] [kobotoolbox.spec.ts:72](<file://./tests/kobotoolbox.spec.ts:72:2>) adding a kobotoolbox account › errors when inputting an invalid token
+- [x] [kobotoolbox.spec.ts:85](<file://./tests/kobotoolbox.spec.ts:85:1>) can download a session from a kobotoolbox account
+- [x] [merging.spec.js:17](<file://./tests/merging.spec.js:17:1>) allows merging and unrolling two observations
+- [x] [merging.spec.js:69](<file://./tests/merging.spec.js:69:1>) allows merging three observations
+- [x] [merging.spec.js:145](<file://./tests/merging.spec.js:145:1>) keeps cascaded metadata confidence visible after merging observations
+- [x] [modal.spec.js:6](<file://./tests/modal.spec.js:6:2>) closing a modal › when clicking outside
+- [x] [neural.spec.ts:8](<file://./tests/neural.spec.ts:8:1>) honors infer.neural.output.select for enum metadata
+- [x] [neural.spec.ts:189](<file://./tests/neural.spec.ts:189:2>) [respects hardware requirements › not enough RAM for first model](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2Fd418b097194fd3b31a17298cac6f27520c1add22.zip%3F>)
+- [x] [performance.spec.ts:77](<file://./tests/performance.spec.ts:77:4>) [startup › run 1∕5](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F40f34d576cb3b0ef0b4d1b1c8264516e04ab276d.zip%3F>)
+- [x] [performance.spec.ts:77](<file://./tests/performance.spec.ts:77:4>) [startup › run 2∕5](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F2048da2d39987624a0b0b8f4a0e4c41c37dda1cd.zip%3F>)
+- [x] [performance.spec.ts:77](<file://./tests/performance.spec.ts:77:4>) startup › run 3∕5
+- [x] [performance.spec.ts:77](<file://./tests/performance.spec.ts:77:4>) [startup › run 4∕5](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2Fafb44cead12b3b6f341beaf8c99497f596a507f7.zip%3F>)
+- [x] [performance.spec.ts:77](<file://./tests/performance.spec.ts:77:4>) startup › run 5∕5
+- [x] [performance.spec.ts:77](<file://./tests/performance.spec.ts:77:4>) startup @blank › run 1∕5
+- [x] [performance.spec.ts:77](<file://./tests/performance.spec.ts:77:4>) startup @blank › run 2∕5
+- [x] [performance.spec.ts:77](<file://./tests/performance.spec.ts:77:4>) startup @blank › run 3∕5
+- [x] [performance.spec.ts:77](<file://./tests/performance.spec.ts:77:4>) [startup @blank › run 4∕5](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F9dbfc571ab2b6523f3bc98ed6155a04bae1e217d.zip%3F>)
+- [x] [performance.spec.ts:77](<file://./tests/performance.spec.ts:77:4>) startup @blank › run 5∕5
+- [x] [protocol-registry.spec.ts:232](<file://./tests/protocol-registry.spec.ts:232:1>) lists installed protocols alongside protocols from the registries
+- [x] [protocol-registry.spec.ts:269](<file://./tests/protocol-registry.spec.ts:269:1>) [installs a protocol from the registry, including its external enum options](<https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-2310-reports/playwright/trace/index.html?trace=https%3A%2F%2Fcigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr%2Fpr-2310-reports%2Fplaywright%2Fdata%2F15dad13fab6add3d6431d5fe7e99ed463b4940a2.zip%3F>)
+- [x] [protocol-registry.spec.ts:322](<file://./tests/protocol-registry.spec.ts:322:1>) installing a protocol also installs the protocols it depends on
+- [x] [protocol-registry.spec.ts:359](<file://./tests/protocol-registry.spec.ts:359:1>) deleting a protocol also deletes the protocols that depend on it
+- [x] [protocol-registry.spec.ts:408](<file://./tests/protocol-registry.spec.ts:408:1>) imports multiple protocols from files at once
+- [x] [protocol-registry.spec.ts:465](<file://./tests/protocol-registry.spec.ts:465:1>) debug mode: uninstall all protocols
+- [x] [sessions.spec.js:23](<file://./tests/sessions.spec.js:23:2>) isolation › no images from one session shows up in another
+- [x] [sessions.spec.js:47](<file://./tests/sessions.spec.js:47:2>) isolation › deleting a session only deletes its images
+- [x] [database.ts:25](<file://./tests/setup/database.ts:25:1>) empty, basic
+- [x] [database.ts:49](<file://./tests/setup/database.ts:49:1>) kitchensink-protocol
+- [x] [sidepanel.spec.js:58](<file://./tests/sidepanel.spec.js:58:1>) allows changing metadata values on import page
+- [x] [sidepanel.spec.js:109](<file://./tests/sidepanel.spec.js:109:1>) does not show technical metadata 
+- [x] [sidepanel.spec.js:334](<file://./tests/sidepanel.spec.js:334:2>) can search in a enum-type metadata combobox › by name
+- [x] [sidepanel.spec.js:364](<file://./tests/sidepanel.spec.js:364:2>) can search in a enum-type metadata combobox › by synonym
+- [x] [sidepanel.spec.js:391](<file://./tests/sidepanel.spec.js:391:1>) can update a boolean-type metadata
+- [x] [sidepanel.spec.js:409](<file://./tests/sidepanel.spec.js:409:1>) shows crop-type metadata as non representable
+- [x] [sidepanel.spec.js:422](<file://./tests/sidepanel.spec.js:422:1>) can update a date-type metadata
+- [x] [sidepanel.spec.js:443](<file://./tests/sidepanel.spec.js:443:1>) can update a float-type metadata
+- [x] [sidepanel.spec.js:458](<file://./tests/sidepanel.spec.js:458:1>) can update a integer-type metadata
+- [x] [sidepanel.spec.js:480](<file://./tests/sidepanel.spec.js:480:1>) can update a string-type metadata
+- [x] [sidepanel.spec.js:507](<file://./tests/sidepanel.spec.js:507:1>) displays metadata groups
+- [x] [surface-metadata.spec.ts:53](<file://./tests/surface-metadata.spec.ts:53:2>) surface metadata › shows one marker per point, and only draws the area once there are 3+ points
