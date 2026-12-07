@@ -1,6 +1,7 @@
 import { renameSync } from 'node:fs';
 
 import { expect } from '@playwright/test';
+import { ms } from 'convert';
 import * as yauzl from 'yauzl-promise';
 
 import { FixturePaths } from '../filepaths.js';
@@ -88,10 +89,10 @@ export async function exportResults(
 		// for the button to be "visible" resolves immediately — wait for the dialog
 		// to actually be open instead.
 		const validationErrors = modal(page, { title: 'Métadonnées incorrectes' });
-		await validationErrors
-			.waitFor({ timeout: 2000 })
-			.then(() => page.getByRole('button', { name: 'Exporter quand même' }).click())
-			.catch(() => {});
+		await page.waitForTimeout(ms('500ms'));
+		if (await validationErrors.isVisible()) {
+			await validationErrors.getByRole('button', { name: 'Exporter quand même' }).click();
+		}
 	});
 
 	if (saveAs) {

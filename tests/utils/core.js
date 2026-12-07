@@ -483,19 +483,19 @@ export async function pickFiles(trigger, ...files) {
 
 /**
  * @param {Page} page
- * @param {() => Promise<void>} trigger
+ * @param {() => Promise<undefined>} trigger
  */
 export async function waitForDownload(page, trigger) {
 	const event = page.waitForEvent('download');
-	await trigger();
-	return await event;
+	const early = await Promise.race([event, trigger()]);
+	return early || (await event);
 }
 
 /**
  *
  * @param {Locator} button
  * @param {string} [extension=""] including the dot
- * @param {() => Promise<void>} [after] things to run after the button was clicked but before the download event occurs
+ * @param {() => Promise<undefined>} [after] things to run after the button was clicked but before the download event occurs
  */
 export async function waitAndSaveDownload(button, extension = '', after) {
 	const download = await waitForDownload(button.page(), async () => {
