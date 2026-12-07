@@ -4,7 +4,7 @@ import { type } from 'arktype';
 
 import { Schemas } from '#lib/database.js';
 import { NodeProvenance } from '#lib/file-tree.js';
-import { NamespacedMetadataID } from '#lib/schemas/common.js';
+import { HTTPRequest, NamespacedMetadataID } from '#lib/schemas/common.js';
 
 export const LOCAL_STORAGE = type({
 	databaseName: 'string',
@@ -89,7 +89,7 @@ export const PROCEDURES = {
 	},
 	importProtocol: {
 		input: type({
-			source: 'string.url | URL | File',
+			source: ['string.url | URL | File', '|', HTTPRequest],
 		}),
 		progress: type({
 			protocol: 'string',

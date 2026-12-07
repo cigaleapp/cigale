@@ -666,6 +666,7 @@ if (import.meta.vitest) {
 export async function fetchHttpRequest(
 	request:
 		| string
+		| URL
 		| {
 				url: string;
 				method?: string;
@@ -687,11 +688,14 @@ export async function fetchHttpRequest(
 		cachebust?: boolean;
 	} = {}
 ): Promise<Response> {
-	let url = new URL(typeof request === 'string' ? request : request.url);
+	let url = new URL(
+		typeof request === 'string' || request instanceof URL ? request : request.url
+	);
 
 	if (enableCachebusting) url = cachebust(url);
 
-	const options: RequestInit = typeof request === 'string' ? { headers: {} } : request;
+	const options: RequestInit =
+		typeof request === 'string' || request instanceof URL ? { headers: {} } : request;
 
 	if (cacheAs) {
 		url.searchParams.set('x-cigale-cache-as', cacheAs);

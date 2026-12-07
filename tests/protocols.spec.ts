@@ -17,13 +17,15 @@ import {
 	newSession,
 } from './utils/index.js';
 
+const PROTOCOL_NAME = 'Collemboles (exemple)';
+
 async function setup(
 	{ page, app }: { page: Page; app: AppFixture },
 	autoupdate: boolean
 ): Promise<{ oldVersion: number; newVersion: number }> {
 	await goToProtocolManagement(page);
 
-	const li = page.getByRole('listitem').filter({ hasText: 'Example: arthropodes (lightweight)' });
+	const li = page.getByRole('listitem').filter({ hasText: PROTOCOL_NAME });
 
 	await li.locator('details').click();
 
@@ -35,7 +37,7 @@ async function setup(
 		await toggle.uncheck();
 	}
 
-	const protocol = await app.db.protocol.byName('Example: arthropodes (lightweight)');
+	const protocol = await app.db.protocol.byName(PROTOCOL_NAME);
 	if (!protocol) throw new Error('Protocol not found');
 
 	const versions = {
@@ -43,22 +45,11 @@ async function setup(
 		newVersion: protocol.version!,
 	};
 
-	await test.step('Downgrade protocol version in DB', async () => {
-		await page.evaluate(
-			async ({ id, versions }) => {
-				const current = await window.DB.get('Protocol', id);
-				if (!current) throw new Error('Protocol not found in DB');
-				console.debug(
-					`Protocol auto-update test: setting protocol version to ${versions.oldVersion} (current ${current.version}, old ${versions.oldVersion})`
-				);
-				await window.DB.put('Protocol', {
-					...current,
-					version: versions.oldVersion,
-				});
-			},
-			{ id: protocol.id, versions }
-		);
-
+	await test.step('Downgrade & enable auto-updates for protocol', async () => {
+		await app.db.modify('Protocol', protocol.id, (protocol) => {
+			protocol.version = versions.oldVersion;
+			protocol.updates = 'automatic';
+		});
 		await page.reload();
 		await app.db.ready();
 	});
@@ -71,7 +62,7 @@ test('can auto-update a protocol', async ({ page, app }) => {
 
 	await goToProtocolManagement(page);
 
-	const li = page.getByRole('listitem').filter({ hasText: 'Example: arthropodes (lightweight)' });
+	const li = page.getByRole('listitem').filter({ hasText: PROTOCOL_NAME });
 
 	await li.locator('details').click();
 
@@ -88,12 +79,7 @@ test('can auto-update a protocol', async ({ page, app }) => {
 	await li.locator('details').click();
 	await expect(li.getByRole('button', { name: `À jour v${newVersion}` })).toBeVisible();
 
-	// FIXME
-	// await assert(
-	// 	app.toasts.byMessage('info', /Protocole "Example: arthropodes (lightweight)" mis à jour à la v\d+/)
-	// ).toBeVisible({ timeout: ms('15s') });
-
-	const protocol = await app.db.protocol.byName('Example: arthropodes (lightweight)');
+	const protocol = await app.db.protocol.byName(PROTOCOL_NAME);
 	assert(protocol).toHaveProperty('version', newVersion);
 });
 
@@ -103,22 +89,18 @@ test('does not auto-update when disabled', async ({ page, app }) => {
 	await assert(
 		app.toasts.byMessage(
 			'info',
-			/Protocole "Example: arthropodes (lightweight)" mis à jour à la v\d+/
+			new RegExp(`Protocole "(${RegExp.escape(PROTOCOL_NAME)})" mis à jour à la v\\d+`)
 		)
 	).not.toBeVisible({
 		timeout: 3000,
 	});
 
-	const protocol = await app.db.protocol.byName('Example: arthropodes (lightweight)');
+	const protocol = await app.db.protocol.byName(PROTOCOL_NAME);
 	assert(protocol).toHaveProperty('version', oldVersion);
 });
 
 test('can use a protocol that imports metadata from another protocol', async ({ page, app }) => {
 	await goToProtocolManagement(page);
-	await page.locator('main').getByText('Example: arthropodes (lightweight)').click();
-	await page.locator('main').getByRole('button', { name: 'Supprimer', exact: true }).click();
-
-	await app.modals.confirmDeletion('modal_delete_protocol', 'Example: arthropodes (lightweight)');
 
 	// Trying to import from an unknown protocol should not work
 

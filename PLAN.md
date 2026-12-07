@@ -18,7 +18,7 @@ XXX: DONT MERGE
 - [ ] without WebGPU
 - [x] deleting a protocol also deletes the protocols that depend on it
 - [ ] does not auto-update when disabled
-- [ ] can auto-update a protocol
+- [x] can auto-update a protocol
 - [ ] can use a protocol that imports metadata from another protocol
 - [ ] Entomoscope @real-protocol
 - [ ] can infer metadata from a sidecar file

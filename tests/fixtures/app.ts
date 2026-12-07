@@ -56,6 +56,11 @@ export type AppFixture = {
 			name: T,
 			object: IDBDatabaseType[T]['value']
 		): Promise<void>;
+		modify<T extends keyof IDBDatabaseType>(
+			name: T,
+			key: string,
+			mutator: (object: IDBDatabaseType[T]['value']) => void | Promise<void>
+		): Promise<void>;
 		count(name: keyof IDBDatabaseType): Promise<number>;
 		protocol: {
 			byId(id: string): Promise<IDBDatabaseType['Protocol']['value'] | undefined>;
@@ -200,6 +205,16 @@ export async function app({ page }: { page: Page }, use: (fixture: AppFixture) =
 					name,
 					object,
 				});
+			},
+			async modify<T extends keyof IDBDatabaseType>(
+				name: T,
+				key: string,
+				mutator: (object: IDBDatabaseType[T]['value']) => void | Promise<void>
+			) {
+				const object = await this.get(name, key);
+				if (!object) throw new Error(`${name} ${key} not found in database`);
+				await mutator(object);
+				await this.set(name, object);
 			},
 			async count(name) {
 				return page.evaluate(async (name) => window.DB.count(name), name);

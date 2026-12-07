@@ -22,7 +22,7 @@ import { autoUpdateProtocols } from '#lib/protocols.js';
 import { getSetting } from '#lib/settings.svelte.js';
 import { toasts } from '#lib/toasts.svelte.js';
 import { isLocalhost, profiler, progressSplitter, switchValue } from '#lib/utils.js';
-import { PROCEDURES } from '#worker/procedures.js';
+import { PROCEDURES, LOCAL_STORAGE } from '#worker/procedures.js';
 import WebWorker from '#worker/start.js?worker';
 
 import '@andy0130tw/es-arraybuffer-base64/auto';
@@ -114,12 +114,12 @@ export async function load({ url }) {
 		Swarpc.Client(PROCEDURES, {
 			worker: WebWorker,
 			nodes: parallelism,
-			localStorage: {
+			localStorage: LOCAL_STORAGE.in.from({
 				databaseName,
 				databaseRevision: databaseRevision.toString(),
 				playwright_mock_opfs:
 					localStorage.getItem('playwright_mock_opfs') ?? ('false' as const),
-			} satisfies (typeof import('#worker/procedures.js').LOCAL_STORAGE)['inferIn'],
+			}),
 			hooks: {
 				async success({ procedure, data, duration }) {
 					performance.measure(procedure, {
@@ -145,7 +145,8 @@ export async function load({ url }) {
 							);
 						});
 
-						await tables.Protocol.refresh(null)
+						await tables.Protocol.refresh(null);
+						await tables.Metadata.refresh(null);
 					}
 				},
 			},

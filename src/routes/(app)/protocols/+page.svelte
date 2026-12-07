@@ -37,6 +37,14 @@
 
 	let reloadProtocols = $state(0);
 
+	/** Auto-reload when protocol versions change */
+	const protocolsReloadDbKey = $derived(
+		tables.Protocol.state
+			.flatMap((p) => [p.id, p.source, p.version])
+			.map(String)
+			.join(';')
+	);
+
 	async function importFromFiles(
 		_event: MouseEvent,
 		signals: {
@@ -136,7 +144,7 @@
 	{/if}
 
 	<ul class="protocols" pw-testid="protocols-list">
-		{#key reloadProtocols}
+		{#key reloadProtocols, protocolsReloadDbKey}
 			{#await Array.fromAsync(listAllProtocols(databaseHandle()))}
 				<LoadingScreen loading="Chargement des protocoles…" />
 			{:then protocols}
@@ -144,9 +152,13 @@
 
 				{const notinstalled = $derived(protocols.filter((p) => !p.installed))}
 
-				{const usable = $derived(installed.filter((p) => ('usable' in p.protocol ? p.protocol.usable : true)))}
+				{const usable = $derived(
+					installed.filter((p) => ('usable' in p.protocol ? p.protocol.usable : true))
+				)}
 
-				{const unusable = $derived(installed.filter((p) => !('usable' in p.protocol ? p.protocol.usable : true)))}
+				{const unusable = $derived(
+					installed.filter((p) => !('usable' in p.protocol ? p.protocol.usable : true))
+				)}
 
 				{#each usable as entry (entry.protocol.id)}
 					{@render row(entry)}

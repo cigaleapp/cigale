@@ -6,7 +6,7 @@ import { Tables } from '#lib/database.js';
 import { httpStreamLines, httpStreamProcessLines } from '#lib/http-streaming.ts';
 import { metadataOptionId, namespaceToMetadataOptionInDB } from '#lib/metadata/options.js';
 import { lookupMostRecentCompatibleProtocol } from '#lib/protocols/registry.js';
-import { NamespacedMetadataID } from '#lib/schemas/common.js';
+import { HTTPRequest, NamespacedMetadataID } from '#lib/schemas/common.js';
 import {
 	ensureNamespacedMetadataId,
 	MetadataEnumVariant,
@@ -16,7 +16,14 @@ import {
 } from '#lib/schemas/metadata.js';
 import { ExportedProtocol } from '#lib/schemas/protocols.js';
 import { recomputeSearchIndex } from '#lib/search.ts';
-import { entries, mapKeys, parseYAMLorJSON, progressSplitter, unique } from '#lib/utils.ts';
+import {
+	entries,
+	fetchHttpRequest,
+	mapKeys,
+	parseYAMLorJSON,
+	progressSplitter,
+	unique,
+} from '#lib/utils.ts';
 
 class DependsOnOtherProtocolError extends Error {
 	constructor(public protocolIds: string[]) {
@@ -30,7 +37,7 @@ class DependsOnOtherProtocolError extends Error {
 
 export async function importProtocol(
 	db: DatabaseHandle,
-	source: string | URL | File,
+	source: string | URL | File | typeof HTTPRequest.infer,
 	options: {
 		onProgress: ProgressCallback;
 	}
@@ -61,7 +68,7 @@ type MetadataInManifest = (typeof ExportedProtocol.inferIn)['metadata'][string];
 
 async function importSingleProtocol(
 	db: DatabaseHandle,
-	source: string | URL | File,
+	source: string | URL | File | typeof HTTPRequest.infer,
 	options: {
 		onProgress: ProgressCallback;
 	}
@@ -122,8 +129,12 @@ async function importSingleProtocol(
 	return manifest;
 }
 
-async function fetchManifest(input: string | URL | File): Promise<ExportedProtocol> {
-	const manifest = await (input instanceof File ? Promise.resolve(input) : fetch(input))
+async function fetchManifest(
+	input: string | URL | File | typeof HTTPRequest.infer
+): Promise<ExportedProtocol> {
+	const manifest = await (
+		input instanceof File ? Promise.resolve(input) : fetchHttpRequest(input)
+	)
 		.then((response) => parseYAMLorJSON(response))
 		.then((parsed) => ExportedProtocol.in(parsed));
 
