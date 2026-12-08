@@ -43,7 +43,7 @@ export async function importProtocol(
 		});
 	}
 
-	const importButton = page.getByTestId('app-main').getByRole('button', { name: 'Importer' });
+	const importButton = page.locator('main').getByRole('button', { name: 'Importer' });
 	await pickFiles(importButton, file);
 
 	if (options.wait) {

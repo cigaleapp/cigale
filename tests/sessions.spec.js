@@ -76,22 +76,22 @@ test('changing metadata values saves them in the database', async ({ page, app }
 	const metadataValueFor = async (key) =>
 		app.db.metadata.values({ session: 'Metadata session' }).then((values) => values[key]);
 
-	assert(await metadataValueFor('prospection_duration')).toBeUndefined();
+	assert(await metadataValueFor('distance')).toBeUndefined();
 
-	await app.metadata.textbox('Durée de prospection').fill('120');
-	await app.metadata.textbox('Durée de prospection').blur();
-
-	await page.waitForTimeout(500); // Wait for DB write
-
-	assert(await metadataValueFor('prospection_duration')).toBe(120);
-
-	assert(await metadataValueFor('wind')).toBeUndefined();
-
-	await app.metadata.radio('Vent', 'Fort').check({ force: true });
+	await app.metadata.textbox('Distance').fill('120');
+	await app.metadata.textbox('Distance').blur();
 
 	await page.waitForTimeout(500); // Wait for DB write
 
-	assert(await metadataValueFor('wind')).toBe('strong');
+	assert(await metadataValueFor('distance')).toBe(120);
+
+	assert(await metadataValueFor('camera_type')).toBeUndefined();
+
+	await app.metadata.radio("Type d'appareil photo", 'Smartphone').check({ force: true });
+
+	await page.waitForTimeout(500); // Wait for DB write
+
+	assert(await metadataValueFor('camera_type')).toBe('smartphone');
 });
 
 test('changing session info saves in the database', async ({ page, app }) => {
@@ -139,7 +139,10 @@ test('can change protocol of session', async ({ page, app }) => {
 	await page.getByTestId('goto-current-session').click();
 	await app.path.wait('/(app)/sessions/[id]');
 
-	assert(await app.db.session.byName('Test')).toHaveProperty('protocol', exampleProtocol.id);
+	assert(await app.db.session.byName('Test')).toHaveProperty(
+		'protocol',
+		'io.github.cigaleapp.examples.springtails'
+	);
 
 	await chooseInDropdown(
 		page,
