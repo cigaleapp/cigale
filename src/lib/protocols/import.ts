@@ -1,3 +1,4 @@
+import type * as DB from '#lib/database.js';
 import type { DatabaseHandle } from '#lib/idb.svelte.js';
 
 import { ArkErrors } from 'arktype';
@@ -92,16 +93,24 @@ async function importSingleProtocol(
 		progress.total += add;
 	});
 
+	const optionsCounts = new Map([...metadatas.keys()].map((id) => [id, 0]));
+
 	for (const [id, metadata] of metadatas) {
 		if (metadata.type !== 'enum') continue;
 
-		await installEnumOptions(db, id, metadata, async (by) => progress.increment(by));
+		const count = await installEnumOptions(db, id, metadata, async (by) =>
+			progress.increment(by)
+		);
+		optionsCounts.set(id, count);
 	}
 
 	await progress.phase('metadata', metadatas.size);
 
 	for (const [id, metadata] of metadatas) {
-		await storeMetadata(db, id, metadata);
+		await storeMetadata(db, id, metadata, {
+			_optionsCount: optionsCounts.get(id) ?? 0,
+		});
+
 		await progress.increment();
 	}
 
@@ -198,6 +207,8 @@ async function installEnumOptions(
 ) {
 	// TODO: _narrowableIn
 
+	let count = 0;
+
 	const storeOption = async (option: typeof MetadataEnumVariant.inferIn) => {
 		const optionId = metadataOptionId(id, option.key);
 		const tx = db.transaction(['MetadataOption'], 'readwrite');
@@ -212,6 +223,8 @@ async function installEnumOptions(
 		});
 
 		await recomputeSearchIndex(tx, Tables, 'MetadataOption', optionId);
+
+		count++;
 	};
 
 	if (metadata.options) {
@@ -236,21 +249,36 @@ async function installEnumOptions(
 			await storeOption(line.parsed);
 		}
 	}
+
+	return count;
 }
 
 async function storeMetadata(
 	db: DatabaseHandle,
 	id: NamespacedMetadataID,
-	metadata: MetadataInManifest
+	metadata: MetadataInManifest,
+	{ _optionsCount }: { _optionsCount: number }
 ) {
-	await db.put(
-		'Metadata',
-		// TODO: remove this whole .from() thing once #2312 is resolved
-		MetadataInDatabase.in.merge({ '+': 'delete' }).from({
+	// TODO: remove this whole .merge({+: delete}) thing once #2312 is resolved
+
+	let data: typeof DB.Schemas.Metadata.inferIn;
+
+	if (metadata.type === 'enum') {
+		data = MetadataInDatabase.extract({ type: '"enum"' })
+			.in.merge({ '+': 'delete' })
+			.from({
+				id,
+				_optionsCount,
+				...metadata,
+			});
+	} else {
+		data = MetadataInDatabase.in.merge({ '+': 'delete' }).from({
 			id,
 			...metadata,
-		})
-	);
+		});
+	}
+
+	await db.put('Metadata', data);
 }
 
 async function resolveImportedItems(
