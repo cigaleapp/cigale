@@ -2,7 +2,7 @@ import * as yauzl from 'yauzl-promise';
 
 import * as DB from '#lib/database.js';
 
-import { assert, expect } from './assertions.js';
+import { expect } from './assertions.js';
 import { testBasic } from './fixtures.js';
 import { expectZipFiles, waitAndSaveDownload } from './utils/core.js';
 import { goToSessionPage } from './utils/navigation.js';
