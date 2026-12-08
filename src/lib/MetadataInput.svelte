@@ -138,13 +138,13 @@
 			if (!uiState.currentProtocolId) return;
 			const { _optionsCount } = await idb.get('Metadata', metadataId);
 			if (_optionsCount > 100) return;
-			console.info('Fetching options for metadata', metadataId);
+			console.debug('Fetching options for metadata', metadataId);
 			signal.throwIfAborted();
 			options = await metadataOptionsOf(
 				databaseHandle(),
 				metadataId
 			);
-			console.info('Fetched options for metadata', metadataId, options);
+			console.debug('Fetched options for metadata', metadataId, options);
 		}
 	);
 
