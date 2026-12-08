@@ -26,6 +26,9 @@ Available CSS variables:
 		loadingStarted: () => void;
 		/** Marks the end of the loading state. */
 		loadingEnded: () => void;
+		/** Sets loading progress (p in [0, 1]) for a small progress bar on the button itself */
+		// eslint-disable-next-line no-unused-vars
+		progress: (p: number) => void;
 	};
 
 	export interface Props {

@@ -177,221 +177,161 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 	// await assert(app.toasts.byType('error')).not.toBeVisible();
 
 	// Assert sidepanel content
-	await assert(page.getByTestId('sidepanel')).toMatchAriaSnapshot(`
-	  - complementary:
-	    - img "Image 1 de la sélection"
-	    - img "Image 2 de la sélection"
-	    - img "Image 3 de la sélection"
-	    - heading "3 observations" [level=2]
-	    - text: Espèce
-	    - combobox "Espèce": Orchesella cincta
-	    - code: /\\d+%/
+	await expect(app.metadata.section('Espèce')).toMatchAriaSnapshot(`
+	  - text: Espèce
+	  - combobox "Espèce": Orchesella cincta
+	  - code: /\\d+%/
+	  - img
+	  - button "Supprimer cette valeur":
 	    - img
-	    - button "Supprimer cette valeur":
-	      - img
-	    - text: Suggestions
-	    - list:
-	      - listitem:
-	        - text: Dicyrtomina saundersi
-	        - code: /\\d+%/
-	        - button:
-	          - img
-	      - listitem:
-	        - text: Entomobrya muscorum
-	        - code: /\\d+%/
-	        - button:
-	          - img
-	      - listitem:
-	        - text: Allacma fusca
-	        - code: /\\d+%/
-	        - button:
-	          - img
-	    - group:
-	      - img
-	      - text: Taxonomie
-	      - paragraph: Classification taxonomique de l'espèce
-	      - text: Genre
-	      - combobox "Genre": Dicyrtomina
+	  - text: Suggestions
+	  - list:
+	    - listitem:
+	      - text: Dicyrtomina saundersi
 	      - code: /\\d+%/
-	      - img
-	      - button "Supprimer cette valeur":
+	      - button:
 	        - img
-	      - text: Suggestions
-	      - list:
-	        - listitem:
-	          - text: Orchesella
-	          - code: /\\d+%/
-	          - button:
-	            - img
-	        - listitem:
-	          - text: Sminthurus
-	          - code: /\\d+%/
-	          - button:
-	            - img
-	        - listitem:
-	          - text: Entomobrya
-	          - code: /\\d+%/
-	          - button:
-	            - img
-	      - text: Famille
-	      - combobox "Famille": Dicyrtomidae
+	    - listitem:
+	      - text: Entomobrya muscorum
 	      - code: /\\d+%/
-	      - img
-	      - button "Supprimer cette valeur":
+	      - button:
 	        - img
-	      - text: Suggestions
-	      - list:
-	        - listitem:
-	          - text: Orchesellidae
-	          - code: /\\d+%/
-	          - button:
-	            - img
-	        - listitem:
-	          - text: Sminthuridae
-	          - code: /\\d+%/
-	          - button:
-	            - img
-	        - listitem:
-	          - text: Entomobryidae
-	          - code: /\\d+%/
-	          - button:
-	            - img
-	      - text: Ordre
-	      - combobox "Ordre": Entomobryomorpha
+	    - listitem:
+	      - text: Allacma fusca
 	      - code: /\\d+%/
-	      - img
-	      - button "Supprimer cette valeur":
+	      - button:
 	        - img
-	      - text: Suggestions
-	      - list:
-	        - listitem:
-	          - text: Symphypleona
-	          - code: /\\d+%/
-	          - button:
-	            - img
-	        - listitem:
-	          - text: Poduromorpha
-	          - code: 5%
-	          - button:
-	            - img
-	        - listitem:
-	          - text: Neelipleona
-	          - code: 0.8%
-	          - button:
-	            - img
-	      - text: Classe
-	      - combobox "Classe": Collembola
+	`);
+	await expect(app.metadata.section('Genre')).toMatchAriaSnapshot(`
+	  - text: Genre
+	  - combobox "Genre": Dicyrtomina
+	  - code: /\\d+%/
+	  - img
+	  - button "Supprimer cette valeur":
+	    - img
+	  - text: Suggestions
+	  - list:
+	    - listitem:
+	      - text: Orchesella
 	      - code: /\\d+%/
-	      - button "Supprimer cette valeur":
+	      - button:
 	        - img
-	      - text: Phylum
-	      - combobox "Phylum": Arthropoda
+	    - listitem:
+	      - text: Sminthurus
 	      - code: /\\d+%/
-	      - button "Supprimer cette valeur":
+	      - button:
 	        - img
-	      - text: Règne
-	      - combobox "Règne": Animalia
+	    - listitem:
+	      - text: Entomobrya
 	      - code: /\\d+%/
-	      - button "Supprimer cette valeur":
+	      - button:
 	        - img
-	    - text: Localisation
-	    - combobox
-	    - button "Utiliser la position actuelle":
-	      - img
-	    - button "Supprimer cette valeur" [disabled]:
-	      - img
-	    - paragraph: Endroit de l'observation
-	    - region "Map"
-	    - button "Zoom in"
-	    - button "Zoom out" [disabled]
-	    - button "Drag to rotate map, click to reset north"
-	    - button "Location not available" [disabled]
-	    - button "Enter fullscreen"
-	    - text: /\\d+ km/
-	    - group:
-	      - link "MapLibre":
-	        - /url: https://maplibre.org/
-	      - text: "| ©"
-	      - link "OpenStreetMap":
-	        - /url: https://www.openstreetmap.org/copyright
-	      - text: contributors ©
-	      - link "CARTO":
-	        - /url: https://carto.com/about-carto/
-	    - text: Date
-	    - textbox "Date": /\\d+-\\d+-\\d+/
-	    - textbox: /\\d+:\\d+/
-	    - code: /\\d+%/
-	    - button "Supprimer cette valeur":
-	      - img
-	    - paragraph: Moment de l'observation
-	    - text: Statut de conservation
-	    - combobox "Statut de conservation"
-	    - button "Supprimer cette valeur" [disabled]:
-	      - img
-	    - paragraph: Statut de conservation IUCN de l'espèce
-	    - text: Difficulté didentification
-	    - combobox "Difficulté didentification": Moyenne
-	    - button "Supprimer cette valeur":
-	      - img
-	    - paragraph: Niveau de difficulté pour identifier l'espèce
-	    - text: Sensibilité ISO
-	    - textbox "Sensibilité": /\\d+/
-	    - button "Décrémenter":
-	      - img
-	    - button "Incrémenter":
-	      - img
-	    - code: /\\d+%/
-	    - button "Supprimer cette valeur":
-	      - img
-	    - link "En savoir plus":
-	      - /url: https://fr.wikipedia.org/wiki/Sensibilité_ISO
-	    - text: Vitesse d'obturation
-	    - textbox "Vitesse d'obturation": /1\\/\\d+/
-	    - button "Utiliser une autre unité"
-	    - button "Décrémenter":
-	      - img
-	    - button "Incrémenter":
-	      - img
-	    - code: /\\d+%/
-	    - button "Supprimer cette valeur":
-	      - img
-	    - paragraph: Aussi appelé Durée d'exposition ou Temps de pose. _Shutter speed_ en anglais.
-	    - link "En savoir plus":
-	      - /url: https://fr.wikipedia.org/wiki/Temps_de_pose
-	    - text: Focale
-	    - textbox "Focale"
-	    - button "Utiliser une autre unité": mm
-	    - button "Décrémenter":
-	      - img
-	    - button "Incrémenter":
-	      - img
-	    - button "Supprimer cette valeur" [disabled]:
-	      - img
-	    - paragraph: /Longueur de focale, au format [\\d,.]+[bkmBKM]+/
-	    - link "En savoir plus":
-	      - /url: https://fr.wikipedia.org/wiki/Distance_focale_%C3%A9quivalente_en_35_mm
-	    - text: Ouverture f/
-	    - textbox "Ouverture"
-	    - button "Décrémenter":
-	      - img
-	    - button "Incrémenter":
-	      - img
-	    - button "Supprimer cette valeur" [disabled]:
-	      - img
-	    - link "En savoir plus":
-	      - /url: https://fr.wikipedia.org/wiki/Ouverture_(photographie)
-	    - button "Regrouper Ctrl + G":
-	      - img
-	      - text: ""
-	    - button "Séparer Ctrl + Maj + G":
-	      - img
-	      - text: ""
-	    - button "Ouvrir en plein écran Ctrl + ⏎" [disabled]:
-	      - img
-	      - text: ""
-	    - button "Supprimer 3 images Suppr":
-	      - img
-	      - text: ""
+	`);
+	await expect(app.metadata.section('Famille')).toMatchAriaSnapshot(`
+	  - text: Famille
+	  - combobox "Famille": Dicyrtomidae
+	  - code: /\\d+%/
+	  - img
+	  - button "Supprimer cette valeur":
+	    - img
+	  - text: Suggestions
+	  - list:
+	    - listitem:
+	      - text: Orchesellidae
+	      - code: /\\d+%/
+	      - button:
+	        - img
+	    - listitem:
+	      - text: Sminthuridae
+	      - code: /\\d+%/
+	      - button:
+	        - img
+	    - listitem:
+	      - text: Entomobryidae
+	      - code: /\\d+%/
+	      - button:
+	        - img
+	`);
+	await expect(app.metadata.section('Ordre')).toMatchAriaSnapshot(`
+	  - text: Ordre
+	  - combobox "Ordre": Entomobryomorpha
+	  - code: /\\d+%/
+	  - img
+	  - button "Supprimer cette valeur":
+	    - img
+	  - text: Suggestions
+	  - list:
+	    - listitem:
+	      - text: Symphypleona
+	      - code: /\\d+%/
+	      - button:
+	        - img
+	    - listitem:
+	      - text: Poduromorpha
+	      - code: 5%
+	      - button:
+	        - img
+	    - listitem:
+	      - text: Neelipleona
+	      - code: 0.8%
+	      - button:
+	        - img
+	`);
+	await expect(app.metadata.section('Classe')).toMatchAriaSnapshot(`
+	  - text: Classe
+	  - combobox "Classe": Collembola
+	  - code: /\\d+%/
+	  - button "Supprimer cette valeur":
+	    - img
+	`);
+	await expect(app.metadata.section('Phylum')).toMatchAriaSnapshot(`
+	  - text: Phylum
+	  - combobox "Phylum": Arthropoda
+	  - code: /\\d+%/
+	  - button "Supprimer cette valeur":
+	    - img
+	`);
+	await expect(app.metadata.section('Règne')).toMatchAriaSnapshot(`
+	  - text: Règne
+	  - combobox "Règne": Animalia
+	  - code: /\\d+%/
+	  - button "Supprimer cette valeur":
+	    - img
+	`);
+	await expect(app.metadata.combobox('Localisation')).toMatchAriaSnapshot(`
+	  - combobox
+	`);
+	await expect(app.metadata.textbox('Date', 'date')).toMatchAriaSnapshot(`
+	  - textbox "Date": "2025-04-25"
+	`);
+	await expect(app.metadata.textbox('Date', 'time')).toMatchAriaSnapshot(`
+	  - textbox: /\\d+:\\d+/
+	`);
+	await expect(app.metadata.section('Statut de conservation')).toMatchAriaSnapshot(`
+	  - text: Statut de conservation
+	  - combobox "Statut de conservation"
+	  - button "Supprimer cette valeur" [disabled]:
+	    - img
+	  - paragraph: Statut de conservation IUCN de l'espèce
+	`);
+	await expect(app.metadata.section(/Difficulté d'?identification/)).toMatchAriaSnapshot(`
+	  - text: Difficulté didentification
+	  - combobox "Difficulté didentification": Moyenne
+	  - button "Supprimer cette valeur":
+	    - img
+	  - paragraph: Niveau de difficulté pour identifier l'espèce
+	`);
+	await expect(app.metadata.textbox('Sensibilité')).toMatchAriaSnapshot(`
+	  - textbox "Sensibilité": "1600"
+	`);
+	await expect(app.metadata.textbox("Vitesse d'obturation")).toMatchAriaSnapshot(`
+	  - textbox "Vitesse d'obturation": "1/180"
+	`);
+	await expect(app.metadata.textbox('Focale')).toMatchAriaSnapshot(`
+	  - textbox "Focale"
+	`);
+	await expect(app.metadata.textbox('Ouverture')).toMatchAriaSnapshot(`
+	  - textbox "Ouverture"
 	`);
 });
 

@@ -35,8 +35,6 @@
 
 	let expandedProtocol = $state('');
 
-	let reloadProtocols = $state(0);
-
 	/** Auto-reload when protocol versions change */
 	const protocolsReloadDbKey = $derived(
 		tables.Protocol.state
@@ -80,7 +78,6 @@
 			toasts.success(`${importedIds.length} protocoles importés`);
 		}
 
-		reloadProtocols++;
 		signals.loadingEnded();
 	}
 </script>
@@ -88,8 +85,9 @@
 <ModalDeleteProtocol
 	id={removingProtocol}
 	bind:open={confirmDelete}
-	ondelete={() => {
-		reloadProtocols++;
+	ondelete={async () => {
+		await tables.Protocol.refresh(null);
+		await tables.Metadata.refresh(null);
 	}}
 />
 
@@ -119,7 +117,8 @@
 								await uninstallProtocol(databaseHandle(), id);
 							}
 
-							reloadProtocols++;
+							await tables.Protocol.refresh(null);
+							await tables.Metadata.refresh(null);
 						}}
 					>
 						Tout désinstaller
@@ -144,7 +143,7 @@
 	{/if}
 
 	<ul class="protocols" pw-testid="protocols-list">
-		{#key reloadProtocols, protocolsReloadDbKey}
+		{#key protocolsReloadDbKey}
 			{#await Array.fromAsync(listAllProtocols(databaseHandle()))}
 				<LoadingScreen loading="Chargement des protocoles…" />
 			{:then protocols}
@@ -225,7 +224,6 @@
 							} finally {
 								// Keep the freshly installed row expanded so its actions (Supprimer, …) are visible
 								expandedProtocol = p.id;
-								reloadProtocols++;
 								await uiState.processing.finish();
 							}
 						}}

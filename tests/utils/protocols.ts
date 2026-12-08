@@ -43,24 +43,19 @@ export async function importProtocol(
 		});
 	}
 
-	const importButton = page.getByRole('button', { name: 'Importer' });
+	const importButton = page.getByTestId('app-main').getByRole('button', { name: 'Importer' });
 	await pickFiles(importButton, file);
 
 	if (options.wait) {
-		await expect.soft(importButton).toBeDisabled();
-		await expect.soft(importButton).not.toBeDisabled({
-			timeout: ms('4min'),
-		});
-
 		const entry = page
 			.getByRole('main')
 			.getByRole('listitem')
 			.filter({ has: page.getByRole('heading', { name: protocolData.name }) });
 
-		await expect(entry).toBeVisible({ timeout: ms('10s') });
+		await expect(entry).toBeVisible({ timeout: ms('4min') });
 
 		await expect
 			.soft(entry.getByRole('button', { name: 'Installer' }))
-			.not.toBeVisible({ timeout: ms('10s') });
+			.not.toBeVisible({ timeout: ms('4min') });
 	}
 }

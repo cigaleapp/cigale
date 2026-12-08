@@ -71,7 +71,7 @@ export async function lookupMostRecentCompatibleProtocol(id: string): Promise<UR
 	console.debug(`[registry] looking up protocol ${id} within`, protocols);
 
 	const entry = protocols.find((p) => p.id === id);
-	if (!entry) throw new Error(`Protocol ${id} not in registry`);
+	if (!entry) throw new Error(`Protocole ${id} inconnu`);
 	if (manifestVersionsCompatible(entry.manifestVersion)) return new URL(entry.url);
 
 	const older = entry.older

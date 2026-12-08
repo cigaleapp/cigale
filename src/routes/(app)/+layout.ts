@@ -22,7 +22,7 @@ import { autoUpdateProtocols } from '#lib/protocols.js';
 import { getSetting } from '#lib/settings.svelte.js';
 import { toasts } from '#lib/toasts.svelte.js';
 import { isLocalhost, profiler, progressSplitter, switchValue } from '#lib/utils.js';
-import { PROCEDURES, LOCAL_STORAGE } from '#worker/procedures.js';
+import { LOCAL_STORAGE, PROCEDURES } from '#worker/procedures.js';
 import WebWorker from '#worker/start.js?worker';
 
 import '@andy0130tw/es-arraybuffer-base64/auto';
@@ -147,6 +147,11 @@ export async function load({ url }) {
 
 						await tables.Protocol.refresh(null);
 						await tables.Metadata.refresh(null);
+					}
+				},
+				async error({ procedure, error }) {
+					if (procedure === 'importProtocol') {
+						toasts.error(error, "Impossible d'importer le protocole");
 					}
 				},
 			},

@@ -130,7 +130,7 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 	await expect(
 		app.toasts.byMessage(
 			'error',
-			'Protocol com.example.child inherits from unknown protocol com.example.unknown'
+			"Impossible d'importer le protocole: Protocole com.example.unknown inconnu"
 		)
 	).toBeVisible();
 
@@ -312,9 +312,15 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 
 	await expect(page.getByTestId('sidepanel-metadata')).toMatchAriaSnapshot(`
 	  - text: Is imported
-	  - combobox "Is imported"
 	  - button "Supprimer cette valeur" [disabled]:
 	    - img
+	  - radiogroup:
+	    - radio "Ionknow"
+	    - text: Ionknow
+	    - radio "No"
+	    - text: "No"
+	    - radio "Yes"
+	    - text: "Yes"
 	  - text: Imported enum
 	  - combobox "Imported enum"
 	  - button "Supprimer cette valeur" [disabled]:
@@ -404,7 +410,7 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 					from_child: assert.objectContaining({ value: true }),
 					is_imported: assert.objectContaining({ value: 'no' }),
 					should_come_from_parent2: assert.objectContaining({ value: true }),
-					kingdom: assert.objectContaining({ value: '1' }),
+					kingdom: assert.objectContaining({ value: 'N' }),
 					imported_enum: assert.objectContaining({ value: 'option_2067' }),
 					crop: assert.objectContaining({ value: null }),
 					genus: assert.objectContaining({ value: null }),
