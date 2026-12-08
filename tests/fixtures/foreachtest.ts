@@ -115,6 +115,21 @@ export async function forEachTest(
 			body: await dumpDatabase(page),
 		});
 
+		info.attach('metadata errors', {
+			body: JSON.stringify(
+				Object.fromEntries(
+					await Promise.all([app.db.list('Image'), app.db.list('Observation')]).then(
+						([images, observations]) =>
+							[...images, ...observations]
+								.filter((i) => Object.keys(i.metadataErrors ?? {}).length > 0)
+								.map(({ id, metadataErrors }) => [id, metadataErrors])
+					)
+				),
+				null,
+				2
+			),
+		});
+
 		info.attach('UI state', {
 			body: await page.evaluate(() =>
 				JSON.stringify(window.uiState?.snapshot() ?? null, null, 2)
