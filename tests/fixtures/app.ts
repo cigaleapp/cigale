@@ -113,7 +113,7 @@ export type AppFixture = {
 				>;
 				/** The session's name */
 				session?: string;
-				/** Remove namespace from metadata id (keys of returned object). By default, set to lightweight protocol's id */
+				/** Remove namespace from metadata id (keys of returned object). By default, removes from all protocols */
 				protocolId?: string | null;
 			}): Promise<Record<string, RuntimeValue>>;
 			set(

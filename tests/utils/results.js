@@ -6,6 +6,7 @@ import * as yauzl from 'yauzl-promise';
 
 import { FixturePaths } from '../filepaths.js';
 import {
+	absoluteFixtureFilepath,
 	goToTab,
 	modal,
 	newSession,
@@ -96,8 +97,8 @@ export async function exportResults(
 	});
 
 	if (saveAs) {
-		renameSync(savedAs, saveAs);
-		savedAs = saveAs;
+		renameSync(savedAs, absoluteFixtureFilepath(saveAs));
+		savedAs = absoluteFixtureFilepath(saveAs);
 	}
 
 	return yauzl.open(savedAs);

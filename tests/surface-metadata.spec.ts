@@ -37,8 +37,8 @@ async function surfaceValue(app: AppFixture) {
 	const image = await app.db.image.byFilename('cyan.jpeg');
 	if (!image) throw new Error('cyan.jpeg not found in DB');
 
-	const values = await app.db.metadata.values({ imageId: image.id, protocolId: null });
-	return values[SURFACE_KEY];
+	const values = await app.db.metadata.values({ imageId: image.id });
+	return values.surface;
 }
 
 test.describe('surface metadata', () => {
