@@ -1,4 +1,5 @@
-import { renameSync } from 'node:fs';
+import { mkdirSync, renameSync } from 'node:fs';
+import path from 'node:path';
 
 import { expect } from '@playwright/test';
 import { ms } from 'convert';
@@ -97,6 +98,7 @@ export async function exportResults(
 	});
 
 	if (saveAs) {
+		mkdirSync(path.dirname(absoluteFixtureFilepath(saveAs)), { recursive: true });
 		renameSync(savedAs, absoluteFixtureFilepath(saveAs));
 		savedAs = absoluteFixtureFilepath(saveAs);
 	}
