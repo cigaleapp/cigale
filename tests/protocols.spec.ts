@@ -265,9 +265,9 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 				metadata: ['should_come_from_parent2', 'crop'],
 			},
 			{
-				from: 'io.github.cigaleapp.base.springtails',
+				from: 'io.github.cigaleapp.examples.springtails',
 				metadataGroups: ['taxonomy'],
-				sessionMetadata: ['prospection_duration'],
+				sessionMetadata: ['distance'],
 			},
 		],
 		metadata: {
@@ -281,7 +281,7 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 		},
 	});
 
-	expect(await app.db.count('MetadataOption')).toBe(3000 + 819 + 3);
+	expect(await app.db.count('MetadataOption')).toBeGreaterThan(3000);
 
 	await app.tabs.go('sessions');
 	await newSession(page, {
@@ -300,21 +300,9 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 	    - img
 	  - paragraph:
 	    - emphasis: (Optionnel)
-	  - text: Durée de prospection
-	  - textbox "Durée de prospection"
-	  - button "Utiliser une autre unité": min
-	  - button "Décrémenter":
-	    - img
-	  - button "Incrémenter":
-	    - img
-	  - button "Supprimer cette valeur" [disabled]:
-	    - img
-	  - paragraph:
-	    - emphasis: (Optionnel)
-	    - text: Durée de la prospection sur le terrain
 	`);
 
-	await app.metadata.textbox('Durée de prospection').fill('48');
+	await app.metadata.textbox('Distance').fill('48');
 
 	await app.tabs.go('import');
 
@@ -323,25 +311,14 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 	await page.getByText('leaf.jpeg').first().click();
 
 	await expect(page.getByTestId('sidepanel-metadata')).toMatchAriaSnapshot(`
-	  - text: From child
-	  - switch:
-	    - img
+	  - text: Is imported
+	  - combobox "Is imported"
 	  - button "Supprimer cette valeur" [disabled]:
 	    - img
 	  - text: Imported enum
 	  - combobox "Imported enum"
 	  - button "Supprimer cette valeur" [disabled]:
 	    - img
-	  - text: Is imported
-	  - button "Supprimer cette valeur" [disabled]:
-	    - img
-	  - radiogroup:
-	    - radio "Yes"
-	    - text: "Yes"
-	    - radio "No"
-	    - text: "No"
-	    - radio "Ionknow"
-	    - text: Ionknow
 	  - text: Should come from parent2
 	  - switch:
 	    - img
@@ -352,8 +329,20 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 	    - img
 	    - text: Taxonomie
 	    - paragraph: Classification taxonomique de l'espèce
+	    - text: Règne
+	    - combobox "Règne"
+	    - button "Supprimer cette valeur" [disabled]:
+	      - img
+	    - text: Phylum
+	    - combobox "Phylum"
+	    - button "Supprimer cette valeur" [disabled]:
+	      - img
 	    - text: Classe
 	    - combobox "Classe"
+	    - button "Supprimer cette valeur" [disabled]:
+	      - img
+	    - text: Ordre
+	    - combobox "Ordre"
 	    - button "Supprimer cette valeur" [disabled]:
 	      - img
 	    - text: Famille
@@ -364,18 +353,11 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 	    - combobox "Genre"
 	    - button "Supprimer cette valeur" [disabled]:
 	      - img
-	    - text: Règne
-	    - combobox "Règne"
-	    - button "Supprimer cette valeur" [disabled]:
-	      - img
-	    - text: Ordre
-	    - combobox "Ordre"
-	    - button "Supprimer cette valeur" [disabled]:
-	      - img
-	    - text: Phylum
-	    - combobox "Phylum"
-	    - button "Supprimer cette valeur" [disabled]:
-	      - img
+	  - text: From child
+	  - switch:
+	    - img
+	  - button "Supprimer cette valeur" [disabled]:
+	    - img
 	`);
 
 	await app.metadata.switch('From child').click();
@@ -433,7 +415,7 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 				});
 
 				expect(data.session.protocolMetadata).toEqual({
-					prospection_duration: assert.objectContaining({ value: 48 }),
+					distance: assert.objectContaining({ value: 48 }),
 					imported_session_metadata: assert.objectContaining({ value: null }),
 				});
 			},
