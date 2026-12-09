@@ -151,13 +151,12 @@ test('can change protocol of session', async ({ page, app }) => {
 	);
 
 	// TODO: test whether metadata values from other protocols get kept accross protocol changes?
-	// TODO: search for section('...', metadata type) instead of just section('...')
 
-	await expect(app.metadata.section('Date du transect')).toBeVisible();
-	await expect(app.metadata.section('Code du transect')).toBeVisible();
-	await expect(app.metadata.section('ohio respect')).toBeVisible();
-	await expect(app.metadata.section('has no default')).toBeVisible();
-	await expect(app.metadata.section('sessionwide file')).toBeVisible();
+	await expect(app.metadata.section('Date du transect', 'date')).toBeVisible();
+	await expect(app.metadata.section('Code du transect', 'string')).toBeVisible();
+	await expect(app.metadata.section('ohio respect', 'float')).toBeVisible();
+	await expect(app.metadata.section('has no default', 'float')).toBeVisible();
+	await expect(app.metadata.section('sessionwide file', 'file')).toBeVisible();
 	await expect(app.metadata.section('Date de début')).not.toBeVisible();
 	await expect(app.metadata.section('Code du site')).not.toBeVisible();
 	await expect(app.metadata.section('Photo du milieu')).not.toBeVisible();
@@ -187,16 +186,16 @@ test('can change protocol of session', async ({ page, app }) => {
 	await app.loading.wait();
 	await page.getByText('cyan.jpeg').click();
 
-	await expect(app.metadata.section('crop')).toBeVisible();
-	await expect(app.metadata.section('bool')).toBeVisible();
-	await expect(app.metadata.section('date')).toBeVisible();
-	await expect(app.metadata.section('enum')).toBeVisible();
-	await expect(app.metadata.section('float')).toBeVisible();
-	await expect(app.metadata.section('integer')).toBeVisible();
-	await expect(app.metadata.section('string')).toBeVisible();
-	await expect(app.metadata.section('location')).toBeVisible();
-	await expect(app.metadata.section('sidecar')).toBeVisible();
-	await expect(app.metadata.section('surface')).toBeVisible();
+	await expect(app.metadata.section('crop', 'boundingbox')).toBeVisible();
+	await expect(app.metadata.section('bool', 'boolean')).toBeVisible();
+	await expect(app.metadata.section('date', 'date')).toBeVisible();
+	await expect(app.metadata.section('enum', 'enum')).toBeVisible();
+	await expect(app.metadata.section('float', 'float')).toBeVisible();
+	await expect(app.metadata.section('integer', 'integer')).toBeVisible();
+	await expect(app.metadata.section('string', 'string')).toBeVisible();
+	await expect(app.metadata.section('location', 'location')).toBeVisible();
+	await expect(app.metadata.section('sidecar', 'file')).toBeVisible();
+	await expect(app.metadata.section('surface', 'surface')).toBeVisible();
 	await expect(app.metadata.section('Ouverture')).not.toBeVisible();
 	await expect(app.metadata.section('Focale')).not.toBeVisible();
 	await expect(app.metadata.section("Vitesse d'obturation")).not.toBeVisible();
