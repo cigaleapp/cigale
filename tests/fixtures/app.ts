@@ -74,6 +74,11 @@ export class AppFixture {
 				}
 				await page.keyboard.up('ControlOrMeta');
 			},
+			async isSelected(specifier: GalleryCardSpecifier) {
+				return (
+					(await galleryCard(page, specifier).getAttribute('data-selected')) === 'true'
+				);
+			},
 			/** Select cards. Clears any previous selection. Use continueSelecting to select without clearing */
 			async select(...specifiers: GalleryCardSpecifier[]) {
 				const [first, ...rest] = specifiers;

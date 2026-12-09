@@ -135,6 +135,7 @@
 	class:loading
 	class:stacked
 	data-selectable={selectable ? '' : undefined}
+	data-selected={selected}
 	data-id={id}
 	aria-label={title}
 	use:tooltip={tooltipText}
