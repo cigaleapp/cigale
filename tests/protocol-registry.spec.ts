@@ -14,7 +14,7 @@ import { goToProtocolManagement, importPhotos, mockUrl, newSession } from './uti
 
 const REGISTRY_URLS = [
 	'http://localhost:3000/registry.json',
-	...(process.env.PROTOCOL_REGISTRY_URLS || '').split(','),
+	...(process.env.PROTOCOL_REGISTRY_URLS || '').split(',').filter(Boolean),
 	'https://cigale-protocols-biodimedia-data-terra.ai.meso.umontpellier.fr/registry.json',
 ];
 

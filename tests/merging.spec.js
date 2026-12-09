@@ -165,9 +165,7 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 
 	// Set identification_difficulty on one of the observations
 	await page.getByRole('article', { name: 'cyan' }).click();
-	// XXX: seems like "é" doesnt really work in a regexp?
-	await app.metadata.combobox(/Difficult. d'?identification/).scrollIntoViewIfNeeded();
-	await app.metadata.selectInCombobox(/Difficult. d'?identification/, 'Moyenne');
+	await app.metadata.radio(/Difficulté d'?identification/, 'Moyenne').check({ force: true });
 	await page.getByRole('article', { name: 'cyan' }).click();
 
 	// Select multiple observations
@@ -310,18 +308,46 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 	`);
 	await expect(app.metadata.section('Statut de conservation')).toMatchAriaSnapshot(`
 	  - text: Statut de conservation
-	  - combobox "Statut de conservation"
 	  - button "Supprimer cette valeur" [disabled]:
 	    - img
 	  - paragraph: Statut de conservation IUCN de l'espèce
+	  - radiogroup:
+	    - radio "CR En danger critique d’extinction (“Critically Endangered”)"
+	    - text: CR
+	    - paragraph: En danger critique d’extinction (“Critically Endangered”)
+	    - radio "EN En danger (“Endangered”)"
+	    - text: EN
+	    - paragraph: En danger (“Endangered”)
+	    - radio "EW Éteint à l’état sauvage (“Extinct in the Wild”)"
+	    - text: EW
+	    - paragraph: Éteint à l’état sauvage (“Extinct in the Wild”)
+	    - radio "EX Éteint (“Extinct”)"
+	    - text: EX
+	    - paragraph: Éteint (“Extinct”)
+	    - radio "LC Préoccupation mineure (“Least Concern”)"
+	    - text: LC
+	    - paragraph: Préoccupation mineure (“Least Concern”)
+	    - radio "NT Quasi menacé (“Near Threatened”)"
+	    - text: NT
+	    - paragraph: Quasi menacé (“Near Threatened”)
+	    - radio "VU Vulnérable (“Vulnerable”)"
+	    - text: VU
+	    - paragraph: Vulnérable (“Vulnerable”)
 	`);
-	// XXX: seems like "é" doesnt really work in a regexp?
-	await expect(app.metadata.section(/Difficult. d'?identification/)).toMatchAriaSnapshot(`
+	await expect(app.metadata.section(/Difficulté d'?identification/)).toMatchAriaSnapshot(`
 	  - text: Difficulté didentification
-	  - combobox "Difficulté didentification": Moyenne
 	  - button "Supprimer cette valeur":
 	    - img
 	  - paragraph: Niveau de difficulté pour identifier l'espèce
+	  - radiogroup:
+	    - radio "Facile"
+	    - text: Facile
+	    - radio "Difficile"
+	    - text: Difficile
+	    - radio "Moyenne" [checked]
+	    - text: Moyenne
+	    - radio "Très difficile"
+	    - text: Très difficile
 	`);
 	await expect(app.metadata.textbox('Sensibilité')).toMatchAriaSnapshot(`
 	  - textbox "Sensibilité": "1600"
