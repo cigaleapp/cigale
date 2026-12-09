@@ -97,7 +97,7 @@ export async function forEachTest(
 		}, baseURL).catch((err) => {
 			_test.abort(`Web server does not respond: ${err}`);
 		});
-	}, ms('30s'));
+	}, ms('10s'));
 
 	try {
 		if (!info.tags.includes('@blank')) {
