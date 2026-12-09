@@ -12,7 +12,7 @@ import { FrenchArthro, SmallCollemboles } from './modules/irit.js';
 import { IUCN } from './modules/iucn.js';
 import { JessicaJoachim } from './modules/jj.js';
 import { startServer } from './server/server.js';
-import { Arthropods, Springtails } from './specializations/arthropods.js';
+import { Arthropods, Lepidoptera, Springtails } from './specializations/arthropods.js';
 import { Bees } from './specializations/bees.js';
 import { Birds } from './specializations/birds.js';
 
@@ -57,7 +57,13 @@ export async function generate() {
 				new AndrenaMorphogroups(),
 				new GBIFOldBackboneIDs(),
 			],
-			specializations: [new Birds(), new Arthropods(), new Springtails(), new Bees()],
+			specializations: [
+				new Birds(),
+				new Arthropods(),
+				new Springtails(),
+				new Bees(),
+				new Lepidoptera(),
+			],
 		},
 	});
 }
