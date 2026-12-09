@@ -359,7 +359,7 @@ export class AppFixture {
 
 	path = {
 		wait: async (route: Parameters<typeof waitForRoute>[1]) => waitForRoute(this.page, route),
-		async go(this: AppFixture, path: import('$app/types').ResolvedPathname) {
+		go: async (path: import('$app/types').ResolvedPathname) => {
 			await this.page.goto(basePath(path));
 		},
 	};

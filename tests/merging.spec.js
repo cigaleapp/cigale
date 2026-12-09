@@ -165,8 +165,9 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 
 	// Set identification_difficulty on one of the observations
 	await page.getByRole('article', { name: 'cyan' }).click();
-	await app.metadata.combobox(/Difficulté d'?identification/).scrollIntoViewIfNeeded();
-	await app.metadata.selectInCombobox(/Difficulté d'?identification/, 'Moyenne');
+	// XXX: seems like "é" doesnt really work in a regexp?
+	await app.metadata.combobox(/Difficult. d'?identification/).scrollIntoViewIfNeeded();
+	await app.metadata.selectInCombobox(/Difficult. d'?identification/, 'Moyenne');
 	await page.getByRole('article', { name: 'cyan' }).click();
 
 	// Select multiple observations
@@ -314,7 +315,8 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 	    - img
 	  - paragraph: Statut de conservation IUCN de l'espèce
 	`);
-	await expect(app.metadata.section(/Difficulté d'?identification/)).toMatchAriaSnapshot(`
+	// XXX: seems like "é" doesnt really work in a regexp?
+	await expect(app.metadata.section(/Difficult. d'?identification/)).toMatchAriaSnapshot(`
 	  - text: Difficulté didentification
 	  - combobox "Difficulté didentification": Moyenne
 	  - button "Supprimer cette valeur":

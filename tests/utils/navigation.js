@@ -145,7 +145,7 @@ export async function waitForRoute(page, route) {
 	if (groupFragment.test(path)) {
 		path = path
 			.split('/')
-			.filter((part) => !/\(.+\)/.test(part))
+			.filter((part) => !groupFragment.test(part))
 			.join('/');
 	}
 

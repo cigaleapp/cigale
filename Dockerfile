@@ -10,7 +10,7 @@ WORKDIR /home/static
 COPY public/ .
 
 # Serve index.html for not-found requests (SPA routing)
-RUN printf 'E404:/index.html\n' > httpd.conf
+RUN printf 'E404:index.html\n' > httpd.conf
 
 # Run BusyBox httpd
 CMD ["busybox", "httpd", "-f", "-v", "-p", "3000", "-c", "httpd.conf"]

@@ -1,5 +1,7 @@
 import { ms } from 'convert';
 
+import { assert } from '#e2e/assertions.js';
+
 import {
 	chooseInDropdown,
 	confirmDeletionModal,
@@ -40,7 +42,10 @@ export async function newSession(page, { name, protocol, models, goto = 'import'
 		.getByRole('menuitem', { name: protocol ?? 'Collemboles (exemple)' })
 		.click();
 
-	await waitForRoute(page, '/(app)/sessions/[id]');
+	// XXX: doesnt work on webkit sometimes, the url doesnt change even though it navigates...
+	// await waitForRoute(page, '/(app)/sessions/[id]');
+
+	await assert(page.getByTestId('session-details-page')).toBeVisible();
 
 	if (name) {
 		const textbox = page.getByRole('textbox', {

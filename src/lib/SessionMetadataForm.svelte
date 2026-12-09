@@ -50,7 +50,8 @@
 
 {#if protocol}
 	{#if metadataDefs.length === 0}
-		<div class="empty">
+		<div class="empty"
+		>
 			<Logo variant="empty" />
 			Aucune métadonnée à renseigner
 		</div>
