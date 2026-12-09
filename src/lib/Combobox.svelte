@@ -13,25 +13,25 @@
 	export type Props<I extends Item, V extends Item['key']> = {
 		preloadedItems?: I[] | undefined;
 		/** When empty, show these suggestions. Yield keys */
-		suggestions?: () => AsyncIterable<string>;
+		suggestions?: () => AsyncIterable<string> | undefined;
 		/** When not set, will search through preloadedItems. */
 		// eslint-disable-next-line no-unused-vars
-		loadItem?: (key: string) => Promise<I | undefined>;
+		loadItem?: (key: string) => Promise<I | undefined> | undefined;
 		value: V | undefined;
 		/** Used when multiple=true. **NOT BINDABLE** (at least for now) */
-		values?: V[];
-		multiple?: boolean;
+		values?: V[] | undefined;
+		multiple?: boolean | undefined;
 		// eslint-disable-next-line no-unused-vars
 		onValueChange?: (newValue: V, newValues: V[]) => Promise<void>;
 		// eslint-disable-next-line no-unused-vars
-		searcher?: (search: string) => AsyncIterable<I>;
+		searcher?: (search: string) => AsyncIterable<I> | undefined;
 		// eslint-disable-next-line no-unused-vars
-		sorter?: (a: I, b: I) => number;
+		sorter?: (a: I, b: I) => number | undefined;
 		'viewport-testid'?: PlaywrightTestId;
 		itemExtraContent?: Snippet<[NoInfer<I>, { selected: boolean }]> | undefined;
-		id?: string;
+		id?: string | undefined;
 		// eslint-disable-next-line no-unused-vars
-		focuser?: (action: 'focus' | 'blur' | 'toggle') => void;
+		focuser?: (action: 'focus' | 'blur' | 'toggle') => void | undefined;
 		// highlight: Snippet<[I, I[]]>;
 		details: Snippet<
 			[
@@ -48,7 +48,7 @@
 				},
 			]
 		>;
-		open?: boolean;
+		open?: boolean | undefined;
 	};
 
 	export type SubcomponentProps<I extends Item, V extends I['key']> = Omit<
