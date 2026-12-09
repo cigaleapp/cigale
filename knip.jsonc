@@ -37,6 +37,7 @@
 				"caniuse-lite",
 				"@electron-forge/publisher-github",
 				"@arkenv/core",
+				"odt2html",
 			],
 			"ignoreUnresolved": ["#lib/../../bun.lock?raw", "./graphql-env.js"],
 			"ignoreBinaries": ["uv"],
