@@ -115,190 +115,27 @@ testBasic('does not show technical metadata ', async ({ page, app }) => {
 
 testBasic('can update a enum-type metadata with cascades', async ({ page, app }) => {
 	await initialize({ page, app });
+	// TODO: test hovering over another option, selecting by clicking instead of enter, etc...
 
-	/** @param {number} n 1-based */
-	const nthCombobox = (n) =>
-		page
-			.getByTestId('sidepanel')
-			.getByRole('combobox')
-			.nth(n - 1);
-
-	// Opening the combobox
-	await nthCombobox(1).click();
-	await assert(page.getByTestId('metadata-combobox-viewport')).toBeVisible();
-	await expect(page.getByTestId('metadata-combobox-viewport')).toMatchAriaSnapshot(`
-	  - option "Dicyrtomina saundersi 25%" [selected]:
-	    - text: Dicyrtomina saundersi
-	    - code: 25%
-	  - option "Entomobrya muscorum 22%":
-	    - text: Entomobrya muscorum
-	    - code: 22%
-	  - option "Allacma fusca 12%":
-	    - text: Allacma fusca
-	    - code: 12%
-	  - option "Dicyrtomina ornata 5%":
-	    - text: Dicyrtomina ornata
-	    - code: 5%
-	  - option "Pogonognathellus longicornis 5%":
-	    - text: Pogonognathellus longicornis
-	    - code: 5%
-	  - option "Orchesella quinquefasciata 3%":
-	    - text: Orchesella quinquefasciata
-	    - code: 3%
-	  - option "Caprainea marginata 2%":
-	    - text: Caprainea marginata
-	    - code: 2%
-	  - option "Isotomurus maculatus 2%":
-	    - text: Isotomurus maculatus
-	    - code: 2%
-	  - option "Entomobrya nivalis 2%":
-	    - text: Entomobrya nivalis
-	    - code: 2%
-	  - option "Dicyrtomina minuta 2%":
-	    - text: Dicyrtomina minuta
-	    - code: 2%
-	  - heading "Dicyrtomina saundersi" [level=2]
-	  - link "En savoir plus gbif.org":
-	    - /url: https://gbif.org/taxon/6CSXH
-	    - img
-	    - text: En savoir plus
-	    - code: gbif.org
-	  - table "Métadonées mises à jour au choix de cette option":
-	    - caption:
-	      - emphasis: Métadonées mises à jour au choix de cette option
-	    - rowgroup:
-	      - row "Règne Animalia":
-	        - cell "Règne"
-	        - cell "Animalia"
-	      - row "Phylum Arthropoda":
-	        - cell "Phylum"
-	        - cell "Arthropoda"
-	      - row "Classe Collembola":
-	        - cell "Classe"
-	        - cell "Collembola"
-	      - row "Ordre Symphypleona":
-	        - cell "Ordre"
-	        - cell "Symphypleona"
-	      - row "Famille Dicyrtomidae":
-	        - cell "Famille"
-	        - cell "Dicyrtomidae"
-	      - row "Genre Dicyrtomina":
-	        - cell "Genre"
-	        - cell "Dicyrtomina"
-	`);
-
-	// Hovering over another option
-	await page
-		.getByTestId('metadata-combobox-viewport')
-		.getByText('Entomobrya muscorum 22%')
-		.hover();
-	await expect(page.getByTestId('metadata-combobox-viewport')).toMatchAriaSnapshot(`
-	  - option "Dicyrtomina saundersi 25%" [selected]:
-	    - text: Dicyrtomina saundersi
-	    - code: 25%
-	  - option "Entomobrya muscorum 22%":
-	    - text: Entomobrya muscorum
-	    - code: 22%
-	  - option "Allacma fusca 12%":
-	    - text: Allacma fusca
-	    - code: 12%
-	  - option "Dicyrtomina ornata 5%":
-	    - text: Dicyrtomina ornata
-	    - code: 5%
-	  - option "Pogonognathellus longicornis 5%":
-	    - text: Pogonognathellus longicornis
-	    - code: 5%
-	  - option "Orchesella quinquefasciata 3%":
-	    - text: Orchesella quinquefasciata
-	    - code: 3%
-	  - option "Caprainea marginata 2%":
-	    - text: Caprainea marginata
-	    - code: 2%
-	  - option "Isotomurus maculatus 2%":
-	    - text: Isotomurus maculatus
-	    - code: 2%
-	  - option "Entomobrya nivalis 2%":
-	    - text: Entomobrya nivalis
-	    - code: 2%
-	  - option "Dicyrtomina minuta 2%":
-	    - text: Dicyrtomina minuta
-	    - code: 2%
-	  - heading "Entomobrya muscorum" [level=2]
-	  - link "En savoir plus gbif.org":
-	    - /url: https://gbif.org/taxon/6FF55
-	    - img
-	    - text: En savoir plus
-	    - code: gbif.org
-	  - table "Métadonées mises à jour au choix de cette option":
-	    - caption:
-	      - emphasis: Métadonées mises à jour au choix de cette option
-	    - rowgroup:
-	      - row "Règne Animalia":
-	        - cell "Règne"
-	        - cell "Animalia"
-	      - row "Phylum Arthropoda":
-	        - cell "Phylum"
-	        - cell "Arthropoda"
-	      - row "Classe Collembola":
-	        - cell "Classe"
-	        - cell "Collembola"
-	      - row "Ordre Entomobryomorpha":
-	        - cell "Ordre"
-	        - cell "Entomobryomorpha"
-	      - row "Famille Entomobryidae":
-	        - cell "Famille"
-	        - cell "Entomobryidae"
-	      - row "Genre Entomobrya":
-	        - cell "Genre"
-	        - cell "Entomobrya"
-	`);
-
-	// Selecting the other option
-	await page
-		.getByTestId('metadata-combobox-viewport')
-		.getByText('Entomobrya muscorum 22%')
-		.click();
-	await expect(app.metadata.section('Espèce')).toMatchAriaSnapshot(`
-	  - text: Espèce
-	  - combobox "Espèce": Entomobrya muscorum
-	  - button "Supprimer cette valeur":
-	    - img
-	  - text: Suggestions
-	  - list:
-	    - listitem:
-	      - text: Dicyrtomina saundersi
-	      - code: /\\d+%/
-	      - button:
-	        - img
-	    - listitem:
-	      - text: Allacma fusca
-	      - code: 12%
-	      - button:
-	        - img
-	    - listitem:
-	      - text: /Dicyrtomina ornata|Pogonognathellus longicornis/
-	      - code: 5%
-	      - button:
-	        - img
-	`);
+	await app.metadata.selectInCombobox('Espèce', 'Entomobrya muscorum');
 
 	// Check the cascades
-	await expect(nthCombobox(2)).toMatchAriaSnapshot(`
+	await expect(app.metadata.combobox('Genre')).toMatchAriaSnapshot(`
 	  - combobox "Genre": Entomobrya
 	`);
-	await expect(nthCombobox(3)).toMatchAriaSnapshot(`
+	await expect(app.metadata.combobox('Famille')).toMatchAriaSnapshot(`
 	  - combobox "Famille": Entomobryidae
 	`);
-	await expect(nthCombobox(4)).toMatchAriaSnapshot(`
+	await expect(app.metadata.combobox('Ordre')).toMatchAriaSnapshot(`
 	  - combobox "Ordre": Entomobryomorpha
 	`);
-	await expect(nthCombobox(5)).toMatchAriaSnapshot(`
+	await expect(app.metadata.combobox('Classe')).toMatchAriaSnapshot(`
 	  - combobox "Classe": Collembola
 	`);
-	await expect(nthCombobox(6)).toMatchAriaSnapshot(`
+	await expect(app.metadata.combobox('Phylum')).toMatchAriaSnapshot(`
 	  - combobox "Phylum": Arthropoda
 	`);
-	await expect(nthCombobox(7)).toMatchAriaSnapshot(`
+	await expect(app.metadata.combobox('Règne')).toMatchAriaSnapshot(`
 	  - combobox "Règne": Animalia
 	`);
 

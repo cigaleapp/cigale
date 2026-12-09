@@ -241,35 +241,39 @@
 		// Gather all other before-timer capture inferences
 		for (const metadata of beforeTimerInferences) {
 			freezeFloatingMessage('Collecte', metadata.label);
-			switch (metadata.type) {
-				case 'file':
-					continue;
-				case 'date': {
-					await storeMetadataValue({
-						db: databaseHandle(),
-						type: 'date',
-						value: new Date(),
-						metadataId: metadata.id,
-						sessionId: uiState.currentSessionId!,
-						subjectId: uiState.currentSessionId!,
-					});
-					break;
-				}
-				case 'location': {
-					const position = await getCurrentLocation();
-					if (!position) return;
+			try {
+				switch (metadata.type) {
+					case 'file':
+						continue;
+					case 'date': {
+						await storeMetadataValue({
+							db: databaseHandle(),
+							type: 'date',
+							value: new Date(),
+							metadataId: metadata.id,
+							sessionId: uiState.currentSessionId!,
+							subjectId: uiState.currentSessionId!,
+						});
+						break;
+					}
+					case 'location': {
+						const position = await getCurrentLocation();
+						if (!position) return;
 
-					await storeMetadataValue({
-						db: databaseHandle(),
-						type: 'location',
-						confidence: geolocationAccuracyToConfidence(position.accuracy),
-						value: position,
-						metadataId: metadata.id,
-						sessionId: uiState.currentSessionId!,
-						subjectId: uiState.currentSessionId!,
-					});
-					break;
+						await storeMetadataValue({
+							db: databaseHandle(),
+							type: 'location',
+							confidence: geolocationAccuracyToConfidence(position.accuracy),
+							value: position,
+							metadataId: metadata.id,
+							sessionId: uiState.currentSessionId!,
+							subjectId: uiState.currentSessionId!,
+						});
+						break;
+					}
 				}
+			} catch (error) {
+				console.error(`Cannot infer ${metadata.id} via ${selector} capture`, error);
 			}
 		}
 

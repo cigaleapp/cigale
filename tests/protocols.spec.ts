@@ -57,7 +57,7 @@ async function setup(
 	});
 
 	await mockUrl(page, context, protocol.source! as string, {
-		text: readFileSync(
+		body: readFileSync(
 			'protocols/examples/springtails.cigaleprotocol.yaml' as RealPaths.Protocols
 		).toString('utf8'),
 	});
