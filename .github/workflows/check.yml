@@ -3,15 +3,13 @@ name: Checks
 on:
   pull_request:
     types:
-      [
-        opened,
-        synchronize,
-        closed,
-        converted_to_draft,
-        ready_for_review,
-        unlabeled,
-        labeled,
-      ]
+      - opened
+      - synchronize
+      - closed
+      - converted_to_draft
+      - ready_for_review
+      - unlabeled
+      - labeled
   push:
     branches: [main]
 
@@ -88,7 +86,7 @@ jobs:
         run: bun clutter --reporter github-actions
 
   build:
-    name: Build (production)
+    name: Build (regular)
     uses: ./.github/workflows/build.yml
     with:
       base-path: ""
@@ -102,14 +100,6 @@ jobs:
       debug: false
       base-path: /cigale
       github-pages: true
-
-  build-pr-preview:
-    if: github.event_name == 'pull_request'
-    name: Build (PR Preview)
-    uses: ./.github/workflows/build.yml
-    with:
-      debug: ${{ contains(github.event.pull_request.labels.*.name, 'unminified-preview') }}
-      base-path: /pr-${{ github.event.pull_request.number }}
 
   test:
     needs: lint
@@ -168,12 +158,12 @@ jobs:
 
   preview:
     if: github.event_name == 'pull_request' && !failure() && !cancelled()
-    needs: [build-pr-preview, build]
+    needs: [build]
     name: PR Preview
     uses: ./.github/workflows/preview.yml
     secrets: inherit
     with:
-      artifact-web: ${{ needs.build-pr-preview.outputs.artifact }}
+      artifact-web: ${{ needs.build.outputs.artifact }}
       artifact-apk: ${{ needs.build.outputs.artifact }}
 
   deploy:

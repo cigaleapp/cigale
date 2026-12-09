@@ -208,5 +208,8 @@ export async function waitForRoute(page, route) {
  * @returns
  */
 export function basePath(route) {
-	return new URL(process.env.APP_URL || 'http://localhost:5173').pathname + (route || '');
+	return (
+		new URL(process.env.APP_URL || 'http://localhost:5173').pathname.replace(/\/$/, '') +
+		(route || '')
+	);
 }

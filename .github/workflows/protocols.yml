@@ -131,6 +131,9 @@ jobs:
         with:
           context: .
           file: protocols-server/Dockerfile
+          # The root .dockerignore only re-includes the built website for the
+          # main image; this build uses protocols-server/Dockerfile.dockerignore,
+          # which buildx auto-loads when the Dockerfile is loaded from a context.
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
