@@ -1,16 +1,10 @@
-FROM busybox:1.38
+FROM joseluisq/static-web-server:2-alpine
 
-# Create a non-root user to own the files and run our server
-RUN adduser -D static
-USER static
-WORKDIR /home/static
-
-# Copy the static website
+# Copy the static website (chown for the image's rootless `sws` user)
 # Use the .dockerignore file to control what ends up inside the image!
-COPY public/ .
+COPY --chown=sws:sws public/ /public
 
-# Serve index.html for not-found requests (SPA routing)
-RUN printf 'E404:index.html\n' > httpd.conf
-
-# Run BusyBox httpd
-CMD ["busybox", "httpd", "-f", "-v", "-p", "3000", "-c", "httpd.conf"]
+# Serve the site with SPA fallback: requests for paths that don't exist
+# (e.g. /sessions) get index.html served with a 200 status code.
+EXPOSE 3000
+CMD ["static-web-server", "--host", "0.0.0.0", "--port", "3000", "--root", "/public", "--page-fallback", "/public/index.html"]
