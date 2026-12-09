@@ -88,7 +88,7 @@ export async function forEachTest(
 		await defineNavigatorProperties(page, { deviceMemory: Number.parseInt(deviceMemory) });
 	}
 
-	setInterval(() => {
+	const interval = setInterval(() => {
 		// Fail test immediately if webServer has gone down
 		page.evaluate(async (baseURL) => {
 			fetch(baseURL, { method: 'HEAD' }).then(async (r) => {
@@ -99,13 +99,17 @@ export async function forEachTest(
 		});
 	}, ms('30s'));
 
-	if (!info.tags.includes('@blank')) {
-		await page.goto('./');
-		await mockOPFSOnWebWorkers(page);
-		await app.db.ready();
-	}
+	try {
+		if (!info.tags.includes('@blank')) {
+			await page.goto('./');
+			await mockOPFSOnWebWorkers(page);
+			await app.db.ready();
+		}
 
-	await use();
+		await use();
+	} finally {
+		clearInterval(interval);
+	}
 
 	if (info.status !== info.expectedStatus) {
 		info.attach('database snapshot', {
