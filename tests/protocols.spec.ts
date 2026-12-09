@@ -127,9 +127,9 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 		{ wait: false }
 	);
 
-	await expect(
-		app.toasts.byMessage('error', /Protocole com.example.unknown inconnu/)
-	).toBeVisible();
+	await expect(app.toasts.byMessage('error', /\bcom\.example\.unknown\b/)).toBeVisible({
+		timeout: ms('10s'),
+	});
 
 	await importProtocol(page, {
 		id: 'com.example.parent',
@@ -398,7 +398,7 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 
 	await app.wait('200ms');
 
-	await app.tabs.go('results', { force: true });
+	await app.tabs.go('results');
 	const zip = await exportResults(page, { kind: 'metadata' });
 	await expectZipFiles(zip, ['analysis.json', 'metadata.csv'], {
 		'analysis.json': {

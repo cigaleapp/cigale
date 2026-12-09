@@ -91,9 +91,10 @@ export async function exportResults(
 		// for the button to be "visible" resolves immediately — wait for the dialog
 		// to actually be open instead.
 		const validationErrors = modal(page, { title: 'Métadonnées incorrectes' });
+		const bypassButton = validationErrors.getByRole('button', { name: 'Exporter quand même' });
 		await page.waitForTimeout(ms('500ms'));
-		if (await validationErrors.isVisible()) {
-			await validationErrors.getByRole('button', { name: 'Exporter quand même' }).click();
+		if (await bypassButton.isVisible()) {
+			await bypassButton.click();
 		}
 	});
 
