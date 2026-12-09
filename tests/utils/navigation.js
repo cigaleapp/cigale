@@ -93,7 +93,7 @@ export async function goToTab(
 ) {
 	const tab = appNavTabs(language)[tabName];
 	if (force) {
-		await page.goto(`${process.env.BASE_PATH || ''}${tab.route}`);
+		await page.goto(basePath(tab.route));
 	} else {
 		await getTab(page, tabName).click();
 	}
@@ -135,7 +135,7 @@ export function getTab(page, tabName, language = 'fr') {
  */
 export async function waitForRoute(page, route) {
 	/** @type {string | RegExp} */
-	let path = `${process.env.BASE_PATH || ''}${route}`;
+	let path = basePath(route);
 
 	// (app), etc
 	const groupFragment = /\(.+\)/;
@@ -201,4 +201,12 @@ export async function waitForRoute(page, route) {
 			}
 		)
 		.toBe(true);
+}
+
+/**
+ * @param {`/${string}`} [route] append
+ * @returns
+ */
+export function basePath(route) {
+	return new URL(process.env.APP_URL || 'http://localhost:5173').pathname + (route || '');
 }

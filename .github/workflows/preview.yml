@@ -16,6 +16,10 @@ on:
         required: true
         type: string
         description: The build artifact name to use for the Android preview APK (output from the build workflow)
+    outputs:
+      url:
+        description: URL where the PR preview has been deployed
+        value: ${{ jobs.upload.outputs.url }}
     secrets:
       DEV_DEPLOYMENTS_HOST_KEY:
         required: true

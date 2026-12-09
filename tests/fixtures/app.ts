@@ -10,6 +10,7 @@ import type { Toast } from '#lib/toasts.svelte.js';
 import { ms } from 'convert';
 
 import {
+	basePath,
 	confirmDeletionModal,
 	DontWait,
 	galleryCard,
@@ -166,7 +167,7 @@ export class AppFixture {
 				/** The session's name */
 				session?: string | undefined;
 				/** Remove namespace from metadata id (keys of returned object). By default, removes namespaces from ALL protocols */
-				protocolId?: string | null | undefined; 
+				protocolId?: string | null | undefined;
 			}) => {
 				let object:
 					undefined | IDBDatabaseType['Image' | 'Observation' | 'Session']['value'];
@@ -359,8 +360,7 @@ export class AppFixture {
 	path = {
 		wait: async (route: Parameters<typeof waitForRoute>[1]) => waitForRoute(this.page, route),
 		async go(this: AppFixture, path: import('$app/types').ResolvedPathname) {
-			const fullPath = (process.env.BASE_PATH || '') + path;
-			await this.page.goto(fullPath);
+			await this.page.goto(basePath(path));
 		},
 	};
 

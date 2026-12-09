@@ -7,14 +7,16 @@ import { goToProtocolManagement, importPhotos, mockUrl, newSession } from './uti
 
 /**
  * In dev mode (localhost), the app adds `http://localhost:3000/registry.json`
- * as a protocol registry. This spec mocks that registry (and the default
- * one) so the tests do not depend on what is actually served on port 3000
+ * as a protocol registry. This spec mocks that registry (and all the prod ones)
+ * so the tests do not depend on what is actually served on port 3000
  * nor on any remote registry.
  */
 
-const LOCAL_REGISTRY_URL = 'http://localhost:3000/registry.json';
-const DEFAULT_REGISTRY_URL =
-	'https://cigale-protocols-biodimedia-data-terra.ai.meso.umontpellier.fr/registry.json';
+const REGISTRY_URLS = [
+	'http://localhost:3000/registry.json',
+	...(process.env.PROTOCOL_REGISTRY_URLS || '').split(','),
+	'https://cigale-protocols-biodimedia-data-terra.ai.meso.umontpellier.fr/registry.json',
+];
 
 const baseProtocol = {
 	id: 'com.e2e.base',
@@ -208,8 +210,7 @@ async function mockProtocolRegistry(page: Page, context: BrowserContext) {
 	// fixture so that dependency lookups in the worker (e.g. `com.e2e.base`)
 	// resolve to the mocked protocol files.
 	const fixture = registryFixture();
-	await mockUrl(page, context, DEFAULT_REGISTRY_URL, { json: fixture });
-	await mockUrl(page, context, LOCAL_REGISTRY_URL, { json: fixture });
+	await mockUrl(page, context, REGISTRY_URLS, { json: fixture });
 	await mockUrl(page, context, 'http://localhost:3000/e2e/base.cigaleprotocol.json', {
 		json: baseProtocol,
 	});

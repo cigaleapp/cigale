@@ -122,7 +122,7 @@ export default defineConfig({
 	use: {
 		/* Base URL to use in actions like `await page.goto('/')`. */
 		baseURL: dependsOnTarget({
-			live: process.env.BASE_URL,
+			live: process.env.APP_URL,
 			dev: 'http://localhost:5173',
 			built: 'http://localhost:4173',
 		}),
@@ -151,7 +151,7 @@ export default defineConfig({
 
 	/* Configure projects for major browsers */
 	projects: dependsOnTarget({
-		live: [setup, chromium],
+		live: [setup, chromium, webkit],
 		dev: [setup, chromium, firefox, webkit],
 		built: [setup, chromium, webkit],
 	}),
@@ -248,7 +248,7 @@ function pleyeReporter() {
  * @returns {L | D | B}
  */
 function dependsOnTarget({ live, dev, built }) {
-	if (process.env.BASE_URL) return live;
+	if (process.env.APP_URL) return live;
 	if (process.env.CI) return built;
 	return dev;
 }
