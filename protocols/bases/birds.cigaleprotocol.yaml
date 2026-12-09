@@ -58,6 +58,7 @@ metadata:
     description: ''
     mergeMethod: max
     groupable: true
+    presentation: dropdown
     externalOptions:
       - at: http://localhost:3000/options/birds/species.jsonl
         format: json-lines
@@ -103,6 +104,7 @@ metadata:
     description: ''
     mergeMethod: max
     groupable: true
+    presentation: dropdown
     externalOptions:
       - at: http://localhost:3000/options/birds/kingdom.jsonl
         format: json-lines
@@ -115,6 +117,7 @@ metadata:
     description: ''
     mergeMethod: max
     groupable: true
+    presentation: dropdown
     externalOptions:
       - at: http://localhost:3000/options/birds/phylum.jsonl
         format: json-lines
@@ -127,6 +130,7 @@ metadata:
     description: ''
     mergeMethod: max
     groupable: true
+    presentation: dropdown
     externalOptions:
       - at: http://localhost:3000/options/birds/class.jsonl
         format: json-lines
@@ -139,6 +143,7 @@ metadata:
     description: ''
     mergeMethod: max
     groupable: true
+    presentation: dropdown
     externalOptions:
       - at: http://localhost:3000/options/birds/order.jsonl
         format: json-lines
@@ -151,6 +156,7 @@ metadata:
     description: ''
     mergeMethod: max
     groupable: true
+    presentation: dropdown
     externalOptions:
       - at: http://localhost:3000/options/birds/family.jsonl
         format: json-lines
@@ -163,6 +169,7 @@ metadata:
     description: ''
     mergeMethod: max
     groupable: true
+    presentation: dropdown
     externalOptions:
       - at: http://localhost:3000/options/birds/genus.jsonl
         format: json-lines
