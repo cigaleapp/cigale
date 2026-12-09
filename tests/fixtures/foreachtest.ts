@@ -1,35 +1,43 @@
 import { mkdir, rm } from 'node:fs/promises';
-import type { AllFixtures } from '#e2e/fixtures.ts';
+import type { PlaywrightWorkerArgs, TestInfo } from '@playwright/test';
 import type { PredownloadedModel } from '#e2e/utils/index.js';
-import type { ExportedProtocol } from '#lib/schemas/protocols.js';
 
-import { type PlaywrightWorkerArgs, type TestInfo } from '@playwright/test';
+import { test as _test } from '@playwright/test';
+import { ms } from 'convert';
 
 import { parseNavigatorDefineAnnotations } from '#e2e/annotations.js';
+import { type AllFixtures } from '#e2e/fixtures.ts';
 import {
 	defineNavigatorProperties,
 	dumpDatabase,
 	loadPredownloadedModels,
 	mockPredownloadedModels,
-	mockProtocolSourceURL,
 } from '#e2e/utils/index.js';
 import { mockOPFSOnWebWorkers, restoreOPFSState } from '#e2e/utils/opfs.ts';
-
-import _fullProtocol from '../../examples/arthropods.cigaleprotocol.json' with { type: 'json' };
-import lightProtocol from '../../examples/arthropods.light.cigaleprotocol.json' with { type: 'json' };
-
-const fullProtocol = _fullProtocol as (typeof ExportedProtocol)['inferIn'];
 
 let preloadedModels: PredownloadedModel[] = [];
 
 export async function forEachTest(
-	{ page, context, browserName, app, opfsState }: AllFixtures,
+	{ page, context, browserName, app, opfsState, baseURL }: AllFixtures,
 	use: () => Promise<void>,
 	info: TestInfo
 ) {
+	if (!baseURL) throw new Error('baseURL not set, set it in playwright config');
+
+	setInterval(() => {
+		// Fail test immediately if webServer has gone down
+		page.evaluate(async (baseURL) => {
+			fetch(baseURL).then(async (r) => {
+				if (!r.ok) throw new Error(await r.text().catch(() => '(no body)'));
+			});
+		}, baseURL).catch((err) => {
+			_test.abort(`Web server does not respond: ${err}`);
+		});
+	}, ms('5s'));
+
 	if (browserName === 'chromium') {
 		await context.grantPermissions(['local-network-access'], {
-			origin: 'http://localhost:5173',
+			origin: new URL(baseURL).origin,
 		});
 	}
 
@@ -74,17 +82,6 @@ export async function forEachTest(
 
 	await rm('./tests/results', { recursive: true, force: true });
 	await mkdir('./tests/results', { recursive: true });
-
-	if (!info.tags.includes('@real-protocol')) {
-		// @ts-expect-error we don't support non-string protocol source values for now
-		await mockProtocolSourceURL(page, context, fullProtocol.source, {
-			json: lightProtocol,
-		});
-
-		await mockProtocolSourceURL(page, context, lightProtocol.source, {
-			json: lightProtocol,
-		});
-	}
 
 	await mockPredownloadedModels(page, context, preloadedModels);
 

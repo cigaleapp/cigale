@@ -123,8 +123,6 @@ testBasic('can update a enum-type metadata with cascades', async ({ page, app })
 			.getByRole('combobox')
 			.nth(n - 1);
 
-	// If we do it too early the combobox doesnt open?
-	await app.wait('500ms');
 	// Opening the combobox
 	await nthCombobox(1).click();
 	await assert(page.getByTestId('metadata-combobox-viewport')).toBeVisible();
