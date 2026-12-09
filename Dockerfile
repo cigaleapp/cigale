@@ -1,4 +1,4 @@
-FROM joseluisq/static-web-server:2-alpine
+FROM joseluisq/static-web-server:2.44.3-alpine
 
 # Copy the static website (chown for the image's rootless `sws` user)
 # Use the .dockerignore file to control what ends up inside the image!

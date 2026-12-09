@@ -1,7 +1,6 @@
 import { ms } from 'convert';
 
-import { assert } from '#e2e/assertions.js';
-
+import { assert } from '../assertions.js';
 import {
 	chooseInDropdown,
 	confirmDeletionModal,

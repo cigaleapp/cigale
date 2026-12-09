@@ -4271,7 +4271,7 @@ msgstr ""
 msgid "Range"
 msgstr ""
 
-#. 0: result.id
+#. 0: importedIds[0]
 #: src/routes/(app)/protocols/+page.svelte
 msgid "Protocole {0} importé"
 msgstr ""
@@ -4302,4 +4302,13 @@ msgstr ""
 
 #: src/routes/(app)/protocols/RowProtocol.svelte
 msgid "Identifiant du protocole"
+msgstr ""
+
+#: src/routes/(app)/+layout.ts
+msgid "Impossible d'importer le protocole"
+msgstr ""
+
+#. 0: importedIds.length
+#: src/routes/(app)/protocols/+page.svelte
+msgid "{0} protocoles importés"
 msgstr ""
