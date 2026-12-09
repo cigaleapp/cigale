@@ -1,17 +1,17 @@
 # yaml-language-server: $schema=https://cigaleapp.github.io/cigale/protocol.schema.json
 
 manifest: v1.0
-id: org.noe.lepinoc
-name: Lépinoc par Noé
+id: io.github.cigaleapp.demo.lepinoc
+name: Lépinoc par Noé (demo)
 description: Collecte de papillons de nuits
 learnMore: https://lepinoc.noe.org/
-logo: http://localhost:5173/logo_noe_orange_square.png
+logo: https://media.gwen.works/logo_noe_orange_square.png
 authors:
   - name: Noé
     email: lepinoc@noe.org
 
 imports:
-  - from: io.github.cigaleapp.base.insects
+  - from: io.github.cigaleapp.base.lepidoptera
     metadataGroups:
       - taxonomy
     metadata:
@@ -21,12 +21,20 @@ imports:
       - shoot_date
       - shoot_location
       - crop
-  - from: fr.osug.terra-forma-web.insecta
+  - from: io.github.cigaleapp.base.environment
     sessionMetadata:
-      - start_at
       - habitat
+      - weather_condition
 
 sessionMetadata:
+  start_at:
+    type: location
+    label: Point de départ
+    description: ''
+    mergeMethod: none
+    required: true
+    infer:
+      capture: before-timer
   structure:
     type: string
     label: Structure
@@ -51,7 +59,7 @@ metadata: {}
 charts:
   - scope: both
     layout:
-      - [foreword]
+      # - [foreword]
       - [context, your_sessions, id_precision]
       - [id_results]
       - [species_per_session, observations_per_session]
@@ -85,11 +93,11 @@ charts:
           - [popular_species_3]
 
     blocks:
-      foreword:
-        type: text
-        title: Mot de l'équipe Lépinoc
-        description: |
-          Lisa et Justine de l'équipe Lépinoc vous remercient d'avoir contribué au programme en 2025. Cette année a été riche en observations et en identifications grâce à vos participations. Nous espérons donc vous compter dans notre réseau pour l'année 2026. N'hésitez pas à nous contacter pour toute question sur notre adresse mail : <lepinoc@noe.org>
+      # foreword:
+      #   type: text
+      #   title: Mot de l'équipe Lépinoc
+      #   description: |
+      #     Lisa et Justine de l'équipe Lépinoc vous remercient d'avoir contribué au programme en 2025. Cette année a été riche en observations et en identifications grâce à vos participations. Nous espérons donc vous compter dans notre réseau pour l'année 2026. N'hésitez pas à nous contacter pour toute question sur notre adresse mail : <lepinoc@noe.org>
       structure_name:
         type: figure
         title: Votre structure

@@ -1,4 +1,10 @@
-import { CladedName, compareCladedNames, matchCladedName, Option } from '../lib/modules.js';
+import {
+	CladedName,
+	compareCladedNames,
+	matchCladedName,
+	Option,
+	Specializer,
+} from '../lib/modules.js';
 import { FrenchArthroModel, SmallCollembolesModel } from '../modules/irit.js';
 import { ClassmappingSpecializer } from '../modules/neural.js';
 
@@ -24,6 +30,14 @@ export class Springtails extends ClassmappingSpecializer<{ speciesName: string }
 	model = new SmallCollembolesModel();
 	also = matchCladedName({ clade: 'class', name: 'Collembola' });
 	compare = compareSpeciesName;
+}
+
+export class Lepidoptera implements Specializer {
+	name = 'lepidoptera' as const;
+	protocolId = 'io.github.cigaleapp.base.lepidoptera';
+	async init() {}
+
+	include = matchCladedName({ clade: 'order', name: 'Lepidoptera' });
 }
 
 function compareSpeciesName(option: CladedName, line: { speciesName: string }): boolean {

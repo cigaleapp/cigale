@@ -355,7 +355,7 @@ export async function classify({
 	image: ort.Tensor;
 	model: ort.InferenceSession;
 	abortSignal?: AbortSignal | undefined;
-	debug?: boolean;
+	debug?: undefined|boolean;
 }): Promise<number[]> {
 	const input = await preprocessTensor(settings, image, MEAN, STD, abortSignal);
 

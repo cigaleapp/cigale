@@ -172,9 +172,9 @@ swarp.classify(async ({ imageId, metadataIds, taskSettings, inferenceSessionId }
 			score,
 			key: classmapping[i],
 		}))
+		.filter(({ key }) => Boolean(key))
 		.sort(compareBy('score'))
 		.reverse()
-		.filter(({ key }) => Boolean(key))
 		.slice(0, 100);
 
 	tools.abortSignal?.throwIfAborted();

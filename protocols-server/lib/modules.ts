@@ -30,6 +30,7 @@ export type ModuleName =
 	| 'arthropods'
 	| 'springtails'
 	| 'bees'
+	| 'lepidoptera'
 	// metadata builders
 	| 'idmybee-characters'
 	// debug stuff
