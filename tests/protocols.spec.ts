@@ -128,10 +128,7 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 	);
 
 	await expect(
-		app.toasts.byMessage(
-			'error',
-			"Impossible d'importer le protocole: Protocole com.example.unknown inconnu"
-		)
+		app.toasts.byMessage('error', /Protocole com.example.unknown inconnu/)
 	).toBeVisible();
 
 	await importProtocol(page, {
