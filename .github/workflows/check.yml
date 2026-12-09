@@ -30,7 +30,7 @@ jobs:
       - name: Push notification
         uses: ./.github/actions/notify
         with:
-          title: '🛫 PR #${{ github.event.pull_request.number }} (${{ github.event.pull_request.head.ref }}) is starting mergeability checks'
+          title: "🛫 PR #${{ github.event.pull_request.number }} (${{ github.event.pull_request.head.ref }}) is starting mergeability checks"
           message: Checks started
           url: https://${{ github.server }}/${{ github.repository }}/pull/${{ github.event.pull_request.number }}
 
@@ -91,7 +91,7 @@ jobs:
     name: Build (production)
     uses: ./.github/workflows/build.yml
     with:
-      base-path: ''
+      base-path: ""
       debug: false
 
   build-github-pages:
@@ -118,15 +118,6 @@ jobs:
     secrets: inherit
     with:
       compare-coverage: ${{ github.event_name == 'pull_request' }}
-
-  build-debug:
-    # Run on PRs (only if not in draft) or on other events
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'unminified-preview')
-    name: Build (debug)
-    uses: ./.github/workflows/build.yml
-    with:
-      debug: true
-      base-path: ''
 
   e2e-concurrency:
     name: Compute E2E concurrency bucket
@@ -158,7 +149,7 @@ jobs:
 
   e2e-speedy:
     if: contains(github.event.pull_request.labels.*.name, 'speedy-e2e')
-    needs: [preview]
+    needs: [preview, e2e-concurrency]
     name: E2E (Speedy)
     concurrency:
       group: playwright-speedy-${{ github.event.pull_request.number }}
@@ -212,7 +203,7 @@ jobs:
         uses: ./.github/actions/number-change
         with:
           file: android/.native-code-version
-          lhs: ''
+          lhs: ""
 
       - name: Verify that it changed
         run: |
@@ -334,8 +325,8 @@ jobs:
       - dont-merge-comment
 
     env:
-      TITLE: '👀 PR #${{ github.event.pull_request.number }} (${{ github.event.pull_request.head.ref }}) checks finished'
-      MESSAGE: 'No further information available'
+      TITLE: "👀 PR #${{ github.event.pull_request.number }} (${{ github.event.pull_request.head.ref }}) checks finished"
+      MESSAGE: "No further information available"
       URL: ${{ github.event.pull_request._links.html.href }}
       GH_TOKEN: ${{ github.token }}
 
