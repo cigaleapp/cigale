@@ -14,7 +14,7 @@ test.beforeEach(async ({ app, page }) => {
 	ecosignal.mockstate.reset();
 
 	await app.tabs.go('protocols');
-	await importProtocol(page, 'examples/arthropods.light.cigaleprotocol.json', (p) => {
+	await importProtocol(page, 'protocols/examples/springtails.cigaleprotocol.yaml', (p) => {
 		p.updates = 'manual';
 		p.remote ??= {};
 		p.remote.ecosignal = {
@@ -95,7 +95,7 @@ test.describe('adding a ecosignal account', () => {
 		await registerEcosignalAccount({
 			page,
 			app,
-			username: ecosignal.MOCK_CREDS.username,
+			...ecosignal.MOCK_CREDS,
 			password: ecosignal.MOCK_CREDS.password + 'wrong',
 			async afterCredentialsFilled(modal) {
 				await expect(modal.getByText('Identifiants incorrects')).toBeVisible();

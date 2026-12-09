@@ -110,10 +110,18 @@ export async function expectTooltipContent(page, locator, content, { timeout } =
  * @param {import('@playwright/test').Page} page
  * @param {import('@playwright/test').Page} page
  * @param {import('@playwright/test').BrowserContext} context
- * @param {string | URLPattern | ((u: URL) => boolean)} url  string form is passed to new URLPattern(...)
+ * @param {string | string[] | URLPattern | URLPattern[] | ((u: URL) => boolean)} url  string form is passed to new URLPattern(...)
  * @param {MaybeAsyncFunction<[import('@playwright/test').Route, URLPatternResult|undefined], {json:object}|{status?: number; headers?: Record<string,string>; body?:string|Buffer}|{file: import('../filepaths.js').FixturePaths.Any }>} result
  */
 export async function mockUrl(page, context, url, result) {
+	if (Array.isArray(url)) {
+		for (const u of url) {
+			await mockUrl(page, context, u, result);
+		}
+
+		return;
+	}
+
 	if (typeof url === 'string') {
 		return mockUrl(page, context, new URLPattern(url), result);
 	}
