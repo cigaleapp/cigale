@@ -24,17 +24,6 @@ export async function forEachTest(
 ) {
 	if (!baseURL) throw new Error('baseURL not set, set it in playwright config');
 
-	setInterval(() => {
-		// Fail test immediately if webServer has gone down
-		page.evaluate(async (baseURL) => {
-			fetch(baseURL).then(async (r) => {
-				if (!r.ok) throw new Error(await r.text().catch(() => '(no body)'));
-			});
-		}, baseURL).catch((err) => {
-			_test.abort(`Web server does not respond: ${err}`);
-		});
-	}, ms('5s'));
-
 	if (browserName === 'chromium') {
 		await context.grantPermissions(['local-network-access'], {
 			origin: new URL(baseURL).origin,
@@ -98,6 +87,17 @@ export async function forEachTest(
 	if (deviceMemory) {
 		await defineNavigatorProperties(page, { deviceMemory: Number.parseInt(deviceMemory) });
 	}
+
+	setInterval(() => {
+		// Fail test immediately if webServer has gone down
+		page.evaluate(async (baseURL) => {
+			fetch(baseURL, { method: 'HEAD' }).then(async (r) => {
+				if (!r.ok) throw new Error(await r.text().catch(() => '(no body)'));
+			});
+		}, baseURL).catch((err) => {
+			_test.abort(`Web server does not respond: ${err}`);
+		});
+	}, ms('5s'));
 
 	if (!info.tags.includes('@blank')) {
 		await page.goto('./');
