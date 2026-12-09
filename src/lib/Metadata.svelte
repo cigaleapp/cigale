@@ -157,7 +157,7 @@
 	let element = $state<HTMLElement>();
 </script>
 
-<div class="metadata" bind:this={element}>
+<div class="metadata" bind:this={element} data-metadata-type={definition.type}>
 	<div class="side-image-and-main-area">
 		{#if displayImageOnTheSide}
 			<div class="side-image">

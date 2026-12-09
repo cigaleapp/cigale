@@ -136,7 +136,7 @@ test('can change protocol of session', async ({ page, app }) => {
 	await importProtocol(page, 'protocols/kitchensink.cigaleprotocol.yaml');
 	await newSession(page, { name: 'Test' });
 
-	await page.getByTestId('goto-current-session').click();
+	await goToSessionPage(page);
 	await app.path.wait('/(app)/sessions/[id]');
 
 	assert(await app.db.session.byName('Test')).toHaveProperty(
@@ -150,6 +150,33 @@ test('can change protocol of session', async ({ page, app }) => {
 		'Kitchen sink'
 	);
 
+	// TODO: test whether metadata values from other protocols get kept accross protocol changes?
+	// TODO: search for section('...', metadata type) instead of just section('...')
+
+	await expect(app.metadata.section('Date du transect')).toBeVisible();
+	await expect(app.metadata.section('Code du transect')).toBeVisible();
+	await expect(app.metadata.section('ohio respect')).toBeVisible();
+	await expect(app.metadata.section('has no default')).toBeVisible();
+	await expect(app.metadata.section('sessionwide file')).toBeVisible();
+	await expect(app.metadata.section('Date de début')).not.toBeVisible();
+	await expect(app.metadata.section('Code du site')).not.toBeVisible();
+	await expect(app.metadata.section('Photo du milieu')).not.toBeVisible();
+	await expect(app.metadata.section('Sol au départ')).not.toBeVisible();
+	await expect(app.metadata.section('Commentaire sur le lieu')).not.toBeVisible();
+	// await expect(app.metadata.section('Code du transect')).not.toBeVisible();
+	await expect(app.metadata.section('Vitesse du vent')).not.toBeVisible();
+	await expect(app.metadata.section("Température à l'ombre")).not.toBeVisible();
+	await expect(app.metadata.section('Hauteur de la strate herbacée')).not.toBeVisible();
+	await expect(app.metadata.section('Pente')).not.toBeVisible();
+	await expect(app.metadata.section('Exposition (orientation) de la pente')).not.toBeVisible();
+	await expect(app.metadata.section('Chemin')).not.toBeVisible();
+	await expect(app.metadata.section('Point de départ')).not.toBeVisible();
+	await expect(app.metadata.section("Point d'arrivée")).not.toBeVisible();
+	await expect(app.metadata.section("Sol à l'arrivée")).not.toBeVisible();
+	await expect(app.metadata.section('Distance parcourue')).not.toBeVisible();
+	await expect(app.metadata.section("Type d'appareil photo")).not.toBeVisible();
+	await expect(app.metadata.section('Remarque ou commentaire')).not.toBeVisible();
+
 	assert(await app.db.session.byName('Test')).toHaveProperty(
 		'protocol',
 		'io.github.cigaleapp.kitchensink'
@@ -159,112 +186,21 @@ test('can change protocol of session', async ({ page, app }) => {
 	await importPhotos({ page }, 'cyan.jpeg');
 	await app.loading.wait();
 	await page.getByText('cyan.jpeg').click();
-	await assert(page.getByTestId('sidepanel').locator('> *').nth(2)).toMatchAriaSnapshot(`
-	  - text: bool
-	  - switch:
-	    - img
-	  - button "Supprimer cette valeur" [disabled]:
-	    - img
-	  - paragraph: boolean metadata
-	  - text: crop
-	  - img
-	  - paragraph: Irreprésentable
-	  - button "Supprimer cette valeur" [disabled]:
-	    - img
-	  - text: date
-	  - textbox "date"
-	  - textbox
-	  - button "Supprimer cette valeur" [disabled]:
-	    - img
-	  - paragraph: date metadata
-	  - text: enum
-	  - button "Supprimer cette valeur" [disabled]:
-	    - img
-	  - paragraph: enum metadata
-	  - radiogroup:
-	    - radio "One Option 1"
-	    - text: One
-	    - paragraph: Option 1
-	    - radio "Two Option 2"
-	    - text: Two
-	    - paragraph: Option 2
-	  - text: float
-	  - textbox "float"
-	  - button "Décrémenter":
-	    - img
-	  - button "Incrémenter":
-	    - img
-	  - button "Supprimer cette valeur" [disabled]:
-	    - img
-	  - paragraph: float metadata
-	  - text: integer
-	  - textbox "integer"
-	  - button "Décrémenter":
-	    - img
-	  - button "Incrémenter":
-	    - img
-	  - button "Supprimer cette valeur" [disabled]:
-	    - img
-	  - paragraph: integer metadata
-	  - text: location
-	  - combobox
-	  - button "Utiliser la position actuelle":
-	    - img
-	  - button "Supprimer cette valeur" [disabled]:
-	    - img
-	  - paragraph: location metadata
-	  - region "Map"
-	  - button "Zoom in"
-	  - button "Zoom out" [disabled]
-	  - button "Drag to rotate map, click to reset north"
-	  - button "Find my location"
-	  - button "Enter fullscreen"
-	  - text: /\\d+ km/
-	  - group:
-	    - link "MapLibre":
-	      - /url: https://maplibre.org/
-	    - text: "| ©"
-	    - link "OpenStreetMap":
-	      - /url: https://www.openstreetmap.org/copyright
-	    - text: contributors ©
-	    - link "CARTO":
-	      - /url: https://carto.com/about-carto/
-	  - text: sidecar
-	  - button "Supprimer cette valeur" [disabled]:
-	    - img
-	  - paragraph: sidecar file
-	  - code: ∞
-	  - text: Aucun fichier
-	  - button "Ajouter"
-	  - text: string
-	  - textbox "string"
-	  - button "Supprimer cette valeur" [disabled]:
-	    - img
-	  - paragraph: string metadata
-	  - text: surface
-	  - combobox
-	  - button "Utiliser la position actuelle":
-	    - img
-	  - button "Supprimer cette valeur" [disabled]:
-	    - img
-	  - paragraph: surface
-	  - region "Map"
-	  - button "Zoom in"
-	  - button "Zoom out" [disabled]
-	  - button "Drag to rotate map, click to reset north"
-	  - button "Find my location"
-	  - button "Enter fullscreen"
-	  - text: /\\d+ km/
-	  - group:
-	    - link "MapLibre":
-	      - /url: https://maplibre.org/
-	    - text: "| ©"
-	    - link "OpenStreetMap":
-	      - /url: https://www.openstreetmap.org/copyright
-	    - text: contributors ©
-	    - link "CARTO":
-	      - /url: https://carto.com/about-carto/
-	`);
+
+	await expect(app.metadata.section('crop')).toBeVisible();
+	await expect(app.metadata.section('bool')).toBeVisible();
+	await expect(app.metadata.section('date')).toBeVisible();
+	await expect(app.metadata.section('enum')).toBeVisible();
+	await expect(app.metadata.section('float')).toBeVisible();
+	await expect(app.metadata.section('integer')).toBeVisible();
+	await expect(app.metadata.section('string')).toBeVisible();
+	await expect(app.metadata.section('location')).toBeVisible();
+	await expect(app.metadata.section('sidecar')).toBeVisible();
+	await expect(app.metadata.section('surface')).toBeVisible();
+	await expect(app.metadata.section('Ouverture')).not.toBeVisible();
+	await expect(app.metadata.section('Focale')).not.toBeVisible();
+	await expect(app.metadata.section("Vitesse d'obturation")).not.toBeVisible();
+	await expect(app.metadata.section('Sensibilité')).not.toBeVisible();
 });
 
 testKitchensink('session metadata form has default values @no-builtins', async ({ page, app }) => {

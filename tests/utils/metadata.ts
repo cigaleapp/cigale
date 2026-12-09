@@ -1,10 +1,10 @@
 import type { Locator, Page } from '@playwright/test';
-import type { MetadataValue } from '#lib/database.js';
+import type * as DB from '#lib/database.js';
 
 export async function setImageMetadata(
 	{ page }: { page: Page },
 	id: string,
-	metadata: Record<string, MetadataValue>,
+	metadata: Record<string, DB.MetadataValue>,
 	{
 		refreshDB = true,
 	}: {
@@ -44,43 +44,21 @@ export async function setImageMetadata(
 				window.refreshDB();
 			}
 		},
-		/** @type {const} */ [id, metadata, refreshDB]
+		[id, metadata, refreshDB] as const
 	);
 }
 
-function sidepanelMetadataSectionFor(page: Page, metadataLabel: string | RegExp) {
-	return page
-		.getByTestId('sidepanel')
-		.locator('.metadata')
-		.filter({
-			has: page.locator('label').filter({ hasText: metadataLabel }),
-		});
-}
-
-function sessionMetadataSectionFor(page: Page, metadataLabel: string | RegExp) {
-	return page
-		.getByTestId('session-metadata')
-		.locator('.metadata')
-		.filter({
-			has: page.locator('label').filter({ hasText: metadataLabel }),
-		});
-}
-
-function narrowingClassifierSectionFor(page: Page, metadataLabel: string | RegExp) {
-	return page
-		.getByTestId('descriptors')
-		.locator('.metadata')
-		.filter({
-			has: page.locator('label').filter({ hasText: metadataLabel }),
-		})
-		.first();
-}
-
 export function metadataSections(page: Page) {
-	const section = (label: string | RegExp) =>
-		sidepanelMetadataSectionFor(page, label)
-			.or(sessionMetadataSectionFor(page, label))
-			.or(narrowingClassifierSectionFor(page, label));
+	const section = (label: string | RegExp, metadataType?: DB.MetadataType) => {
+		return page
+			.getByTestId('sidepanel')
+			.or(page.getByTestId('session-metadata'))
+			.or(page.getByTestId('descriptors'))
+			.locator(`.metadata${metadataType ? `[data-metadata-type="${metadataType}"]` : ''}`)
+			.filter({
+				has: page.locator('label').filter({ hasText: label }),
+			});
+	};
 
 	return {
 		section,
