@@ -1,12 +1,14 @@
+import { readFileSync } from 'node:fs';
 import type { AppFixture } from './fixtures/app.js';
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 import type { Analysis } from '#lib/schemas/exports.js';
 
 import { ms } from 'convert';
 
-import { FixturePaths } from './filepaths.js';
+import { FixturePaths, RealPaths } from './filepaths.js';
 import { assert, expect, test } from './fixtures.js';
 import {
+	absoluteFixturePath,
 	expectZipFiles,
 	exportResults,
 	goToProtocolManagement,
@@ -20,7 +22,7 @@ import {
 const PROTOCOL_NAME = 'Collemboles (exemple)';
 
 async function setup(
-	{ page, app }: { page: Page; app: AppFixture },
+	{ page, app, context }: { page: Page; app: AppFixture; context: BrowserContext },
 	autoupdate: boolean
 ): Promise<{ oldVersion: number; newVersion: number }> {
 	await goToProtocolManagement(page);
@@ -54,11 +56,17 @@ async function setup(
 		await app.db.ready();
 	});
 
+	await mockUrl(page, context, protocol.source! as string, {
+		text: readFileSync(
+			'protocols/examples/springtails.cigaleprotocol.yaml' as RealPaths.Protocols
+		).toString('utf8'),
+	});
+
 	return versions;
 }
 
-test('can auto-update a protocol', async ({ page, app }) => {
-	const { newVersion, oldVersion } = await setup({ page, app }, true);
+test('can auto-update a protocol', async ({ page, context, app }) => {
+	const { newVersion, oldVersion } = await setup({ page, context, app }, true);
 
 	await goToProtocolManagement(page);
 
@@ -83,8 +91,8 @@ test('can auto-update a protocol', async ({ page, app }) => {
 	assert(protocol).toHaveProperty('version', newVersion);
 });
 
-test('does not auto-update when disabled', async ({ page, app }) => {
-	const { oldVersion } = await setup({ page, app }, false);
+test('does not auto-update when disabled', async ({ page, context, app }) => {
+	const { oldVersion } = await setup({ page, context, app }, false);
 
 	await assert(
 		app.toasts.byMessage(

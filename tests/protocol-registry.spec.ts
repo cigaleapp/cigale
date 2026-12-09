@@ -75,6 +75,7 @@ const externalOptionsProtocol = {
 			required: false,
 			mergeMethod: 'max',
 			groupable: true,
+			presentation: 'dropdown',
 			externalOptions: [
 				{
 					at: 'http://localhost:3000/e2e/options/species.jsonl',
@@ -307,11 +308,7 @@ test('installs a protocol from the registry, including its external enum options
 	await importPhotos({ page }, 'leaf.jpeg');
 	await page.getByText('leaf.jpeg').first().click();
 
-	await app.metadata.combobox('Espèce').fill('Andrena cerata');
-	await page
-		.getByTestId('metadata-combobox-viewport')
-		.getByRole('option', { name: 'Andrena cerata' })
-		.click();
+	await app.metadata.selectInCombobox('Espèce', 'Andrena cerata');
 
 	const values = await app.db.metadata.values({
 		image: 'leaf.jpeg',
