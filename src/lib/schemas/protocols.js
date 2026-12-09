@@ -130,6 +130,7 @@ export const CaptureTimer = type({
 export const Protocol = type({
 	manifest: '/^v\\d+\\.\\d+$/ = "v0.0"',
 	id: ProtocolID,
+	'importedAt?': type('Date'),
 	usable: type('boolean')
 		.describe(
 			"Si le protocole est destiné à être utilisé. Souvent le cas, mais pas pour les protocoles qui ne servent qu'à être importé par d'autres, par exemple"
@@ -303,7 +304,7 @@ export const Protocol = type({
 		.optional(),
 });
 
-export const ExportedProtocol = Protocol.omit('dirty').in.merge({
+export const ExportedProtocol = Protocol.omit('dirty', 'importedAt').in.merge({
 	'$schema?': 'string',
 	'metadataGroups?': type.Record(
 		ID,

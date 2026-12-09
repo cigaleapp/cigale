@@ -352,22 +352,35 @@ async function storeProtocol(
 	// manifest is stored as-is: real-world protocols may carry fields that do
 	// not match the current `Protocol` schema (e.g. `crop: { metadata }`), and
 	// re-validating the whole manifest would reject them.
-	await db.put('Protocol', { ...manifest, usable: manifest.usable ?? true, ...overrides });
+	await db.put('Protocol', {
+		...manifest,
+		importedAt: new Date(),
+		usable: manifest.usable ?? true,
+		...overrides,
+	});
 }
 
 class Progress {
 	#cb: ProgressCallback;
-	protocolId: string;
+	source: string;
 
 	constructor(
-		protocolSource: string | URL | File,
+		source: string | URL | File | typeof HTTPRequest.infer,
 		public phaseName: ImportPhase = 'start',
 		public done = 0,
 		public total = 0
 	) {
 		this.#cb = async () => {};
-		this.protocolId =
-			protocolSource instanceof File ? protocolSource.name : protocolSource.toString();
+
+		if (source instanceof File) {
+			this.source = source.name;
+		} else if (source instanceof URL) {
+			this.source = source.toString();
+		} else if (typeof source === 'string') {
+			this.source = source;
+		} else {
+			this.source = [source.method, source.url].filter(Boolean).join(' ');
+		}
 	}
 
 	bind(cb: ProgressCallback) {
@@ -412,7 +425,7 @@ class Progress {
 	}
 
 	async update() {
-		await this.#cb(this.protocolId, this.phaseName, this.globalProgress, 1);
+		await this.#cb(this.source, this.phaseName, this.globalProgress, 1);
 	}
 }
 

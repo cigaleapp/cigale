@@ -4,10 +4,12 @@ import type { Page } from '@playwright/test';
 
 import { expect } from '@playwright/test';
 import { ms } from 'convert';
+import { isAfter } from 'date-fns';
 import YAML from 'yaml';
 
 import { RealPaths } from '../filepaths.js';
 import { pickFiles } from './core.js';
+import { getDatabaseRowById } from './database.js';
 
 /**
  * Must already be on the /protocols management page
@@ -21,6 +23,7 @@ export async function importProtocol(
 	tweaks?: (protocol: typeof ExportedProtocol.inferIn) => void,
 	options: { wait?: boolean } = { wait: true }
 ) {
+	let importStart = new Date();
 	let protocolData: typeof ExportedProtocol.inferIn;
 	if (typeof protocol === 'string' && protocol.endsWith('.json')) {
 		protocolData = JSON.parse(readFileSync(protocol, 'utf-8'));
@@ -47,15 +50,19 @@ export async function importProtocol(
 	await pickFiles(importButton, file);
 
 	if (options.wait) {
+		let waitedMs = 0;
+		while (waitedMs < ms('4min')) {
+			const found = await getDatabaseRowById(page, 'Protocol', protocolData.id);
+			if (found && found.importedAt && isAfter(found.importedAt, importStart)) break;
+		}
+
 		const entry = page
 			.getByRole('main')
 			.getByRole('listitem')
 			.filter({ has: page.getByRole('heading', { name: protocolData.name }) });
 
-		await expect(entry).toBeVisible({ timeout: ms('4min') });
+		await expect(entry).toBeVisible();
 
-		await expect
-			.soft(entry.getByRole('button', { name: 'Installer' }))
-			.not.toBeVisible({ timeout: ms('4min') });
+		await expect.soft(entry.getByRole('button', { name: 'Installer' })).not.toBeVisible();
 	}
 }
