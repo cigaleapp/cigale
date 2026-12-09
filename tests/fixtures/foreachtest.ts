@@ -18,14 +18,14 @@ import { mockOPFSOnWebWorkers, restoreOPFSState } from '#e2e/utils/opfs.ts';
 let preloadedModels: PredownloadedModel[] = [];
 
 export async function forEachTest(
-	{ page, context, browserName, app, opfsState, baseURL }: AllFixtures,
+	{ page, context, browserName, app, opfsState, permissions, baseURL }: AllFixtures,
 	use: () => Promise<void>,
 	info: TestInfo
 ) {
 	if (!baseURL) throw new Error('baseURL not set, set it in playwright config');
 
 	if (browserName === 'chromium') {
-		await context.grantPermissions(['local-network-access'], {
+		await context.grantPermissions([...(permissions ?? []), 'local-network-access'], {
 			origin: new URL(baseURL).origin,
 		});
 	}
