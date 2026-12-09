@@ -228,7 +228,7 @@ testBasic('export to a folder', async ({ page, app, browserName }) => {
 		'Cigale Export Test/analysis.json': assert.stringContaining('"observations":'),
 		'Cigale Export Test/Cropped/Allacma fusca_obs1_1.jpeg': assert.any(Uint8Array),
 		'Cigale Export Test/Cropped/Orchesella cincta_obs2_2.jpeg': assert.any(Uint8Array),
-		'Cigale Export Test/Cropped/Entomobrya muscorum_obs3_3.jpeg': assert.any(Uint8Array),
+		'Cigale Export Test/Cropped/Dicyrtomina saundersi_obs3_3.jpeg': assert.any(Uint8Array),
 		'Cigale Export Test/Cropped/(Unknown)_obs4_4.jpeg': assert.any(Uint8Array),
 	});
 });
