@@ -37,7 +37,14 @@ export class Lepidoptera implements Specializer {
 	protocolId = 'io.github.cigaleapp.base.lepidoptera';
 	async init() {}
 
-	include = matchCladedName({ clade: 'order', name: 'Lepidoptera' });
+	include(option: Option): boolean {
+		const lepidoptera = { clade: 'order', name: 'Lepidoptera' };
+
+		return Boolean(
+			compareCladedNames(option, lepidoptera) ||
+			option.parents?.some(matchCladedName(lepidoptera))
+		);
+	}
 }
 
 function compareSpeciesName(option: CladedName, line: { speciesName: string }): boolean {
