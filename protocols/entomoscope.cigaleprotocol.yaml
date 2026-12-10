@@ -21,6 +21,8 @@ imports:
       - taxonomy
     metadata:
       - species
+  - from: io.github.cigaleapp.base.beings
+    metadata:
       - identification_difficulty
       - conservation_status
 

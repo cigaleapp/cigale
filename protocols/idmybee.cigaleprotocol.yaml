@@ -20,8 +20,12 @@ imports:
       - taxonomy
     metadata:
       - crop
+  - from: io.github.cigaleapp.base.observations
+    metadata:
       - shoot_date
       - shoot_location
+  - from: io.github.cigaleapp.base.beings
+    metadata:
       - identification_difficulty
       - conservation_status
 

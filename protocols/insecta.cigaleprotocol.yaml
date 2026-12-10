@@ -30,11 +30,18 @@ imports:
       - taxonomy
     metadata:
       - species
-      - identification_difficulty
-      - conservation_status
+      - crop
+
+  - from: io.github.cigaleapp.base.observations
+    metadata:
       - shoot_date
       - shoot_location
-      - crop
+
+  - from: io.github.cigaleapp.base.beings
+    metadata:
+      - identification_difficulty
+      - conservation_status
+
   - from: io.github.cigaleapp.base.environment
     sessionMetadata:
       - weather_condition
@@ -234,7 +241,6 @@ sessionMetadata:
     # TODO:  dwc:locationID vs dwc:fieldNumber ?
     darwincore: dwc:fieldNumber
     # kobocollect: Code du site # defaults to matching by label
-
 
   habitat_photo:
     type: file
