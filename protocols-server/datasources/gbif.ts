@@ -3,6 +3,7 @@ import { addYears } from 'date-fns';
 
 import { Datasource } from '../lib/datasource.ts';
 import { logger } from '../lib/progress.ts';
+import { searchParams } from '../lib/utils.ts';
 
 // GBIF changed their main dataset, see https://techdocs.gbif.org/en/data-processing/taxonomy-interpretation#multiple-taxonomy-support
 const DATASET_KEYS = {
@@ -11,6 +12,15 @@ const DATASET_KEYS = {
 	/** Catalogue Of Life eXtended Release (new main GBIF dataset from now on) */
 	colxr: '7ddf754f-d193-4cc9-b351-99906754a03b',
 } as const;
+
+const TaxonomicStatus = type.enumerated(
+	'ACCEPTED',
+	'PROVISIONALLY_ACCEPTED',
+	'SYNONYM',
+	'AMBIGUOUS_SYNONYM',
+	'MISAPPLIED',
+	'BARE_NAME'
+);
 
 export type GbifDataset = keyof typeof DATASET_KEYS;
 
@@ -71,16 +81,16 @@ export class GBIF extends Datasource<'search' | 'taxon', GbifParams, GbifRespons
 	requests = {
 		search: async (params: GbifParams['search']) => {
 			const response = await fetch(
-				`${this.baseURL}/taxon/search/${this.datasetKey(params.dataset)}?${new URLSearchParams(
-					{
-						taxonRank: params.clade.toUpperCase(),
-						nameType: 'SCIENTIFIC',
-						searchType: 'EXACT',
-						searchContent: 'SCIENTIFIC',
-						q: params.name,
-						limit: '1',
-					}
-				)}`
+				`${this.baseURL}/taxon/search/${this.datasetKey(params.dataset)}?${searchParams({
+					taxonRank: params.clade.toUpperCase(),
+					// Prevent using the ID of a synonym name usage.
+					taxonomicStatus: ['ACCEPTED', 'PROVISIONALLY_ACCEPTED'],
+					nameType: 'SCIENTIFIC',
+					searchType: 'EXACT',
+					searchContent: 'SCIENTIFIC',
+					q: params.name,
+					limit: 1,
+				})}`
 			);
 
 			if (!response.ok) throw new Error(await response.text());
@@ -90,6 +100,7 @@ export class GBIF extends Datasource<'search' | 'taxon', GbifParams, GbifRespons
 					taxonID: 'string',
 					scientificName: 'string',
 					taxonRank: 'string.lower',
+					taxonomicStatus: TaxonomicStatus,
 					classification: type({
 						taxonID: 'string',
 						scientificName: 'string',
@@ -107,7 +118,12 @@ export class GBIF extends Datasource<'search' | 'taxon', GbifParams, GbifRespons
 				return { firstResult: null };
 			}
 
-			const [result] = data.results;
+			// Prefer ACCEPTED over PROVISIONALLY_ACCEPTED
+			let [result] = data.results.filter((result) => result.taxonomicStatus === 'ACCEPTED');
+
+			if (!result) {
+				[result] = data.results;
+			}
 
 			if (!result) return { firstResult: null };
 
@@ -135,14 +151,7 @@ export class GBIF extends Datasource<'search' | 'taxon', GbifParams, GbifRespons
 				taxonID: 'string',
 				'scientificNameAuthorship?': 'string',
 				taxonRank: 'string.lower',
-				taxonomicStatus: type.enumerated(
-					'ACCEPTED',
-					'PROVISIONALLY_ACCEPTED',
-					'SYNONYM',
-					'AMBIGUOUS_SYNONYM',
-					'MISAPPLIED',
-					'BARE_NAME'
-				),
+				taxonomicStatus: TaxonomicStatus,
 				'environment?': type(
 					'string' as type.cast<
 						(string & {}) | 'marine' | 'freshwater' | 'terrestrial' | 'brackish'

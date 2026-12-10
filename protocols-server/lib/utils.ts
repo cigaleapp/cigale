@@ -9,7 +9,9 @@ export function nonnull<T>(value: T): value is NonNullable<T> {
 	return value !== null && value !== undefined;
 }
 
-export function ensureArray<T>(subject: T | T[]): T[] {
+type MaybeArray<T> = T | T[];
+
+export function ensureArray<T>(subject: MaybeArray<T>): T[] {
 	return Array.isArray(subject) ? subject : [subject];
 }
 
@@ -32,3 +34,17 @@ export function slugify(text: string): string {
 	return result;
 }
 
+/**
+ * Specify an array value to put a param multiple times:
+ * ```js
+ * const params = searchParams({ foo: ['bar', 'quux'] })
+ * result.toString() === "foo=bar&foo=quux"
+ * ```
+ */
+export function searchParams(init: Record<string, MaybeArray<string | number>>): URLSearchParams {
+	return new URLSearchParams(
+		Object.entries(init).flatMap(([key, values]) =>
+			ensureArray(values).map((value) => [key, value.toString()])
+		)
+	);
+}
