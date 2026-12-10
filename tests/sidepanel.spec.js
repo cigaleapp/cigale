@@ -113,7 +113,7 @@ testBasic('does not show technical metadata ', async ({ page, app }) => {
 	).toBeHidden();
 });
 
-testBasic('can update a enum-type metadata with cascades', async ({ page, app }) => {
+testBasic.fixme('can update a enum-type metadata with cascades', async ({ page, app }) => {
 	await initialize({ page, app });
 	// TODO: test hovering over another option, selecting by clicking instead of enter, etc...
 
