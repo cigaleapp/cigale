@@ -117,6 +117,9 @@ testBasic('can update a enum-type metadata with cascades', async ({ page, app })
 	await initialize({ page, app });
 	// TODO: test hovering over another option, selecting by clicking instead of enter, etc...
 
+	// XXX: required in CI otherwise the combobox doesnt open
+	await app.wait('250ms');
+
 	await app.metadata.selectInCombobox('Espèce', 'Entomobrya muscorum');
 
 	await expect(app.metadata.combobox('Espèce')).toHaveValue('Entomobrya muscorum');
