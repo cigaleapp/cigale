@@ -8,12 +8,7 @@ import {
 	metadataOptionsOf,
 	metadataValueGrouper,
 } from './metadata/index.js';
-import {
-	ensureNamespacedMetadataId,
-	isNamespacedToProtocol,
-	removeNamespaceFromMetadataId,
-	splitMetadataId,
-} from './schemas/metadata.js';
+import { isNamespacedToProtocol, removeNamespaceFromMetadataId } from './schemas/metadata.js';
 import { getSettings } from './settings.svelte.js';
 import { applySortDirection, compareBy } from './utils.js';
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { fade } from 'svelte/transition';
 
 	import { toTopLeftCoords } from '#lib/BoundingBoxes.svelte.js';

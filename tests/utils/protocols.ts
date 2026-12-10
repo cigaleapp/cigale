@@ -23,7 +23,7 @@ export async function importProtocol(
 	tweaks?: (protocol: typeof ExportedProtocol.inferIn) => void,
 	options: { wait?: boolean } = { wait: true }
 ) {
-	let importStart = new Date();
+	const importStart = new Date();
 	let protocolData: typeof ExportedProtocol.inferIn;
 	if (typeof protocol === 'string' && protocol.endsWith('.json')) {
 		protocolData = JSON.parse(readFileSync(protocol, 'utf-8'));
@@ -54,6 +54,8 @@ export async function importProtocol(
 		while (waitedMs < ms('4min')) {
 			const found = await getDatabaseRowById(page, 'Protocol', protocolData.id);
 			if (found && found.importedAt && isAfter(found.importedAt, importStart)) break;
+			await page.waitForTimeout(ms('500ms'));
+			waitedMs += 500;
 		}
 
 		const entry = page

@@ -113,10 +113,12 @@ export async function forEachTest(
 
 	if (info.status !== info.expectedStatus) {
 		info.attach('database snapshot', {
+			contentType: 'application/x-devalue',
 			body: await dumpDatabase(page),
 		});
 
 		info.attach('metadata errors', {
+			contentType: 'application/json',
 			body: JSON.stringify(
 				Object.fromEntries(
 					await Promise.all([app.db.list('Image'), app.db.list('Observation')]).then(
@@ -132,6 +134,7 @@ export async function forEachTest(
 		});
 
 		info.attach('UI state', {
+			contentType: 'application/json',
 			body: await page.evaluate(() =>
 				JSON.stringify(window.uiState?.snapshot() ?? null, null, 2)
 			),

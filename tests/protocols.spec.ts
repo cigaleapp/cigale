@@ -8,7 +8,6 @@ import { ms } from 'convert';
 import { FixturePaths, RealPaths } from './filepaths.js';
 import { assert, expect, test } from './fixtures.js';
 import {
-	absoluteFixturePath,
 	expectZipFiles,
 	exportResults,
 	goToProtocolManagement,

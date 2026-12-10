@@ -160,8 +160,8 @@ export async function collectChromeDevtoolsTrace(
 		console.info('Attaching timeline trace');
 		writeFileSync('trace.timeline.json', trace);
 		testInfo.attach('Timeline trace', {
-			body: trace,
 			contentType: 'application/json',
+			body: trace,
 		});
 	}
 }
