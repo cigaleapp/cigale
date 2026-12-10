@@ -125,8 +125,20 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
 
+  e2e-main:
+    if: github.event_name != 'pull_request'
+    needs: [deploy, test, e2e-concurrency]
+    name: E2E
+    concurrency:
+      group: playwright-main-${{ needs.e2e-concurrency.outputs.bucket }}
+      queue: max
+    uses: ./.github/workflows/playwright.yml
+    secrets: inherit
+    with:
+      app-url: ${{ needs.deploy.outputs.url }}
+
   e2e:
-    if: ${{ !contains(github.event.pull_request.labels.*.name, 'speedy-e2e') && !contains(github.event.pull_request.labels.*.name, 'bypass:e2e') }}
+    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'speedy-e2e') && !contains(github.event.pull_request.labels.*.name, 'bypass:e2e')
     needs: [preview, test, e2e-concurrency]
     name: E2E
     concurrency:
