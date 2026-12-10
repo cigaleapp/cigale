@@ -12,10 +12,12 @@ interface StreamRequestInit extends RequestInit {
 
 export async function* httpStreamProcessLines<Schema extends Type>(
 	schema: Schema,
-	config: NetworkStreamedLinesConfig<Schema>,
+	config: string | NetworkStreamedLinesConfig<Schema>,
 	init?: StreamRequestInit
 ): AsyncIterable<StreamedLine<Schema['infer'], { object: unknown }>> {
-	const { at, postprocess, format } = NetworkStreamedLines(schema).from(config);
+	const { at, postprocess, format } = NetworkStreamedLines(schema).from(
+		typeof config === 'string' ? { at: config, format: 'txt' } : config
+	);
 
 	let total: number | undefined;
 	const csv = {

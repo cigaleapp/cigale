@@ -33,6 +33,54 @@ if (import.meta.main) {
 			: undefined,
 		filter: () => true,
 		outPath,
+		extraEntries: [
+			{
+				id: 'io.github.cigaleapp.arthropods.example.light',
+				name: 'Example: arthropodes (lightweight)',
+				version: 126,
+				url: 'examples/arthropods.light.cigaleprotocol.json',
+			},
+			{
+				id: 'io.github.cigaleapp.arthropods.example',
+				name: 'Example: arthropodes',
+				version: 126,
+				url: 'examples/arthropods.cigaleprotocol.json',
+			},
+			{
+				id: 'io.github.cigaleapp.idmybee',
+				name: 'IDmyBee',
+				logo: 'https://cigaleapp.github.io/cigale/logos/idmybee.png',
+				version: 28,
+				url: 'protocols/idmybee.cigaleprotocol.json',
+			},
+			{
+				id: 'fr.osug.terra-forma-web.entomoscope',
+				name: 'Entomoscope',
+				version: 11,
+				url: 'protocols/entomoscope.cigaleprotocol.yaml',
+			},
+			{
+				id: 'fr.osug.terra-forma-web.insecta',
+				name: 'INSECTA',
+				logo: 'https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/static.inaturalist.org/projects/137789-icon-thumb.png',
+				version: 28,
+				url: 'protocols/insecta.cigaleprotocol.yaml',
+			},
+			{
+				id: 'fr.osug.terra-forma-web.opportunistic',
+				name: 'Relevé opportuniste',
+				version: 2,
+				url: 'protocols/opportunistic.cigaleprotocol.yaml',
+			},
+		].map((entry): Entry => ({
+			...entry,
+			manifestVersion: 'v0.1',
+			name: `${entry.name} (ancien)`,
+			url: `https://raw.githubusercontent.com/cigaleapp/cigale/6a6a93114db7e1565c079a2cf817b67b55b1324d/${entry.url}`,
+			summary: 'Ancien protocole, ne plus utiliser pour des nouvelles sessions',
+			suggested: false,
+			older: [],
+		})),
 	});
 
 	console.info(`Generated protocol registry at ${registryPath}`);
@@ -88,16 +136,18 @@ export function writeRegistry({
 	transformSource,
 	filter,
 	outPath,
+	extraEntries = [],
 }: {
 	directory: string;
 	transformSource: undefined | ((u: URL) => URL | string);
 	filter: (id: string) => boolean;
 	outPath?: string;
+	extraEntries?: Entry[];
 }): string {
 	const glob = new Bun.Glob('**/*.cigaleprotocol.{json,yaml}');
 	const files = glob.scanSync({ cwd: directory });
 
-	const protocols = new Map<string, ProtocolRegistry['protocols'][number]>();
+	const protocols = new Map<string, Entry>();
 
 	for (const entry of files) {
 		const file = path.join(directory, entry);
@@ -124,6 +174,10 @@ export function writeRegistry({
 		});
 	}
 
+	for (const entry of extraEntries) {
+		protocols.set(entry.id, entry);
+	}
+
 	const out = outPath ?? path.join(directory, 'registry.json');
 	writeFileSync(
 		out,
@@ -140,3 +194,5 @@ export function writeRegistry({
 	);
 	return out;
 }
+
+type Entry = ProtocolRegistry['protocols'][number];

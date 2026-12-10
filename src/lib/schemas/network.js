@@ -55,7 +55,7 @@ export const NetworkStreamedLines = (Output) =>
 		).describe(
 			"Appliquer un traitement à chaque option. Renvoyer undefined revient à ne pas rajouter l'option"
 		),
-	});
+	})
 
 export const NetworkStreamedLinesHeader = type({ count: 'number.integer >= 0' });
 

@@ -8,7 +8,7 @@ import { importProtocol } from '#lib/protocols/import.js';
 
 import { openDatabase, swarp } from './index.js';
 
-swarp.importProtocol(async ({ source }, onProgress) => {
+swarp.importProtocol(async ({ source, id }, onProgress) => {
 	// ri:* icons to preload from Iconify API. See MetadataEnumVariant's "icon" field.
 	const iconsToPreload = new Set<string>();
 
@@ -16,6 +16,7 @@ swarp.importProtocol(async ({ source }, onProgress) => {
 	const db = await openDatabase();
 
 	const manifest = await importProtocol(db, source, {
+		ensureIdIs: id,
 		async onProgress(protocol, phase, done, total) {
 			await onProgress?.({ protocol, phase, done, total });
 		},

@@ -36,10 +36,25 @@ class DependsOnOtherProtocolError extends Error {
 	}
 }
 
+class ManifestIdMismatch extends Error {
+	constructor(
+		public expected: string,
+		public actual: string
+	) {
+		super();
+	}
+
+	get message() {
+		return `expected id "${this.expected}", got "${this.actual}"`;
+	}
+}
+
 export async function importProtocol(
 	db: DatabaseHandle,
 	source: string | URL | File | typeof HTTPRequest.infer,
 	options: {
+		/** Refuse to import protocol if declared id isn't this one */
+		ensureIdIs?: string | undefined;
 		onProgress: ProgressCallback;
 	}
 ) {
@@ -71,6 +86,8 @@ async function importSingleProtocol(
 	db: DatabaseHandle,
 	source: string | URL | File | typeof HTTPRequest.infer,
 	options: {
+		/** Refuse to import protocol if declared id isn't this one */
+		ensureIdIs?: string | undefined;
 		onProgress: ProgressCallback;
 	}
 ) {
@@ -80,6 +97,10 @@ async function importSingleProtocol(
 	await progress.phase('get-manifest', 1);
 	const manifest = await fetchManifest(source);
 	await progress.increment();
+
+	if (options.ensureIdIs && manifest.id !== options.ensureIdIs) {
+		throw new ManifestIdMismatch(options.ensureIdIs, manifest.id);
+	}
 
 	await progress.phase('check-imports', manifest.imports?.length ?? 1);
 	await checkImports(db, manifest, progress);
