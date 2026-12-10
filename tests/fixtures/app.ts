@@ -79,7 +79,7 @@ export class AppFixture {
 					(await galleryCard(page, specifier).getAttribute('data-selected')) === 'true'
 				);
 			},
-			/** Select cards. Clears any previous selection. Use continueSelecting to select without clearing */
+			/** Select cards. Clears any previous selection. Use selectMore to select without clearing */
 			async select(...specifiers: GalleryCardSpecifier[]) {
 				const [first, ...rest] = specifiers;
 				await galleryCard(page, first).click();

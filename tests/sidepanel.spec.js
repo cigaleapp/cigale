@@ -119,6 +119,8 @@ testBasic('can update a enum-type metadata with cascades', async ({ page, app })
 
 	await app.metadata.selectInCombobox('Espèce', 'Entomobrya muscorum');
 
+	await expect(app.metadata.combobox('Espèce')).toHaveValue('Entomobrya muscorum');
+
 	// Check the cascades
 	await expect(app.metadata.combobox('Genre')).toMatchAriaSnapshot(`
 	  - combobox "Genre": Entomobrya

@@ -103,11 +103,11 @@ test('allows merging three observations', async ({ page, app }) => {
 test('allows merging a second time into the same observation', async ({ page, app }) => {
 	await app.gallery.select('lil-fella', 'cyan');
 	await page.getByTestId('sidepanel').getByRole('button', { name: 'Regrouper' }).click();
-	await app.gallery.selectMore('leaf');
 	// FIXME: on CI only, it doesnt select the newly created observations
 	if (!(await app.gallery.isSelected('lil-fella'))) {
 		await app.gallery.selectMore('lil-fella');
 	}
+	await app.gallery.selectMore('leaf');
 	await page.getByTestId('sidepanel').getByRole('button', { name: 'Regrouper' }).click();
 	await assert(page.getByTestId('observations-area').locator('article')).toHaveCount(2);
 	await assert(app.gallery.card('lil-fella')).toMatchAriaSnapshot(`

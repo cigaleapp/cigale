@@ -310,10 +310,16 @@ test('installs a protocol from the registry, including its external enum options
 
 	await app.metadata.selectInCombobox('Espèce', 'Andrena cerata');
 
+	await expect(app.metadata.combobox('Espèce')).toHaveValue('Andrena cerata');
+
 	const values = await app.db.metadata.values({
 		image: 'leaf.jpeg',
 		protocolId: 'com.e2e.external',
 	});
+
+	console.log('values are', values);
+
+	// FIXME: broken on CI
 	expect(values.species).toBe('andrena-cerata');
 });
 

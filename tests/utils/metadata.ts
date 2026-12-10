@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import type * as DB from '#lib/database.js';
+import {ms}from 'convert'
 
 export async function setImageMetadata(
 	{ page }: { page: Page },
@@ -116,4 +117,6 @@ async function selectInCombobox(locator: Locator, search: string) {
 	} catch {
 		await option.click({ force: true });
 	}
+
+	await locator.page().waitForTimeout(ms('250ms'))
 }
