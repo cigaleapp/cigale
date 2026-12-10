@@ -1,11 +1,11 @@
 # yaml-language-server: $schema=https://cigaleapp.github.io/cigale/protocol.schema.json
 id: fr.osug.terra-forma-web.opportunistic
-name: Relevé opportuniste
-summary: Pour des photos spontanées sans protocole strict
+name: Relevé opportuniste (ancien)
+summary: Ancien protocole, ne plus utiliser pour des nouvelles sessions
 authors:
   - name: Maxime Cauchoix
 
-version: 1
+version: 2
 updates: automatic
 source: https://raw.githubusercontent.com/cigaleapp/cigale/main/protocols/opportunistic.cigaleprotocol.yaml
 

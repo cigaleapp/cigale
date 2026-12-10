@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=../static/protocol.schema.json
 id: fr.osug.terra-forma-web.entomoscope
-name: Entomoscope
-summary: Analyse de captures de l'Entomoscope
+name: Entomoscope (ancien)
+summary: Ancien protocole, ne plus utiliser pour des nouvelles sessions
 
 updates: automatic
-version: 10
+version: 11
 source: https://raw.githubusercontent.com/cigaleapp/cigale/main/protocols/entomoscope.cigaleprotocol.yaml
 
 description: Protocole de collecte d'images d'insectes via l'Entomoscope
