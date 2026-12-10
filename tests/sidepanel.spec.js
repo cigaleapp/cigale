@@ -174,7 +174,7 @@ testBasic('can update a enum-type metadata with cascades', async ({ page, app })
 test.describe('can search in a enum-type metadata combobox', () => {
 	testBasic('by name', async ({ page, app }) => {
 		await initialize({ page, app });
-		await page.getByTestId('sidepanel').getByRole('combobox').first().fill('Dicyrt');
+		await app.metadata.combobox('Espèce').fill('Dicyrt');
 
 		await assert(page.getByTestId('metadata-combobox-viewport').locator('.items'))
 			.toMatchAriaSnapshot(`
@@ -201,7 +201,7 @@ test.describe('can search in a enum-type metadata combobox', () => {
 
 	testBasic('by synonym', async ({ page, app }) => {
 		await initialize({ page, app });
-		await page.getByTestId('sidepanel').getByRole('combobox').first().fill('desoria');
+		await await app.metadata.combobox('Espèce').fill('desoria');
 		await assert(page.getByTestId('metadata-combobox-viewport').locator('.items'))
 			.toMatchAriaSnapshot(`
 			  - option "Isotoma riparia 0.4%":
