@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import type * as DB from '#lib/database.js';
-import {ms}from 'convert'
+
+import { ms } from 'convert';
 
 export async function setImageMetadata(
 	{ page }: { page: Page },
@@ -104,7 +105,8 @@ export function metadataSections(page: Page) {
 }
 
 async function selectInCombobox(locator: Locator, search: string) {
-	await locator.focus();
+	// open dropdown even if already focused
+	await locator.press('ArrowDown');
 	await locator.fill(search);
 
 	const option = locator
@@ -118,5 +120,5 @@ async function selectInCombobox(locator: Locator, search: string) {
 		await option.click({ force: true });
 	}
 
-	await locator.page().waitForTimeout(ms('250ms'))
+	await locator.page().waitForTimeout(ms('250ms'));
 }

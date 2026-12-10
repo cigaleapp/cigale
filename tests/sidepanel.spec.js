@@ -201,7 +201,7 @@ test.describe('can search in a enum-type metadata combobox', () => {
 
 	testBasic('by synonym', async ({ page, app }) => {
 		await initialize({ page, app });
-		await await app.metadata.combobox('Espèce').fill('desoria');
+		await app.metadata.combobox('Espèce').fill('desoria');
 		await assert(page.getByTestId('metadata-combobox-viewport').locator('.items'))
 			.toMatchAriaSnapshot(`
 			  - option "Isotoma riparia 0.4%":
