@@ -1,5 +1,6 @@
 import { type } from 'arktype';
 import { addYears } from 'date-fns';
+import { sortBy } from 'es-toolkit';
 
 import { Datasource } from '../lib/datasource.ts';
 import { logger } from '../lib/progress.ts';
@@ -86,10 +87,11 @@ export class GBIF extends Datasource<'search' | 'taxon', GbifParams, GbifRespons
 					// Prevent using the ID of a synonym name usage.
 					taxonomicStatus: ['ACCEPTED', 'PROVISIONALLY_ACCEPTED'],
 					nameType: 'SCIENTIFIC',
-					searchType: 'EXACT',
+					// Sometimes, a species name is binomial, but is recorded in "genus (thing) subpart" format instead of "genus subpart"
+					searchType: params.clade === 'species' ? 'STANDARD' : 'EXACT',
 					searchContent: 'SCIENTIFIC',
 					q: params.name,
-					limit: 1,
+					limit: 5,
 				})}`
 			);
 
@@ -118,12 +120,26 @@ export class GBIF extends Datasource<'search' | 'taxon', GbifParams, GbifRespons
 				return { firstResult: null };
 			}
 
-			// Prefer ACCEPTED over PROVISIONALLY_ACCEPTED
-			let [result] = data.results.filter((result) => result.taxonomicStatus === 'ACCEPTED');
+			const Trinomial = /^(?<genus>.+) \(.+\) (?<subpart>.+)$/;
 
-			if (!result) {
-				[result] = data.results;
-			}
+			// Get results that match either directly the name (better), or "A (...) B" for "A B" (species only)
+			// Also prefer ACCEPTED names over PROVISIONALLY_ACCEPTED ones
+			const result = sortBy(data.results, [
+				// Put format mismatches at the end
+				(result) => Trinomial.test(params.name) !== Trinomial.test(result.scientificName),
+				// Put "PROVISIONALLY_ACCEPTED" at the end
+				(result) => result.taxonomicStatus === 'PROVISIONALLY_ACCEPTED',
+			]).find((result) => {
+				const binomial = Trinomial.test(result.scientificName)
+					? result.scientificName.replace(Trinomial, '$<genus> $<subpart>')
+					: result.scientificName;
+
+				const compareTo = Trinomial.test(params.name)
+					? result.scientificName // If query is trinomial, only trinomials can match it anyway
+					: binomial;
+
+				return params.name === compareTo;
+			});
 
 			if (!result) return { firstResult: null };
 
