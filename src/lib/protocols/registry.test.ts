@@ -311,7 +311,7 @@ describe('lookupMostRecentCompatibleProtocol', () => {
 
 		await expect(
 			registry.lookupMostRecentCompatibleProtocol('com.example.unknown'),
-		).rejects.toThrow('Protocol com.example.unknown not in registry');
+		).rejects.toThrow('Protocole com.example.unknown inconnu');
 	});
 });
 

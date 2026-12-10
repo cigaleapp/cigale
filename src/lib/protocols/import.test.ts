@@ -525,7 +525,7 @@ describe('importProtocol', () => {
 		});
 
 		await expect(importProtocol(db, childUrl, { onProgress: noopProgress })).rejects.toThrow(
-			'Protocol com.test.unknown not in registry'
+			'Protocole com.test.unknown inconnu'
 		);
 	});
 
