@@ -105,8 +105,7 @@ export function metadataSections(page: Page) {
 }
 
 async function selectInCombobox(locator: Locator, search: string) {
-	// open dropdown even if already focused
-	await locator.press('ArrowDown');
+	await locator.focus();
 	await locator.fill(search);
 
 	const option = locator
@@ -115,9 +114,15 @@ async function selectInCombobox(locator: Locator, search: string) {
 		.getByRole('option', { name: search });
 
 	try {
-		await option.click();
+		try {
+			await option.click();
+		} catch {
+			await option.click({ force: true });
+		}
 	} catch {
-		await option.click({ force: true });
+		// Sometimes, the combobox doesnt get positionned by bits-ui and stays outside the viewport
+		// In that case, a workaround is to use the keyboard
+		await locator.press('Enter');
 	}
 
 	await locator.page().waitForTimeout(ms('250ms'));
