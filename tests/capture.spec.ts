@@ -257,22 +257,6 @@ test.describe('Timers', () => {
 	});
 
 	test('can use an active timer', async ({ page, app }) => {
-		console.log(
-			await page.evaluate(async () => ({
-				origin: location.origin,
-				secure: isSecureContext,
-				permission: (await navigator.permissions.query({ name: 'geolocation' })).state,
-				allowedByPolicy: (document as any).featurePolicy?.allowsFeature('geolocation'),
-				position: await new Promise((resolve) =>
-					navigator.geolocation.getCurrentPosition(
-						(p) => resolve(`${p.coords.latitude}, ${p.coords.longitude}`),
-						(e) => resolve(`error ${e.code}: ${e.message}`),
-						{ timeout: 5000 }
-					)
-				),
-			}))
-		);
-
 		await chooseInDropdown(
 			page,
 			page.getByRole('button', { name: "Plus d'options" }),
