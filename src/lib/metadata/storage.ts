@@ -17,19 +17,18 @@ import {
 	MetadataEnumVariant,
 	MetadataError,
 	MetadataValue,
+	MetadataValueParsed,
 	namespacedMetadataId,
 	namespaceOfMetadataId,
 } from '#lib/schemas/metadata.js';
 import { toasts } from '#lib/toasts.svelte.js';
-import {
-	groupBy,
+import { ensureArray, groupBy,
 	orEmptyObj3,
 	prefixIDBKeyRange,
 	safeJSONParse,
 	switchConditions,
 } from '#lib/utils.js';
 
-import { resolveMetadataImport } from './imports.js';
 import { httpInferencesToRefresh, inferHttp } from './inference/http.js';
 import { serializeMetadataValue } from './serializing.js';
 
@@ -38,8 +37,8 @@ function metadataOptionDatabaseKey(protocolId: string, metadataId: string, optio
 	return `${ensureNamespacedMetadataId(metadataId, protocolId)}:${optionKey}`;
 }
 
-export function metadataIdOfOption(protocol: DB.Protocol, optionDatabaseId: string) {
-	return resolveMetadataImport(protocol, optionDatabaseId.split(':')[0] as NamespacedMetadataID);
+export function metadataIdOfOption(_protocol: DB.Protocol, optionDatabaseId: string) {
+	return optionDatabaseId.split(':')[0] as NamespacedMetadataID;
 }
 
 /**
@@ -87,13 +86,10 @@ export async function metadataOption(
 
 /**
  * Options are cached. Use clearMetadataOptionsCache to clear that cache.
- * @param protocolId ID of the protocol
- * @param metadataId ID(s) of the metadata. Null to get all metadata from the protocol
  */
 export async function metadataOptionsOf(
 	db: DatabaseHandle,
-	protocolId: string,
-	metadataId: string | string[] | null
+	metadataId: NamespacedMetadataID | NamespacedMetadataID[]
 ) {
 	function arrayAndMap<Prop extends string, K extends string, V>(prop: Prop, map: Map<K, V[]>) {
 		// @ts-expect-error does not include [prop] yet
@@ -106,16 +102,7 @@ export async function metadataOptionsOf(
 
 	const options: typeof METADATA_OPTIONS_CACHE = new Map();
 
-	const protocol = await db.get('Protocol', protocolId);
-	if (!protocol) return arrayAndMap('byMetadata', options);
-
-	let metadatas = Array.isArray(metadataId)
-		? metadataId.map((id) => ensureNamespacedMetadataId(id, protocolId))
-		: typeof metadataId === 'string'
-			? [ensureNamespacedMetadataId(metadataId, protocolId)]
-			: protocol.metadata;
-
-	metadatas = metadatas.map((id) => resolveMetadataImport(protocol, id));
+	let metadatas = ensureArray(metadataId);
 
 	for (const m of metadatas) {
 		const cached = METADATA_OPTIONS_CACHE.get(m);
@@ -517,7 +504,7 @@ export async function storeMetadataValue<Type extends DB.MetadataType>({
 			protocol,
 			subjectId,
 			metadata,
-			MetadataValue.assert(oldValue),
+			MetadataValueParsed.assert(oldValue),
 			newValue
 		).catch(console.error);
 	}

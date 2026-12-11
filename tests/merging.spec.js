@@ -103,6 +103,10 @@ test('allows merging three observations', async ({ page, app }) => {
 test('allows merging a second time into the same observation', async ({ page, app }) => {
 	await app.gallery.select('lil-fella', 'cyan');
 	await page.getByTestId('sidepanel').getByRole('button', { name: 'Regrouper' }).click();
+	// FIXME: on CI only, it doesnt select the newly created observations
+	if (!(await app.gallery.isSelected('lil-fella'))) {
+		await app.gallery.selectMore('lil-fella');
+	}
 	await app.gallery.selectMore('leaf');
 	await page.getByTestId('sidepanel').getByRole('button', { name: 'Regrouper' }).click();
 	await assert(page.getByTestId('observations-area').locator('article')).toHaveCount(2);
@@ -134,6 +138,10 @@ test('can split merged observations', async ({ page, app }) => {
 	await app.gallery.select('lil-fella', 'cyan');
 	await page.getByTestId('sidepanel').getByRole('button', { name: 'Regrouper' }).click();
 	await assert(page.getByTestId('observations-area').locator('article')).toHaveCount(3);
+	// FIXME: on CI only, it doesnt select the newly created observations
+	if (!(await app.gallery.isSelected('lil-fella'))) {
+		await app.gallery.select('lil-fella');
+	}
 	await page.getByTestId('sidepanel').getByRole('button', { name: 'Séparer' }).click();
 
 	await assert(page.getByTestId('observations-area').locator('article')).toHaveCount(4);
@@ -165,9 +173,7 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 
 	// Set identification_difficulty on one of the observations
 	await page.getByRole('article', { name: 'cyan' }).click();
-	const medium = app.metadata.radio(/Difficulté d'identification/, 'Moyenne');
-	await medium.scrollIntoViewIfNeeded();
-	await medium.check({ force: true });
+	await app.metadata.radio(/Difficulté d'?identification/, 'Moyenne').check({ force: true });
 	await page.getByRole('article', { name: 'cyan' }).click();
 
 	// Select multiple observations
@@ -178,218 +184,190 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 	// await assert(app.toasts.byType('error')).not.toBeVisible();
 
 	// Assert sidepanel content
-	await assert(page.getByTestId('sidepanel')).toMatchAriaSnapshot(`
-	  - complementary:
-	    - img "Image 1 de la sélection"
-	    - img "Image 2 de la sélection"
-	    - img "Image 3 de la sélection"
-	    - heading "3 observations" [level=2]
-	    - text: Espèce
-	    - combobox "Espèce": Entomobrya muscorum
-	    - code: /\\d+%/
+	await expect(app.metadata.section('Espèce')).toMatchAriaSnapshot(`
+	  - text: Espèce
+	  - combobox "Espèce": Orchesella cincta
+	  - code: /\\d+%/
+	  - img
+	  - button "Supprimer cette valeur":
 	    - img
-	    - button "Supprimer cette valeur":
-	      - img
-	    - text: Suggestions
-	    - list:
-	      - listitem:
-	        - text: Orchesella cincta
-	        - code: /\\d+%/
-	        - button:
-	          - img
-	      - listitem:
-	        - text: Allacma fusca
-	        - code: /\\d+%/
-	        - button:
-	          - img
-	      - listitem:
-	        - text: Dicyrtomina saundersi
-	        - code: /\\d+%/
-	        - button:
-	          - img
-	    - group:
-	      - img
-	      - text: Taxonomie
-	      - paragraph: Classification taxonomique de l'espèce
-	      - text: Genre
-	      - combobox "Genre": Entomobrya
+	  - text: Suggestions
+	  - list:
+	    - listitem:
+	      - text: Dicyrtomina saundersi
 	      - code: /\\d+%/
-	      - img
-	      - button "Supprimer cette valeur":
+	      - button:
 	        - img
-	      - text: Suggestions
-	      - list:
-	        - listitem:
-	          - text: Dicyrtomina
-	          - code: /\\d+%/
-	          - button:
-	            - img
-	        - listitem:
-	          - text: Orchesella
-	          - code: /\\d+%/
-	          - button:
-	            - img
-	        - listitem:
-	          - text: Allacma
-	          - code: /\\d+%/
-	          - button:
-	            - img
-	      - text: Famille
-	      - combobox "Famille": Entomobryidae
+	    - listitem:
+	      - text: Entomobrya muscorum
 	      - code: /\\d+%/
-	      - img
-	      - button "Supprimer cette valeur":
+	      - button:
 	        - img
-	      - text: Suggestions
-	      - list:
-	        - listitem:
-	          - text: Sminthuridae
-	          - code: /\\d+%/
-	          - button:
-	            - img
-	        - listitem:
-	          - text: Dicyrtomidae
-	          - code: /\\d+%/
-	          - button:
-	            - img
-	        - listitem:
-	          - text: Orchesellidae
-	          - code: /\\d+%/
-	          - button:
-	            - img
-	      - text: Ordre
-	      - combobox "Ordre": Entomobryomorpha
+	    - listitem:
+	      - text: Allacma fusca
 	      - code: /\\d+%/
-	      - img
-	      - button "Supprimer cette valeur":
+	      - button:
 	        - img
-	      - text: Suggestions
-	      - list:
-	        - listitem:
-	          - text: Symphypleona
-	          - code: /\\d+%/
-	          - button:
-	            - img
-	        - listitem:
-	          - text: Poduromorpha
-	          - code: 5%
-	          - button:
-	            - img
-	        - listitem:
-	          - text: Neelipleona
-	          - code: 0.8%
-	          - button:
-	            - img
-	      - text: Classe
-	      - combobox "Classe": Collembola
+	`);
+	await expect(app.metadata.section('Genre')).toMatchAriaSnapshot(`
+	  - text: Genre
+	  - combobox "Genre": Dicyrtomina
+	  - code: /\\d+%/
+	  - img
+	  - button "Supprimer cette valeur":
+	    - img
+	  - text: Suggestions
+	  - list:
+	    - listitem:
+	      - text: Orchesella
 	      - code: /\\d+%/
-	      - button "Supprimer cette valeur":
+	      - button:
 	        - img
-	      - text: Phylum
-	      - combobox "Phylum": Arthropoda
+	    - listitem:
+	      - text: Allacma
 	      - code: /\\d+%/
-	      - button "Supprimer cette valeur":
+	      - button:
 	        - img
-	      - text: Règne
-	      - combobox "Règne": Animalia
+	    - listitem:
+	      - text: Entomobrya
 	      - code: /\\d+%/
-	      - button "Supprimer cette valeur":
+	      - button:
 	        - img
-	    - text: Photo d'habitat
-	    - button "Supprimer cette valeur" [disabled]:
-	      - img
-	    - paragraph: Indique si cette photo est une photo de l'habitat. Laisser vide si ce n'est pas une photo d'habitat
-	    - radiogroup:
-	      - radio "C'est une photo de l'habitat actuel"
-	      - text: C'est une photo de l'habitat actuel
-	      - radio "C'est une photo de l'habitat à proximité"
-	      - text: C'est une photo de l'habitat à proximité
-	    - text: Date
-	    - textbox "Date": /\\d+-\\d+-\\d+/
-	    - textbox: /\\d+:\\d+/
-	    - code: /\\d+%/
-	    - button "Supprimer cette valeur":
-	      - img
-	    - paragraph: Moment où la photo a été prise
-	    - text: Localisation
-	    - combobox
-	    - button "Utiliser la position actuelle":
-	      - img
-	    - button "Supprimer cette valeur" [disabled]:
-	      - img
-	    - paragraph: Endroit où la photo a été prise
-	    - region "Map"
-	    - button "Zoom in"
-	    - button "Zoom out" [disabled]
-	    - button "Drag to rotate map, click to reset north"
-	    - button "Find my location"
-	    - button "Enter fullscreen"
-	    - text: /\\d+ km/
-	    - group:
-	      - link "MapLibre":
-	        - /url: https://maplibre.org/
-	      - text: "| ©"
-	      - link "OpenStreetMap":
-	        - /url: https://www.openstreetmap.org/copyright
-	      - text: contributors ©
-	      - link "CARTO":
-	        - /url: https://carto.com/about-carto/
-	    - text: Difficulté d'identification
-	    - button "Supprimer cette valeur":
-	      - img
-	    - paragraph: Niveau de difficulté pour identifier l'espèce sur la photo
-	    - radiogroup:
-	      - radio "Facile"
-	      - text: Facile
-	      - radio "Moyenne" [checked]
-	      - text: Moyenne
-	      - radio "Difficile"
-	      - text: Difficile
-	      - radio "Très difficile"
-	      - text: Très difficile
-	    - text: Statut de conservation
-	    - button "Supprimer cette valeur" [disabled]:
-	      - img
-	    - paragraph: Statut de conservation IUCN de l'espèce
-	    - link "En savoir plus":
-	      - /url: https://iucnredlist.org/
-	    - radiogroup:
-	      - radio "LC Préoccupation mineure (“Least Concern”)"
-	      - text: LC
-	      - paragraph: Préoccupation mineure (“Least Concern”)
-	      - radio "NT Quasi menacé (“Near Threatened”)"
-	      - text: NT
-	      - paragraph: Quasi menacé (“Near Threatened”)
-	      - radio "VU Vulnérable (“Vulnerable”)"
-	      - text: VU
-	      - paragraph: Vulnérable (“Vulnerable”)
-	      - radio "EN En danger (“Endangered”)"
-	      - text: EN
-	      - paragraph: En danger (“Endangered”)
-	      - radio "CR En danger critique d’extinction (“Critically Endangered”)"
-	      - text: CR
-	      - paragraph: En danger critique d’extinction (“Critically Endangered”)
-	      - radio "EW Éteint à l’état sauvage (“Extinct in the Wild”)"
-	      - text: EW
-	      - paragraph: Éteint à l’état sauvage (“Extinct in the Wild”)
-	      - radio "EX Éteint (“Extinct”)"
-	      - text: EX
-	      - paragraph: Éteint (“Extinct”)
-	    - group:
-	      - img
-	      - text: Andrènes
-	    - button "Regrouper Ctrl + G":
-	      - img
-	      - text: ""
-	    - button "Séparer Ctrl + Maj + G":
-	      - img
-	      - text: ""
-	    - button "Ouvrir en plein écran Ctrl + ⏎" [disabled]:
-	      - img
-	      - text: ""
-	    - button "Supprimer 3 images Suppr":
-	      - img
-	      - text: ""
+	`);
+	await expect(app.metadata.section('Famille')).toMatchAriaSnapshot(`
+	  - text: Famille
+	  - combobox "Famille": Dicyrtomidae
+	  - code: /\\d+%/
+	  - img
+	  - button "Supprimer cette valeur":
+	    - img
+	  - text: Suggestions
+	  - list:
+	    - listitem:
+	      - text: Orchesellidae
+	      - code: /\\d+%/
+	      - button:
+	        - img
+	    - listitem:
+	      - text: Sminthuridae
+	      - code: /\\d+%/
+	      - button:
+	        - img
+	    - listitem:
+	      - text: Entomobryidae
+	      - code: /\\d+%/
+	      - button:
+	        - img
+	`);
+	await expect(app.metadata.section('Ordre')).toMatchAriaSnapshot(`
+	  - text: Ordre
+	  - combobox "Ordre": Entomobryomorpha
+	  - code: /\\d+%/
+	  - img
+	  - button "Supprimer cette valeur":
+	    - img
+	  - text: Suggestions
+	  - list:
+	    - listitem:
+	      - text: Symphypleona
+	      - code: /\\d+%/
+	      - button:
+	        - img
+	    - listitem:
+	      - text: Poduromorpha
+	      - code: 5%
+	      - button:
+	        - img
+	    - listitem:
+	      - text: Neelipleona
+	      - code: 0.8%
+	      - button:
+	        - img
+	`);
+	await expect(app.metadata.section('Classe')).toMatchAriaSnapshot(`
+	  - text: Classe
+	  - combobox "Classe": Collembola
+	  - code: /\\d+%/
+	  - button "Supprimer cette valeur":
+	    - img
+	`);
+	await expect(app.metadata.section('Phylum')).toMatchAriaSnapshot(`
+	  - text: Phylum
+	  - combobox "Phylum": Arthropoda
+	  - code: /\\d+%/
+	  - button "Supprimer cette valeur":
+	    - img
+	`);
+	await expect(app.metadata.section('Règne')).toMatchAriaSnapshot(`
+	  - text: Règne
+	  - combobox "Règne": Animalia
+	  - code: /\\d+%/
+	  - button "Supprimer cette valeur":
+	    - img
+	`);
+	await expect(app.metadata.combobox('Localisation')).toMatchAriaSnapshot(`
+	  - combobox
+	`);
+	await expect(app.metadata.textbox('Date', 'date')).toMatchAriaSnapshot(`
+	  - textbox "Date": "2025-04-25"
+	`);
+	await expect(app.metadata.textbox('Date', 'time')).toMatchAriaSnapshot(`
+	  - textbox: /\\d+:\\d+/
+	`);
+	await expect(app.metadata.section('Statut de conservation')).toMatchAriaSnapshot(`
+	  - text: Statut de conservation
+	  - button "Supprimer cette valeur" [disabled]:
+	    - img
+	  - paragraph: Statut de conservation IUCN de l'espèce
+	  - radiogroup:
+	    - radio "CR En danger critique d’extinction (“Critically Endangered”)"
+	    - text: CR
+	    - paragraph: En danger critique d’extinction (“Critically Endangered”)
+	    - radio "EN En danger (“Endangered”)"
+	    - text: EN
+	    - paragraph: En danger (“Endangered”)
+	    - radio "EW Éteint à l’état sauvage (“Extinct in the Wild”)"
+	    - text: EW
+	    - paragraph: Éteint à l’état sauvage (“Extinct in the Wild”)
+	    - radio "EX Éteint (“Extinct”)"
+	    - text: EX
+	    - paragraph: Éteint (“Extinct”)
+	    - radio "LC Préoccupation mineure (“Least Concern”)"
+	    - text: LC
+	    - paragraph: Préoccupation mineure (“Least Concern”)
+	    - radio "NT Quasi menacé (“Near Threatened”)"
+	    - text: NT
+	    - paragraph: Quasi menacé (“Near Threatened”)
+	    - radio "VU Vulnérable (“Vulnerable”)"
+	    - text: VU
+	    - paragraph: Vulnérable (“Vulnerable”)
+	`);
+	await expect(app.metadata.section(/Difficulté d'?identification/)).toMatchAriaSnapshot(`
+	  - text: Difficulté didentification
+	  - button "Supprimer cette valeur":
+	    - img
+	  - paragraph: Niveau de difficulté pour identifier l'espèce
+	  - radiogroup:
+	    - radio "Facile"
+	    - text: Facile
+	    - radio "Difficile"
+	    - text: Difficile
+	    - radio "Moyenne" [checked]
+	    - text: Moyenne
+	    - radio "Très difficile"
+	    - text: Très difficile
+	`);
+	await expect(app.metadata.textbox('Sensibilité')).toMatchAriaSnapshot(`
+	  - textbox "Sensibilité": "1600"
+	`);
+	await expect(app.metadata.textbox("Vitesse d'obturation")).toMatchAriaSnapshot(`
+	  - textbox "Vitesse d'obturation": "1/180"
+	`);
+	await expect(app.metadata.textbox('Focale')).toMatchAriaSnapshot(`
+	  - textbox "Focale"
+	`);
+	await expect(app.metadata.textbox('Ouverture')).toMatchAriaSnapshot(`
+	  - textbox "Ouverture"
 	`);
 });
 

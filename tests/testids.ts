@@ -62,6 +62,7 @@ export type PlaywrightTestId =
 	| 'description'
 	| 'metadata-combobox-viewport'
 	| 'mobile-option-details'
+	| 'session-details-page'
 	| `${string}-point-${number}`
 	| `${string}-label-area`
 	| `${string}-label-segment-${number}`

@@ -45,7 +45,7 @@ test.beforeEach(async ({ page, app, onnxmodels }) => {
 					neural: [
 						onnxmodels.declare({
 							name: 'Default',
-							classmapping: ['a', 'b', 'c'],
+							classes: ['a', 'b', 'c'],
 							model: [0.2, 0.2, 0.6],
 							input: { width: 10, height: 10, disposition: '1CHW', normalized: true },
 							output: { name: 'output' },

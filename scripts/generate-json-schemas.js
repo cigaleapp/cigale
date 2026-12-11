@@ -16,20 +16,28 @@ const outputDir = path.resolve(here, '../static/');
  */
 async function exportJsonSchema(name, schema) {
 	console.info(`Exporting JSON Schema for ${name}…`);
-	let schemaObject = {
-		$schema: 'https://json-schema.org/draft-07/schema',
-		...schema.in.toJsonSchema(),
-	};
+	try {
+		let schemaObject = {
+			$schema: 'https://json-schema.org/draft-07/schema',
+			...schema.in.toJsonSchema(),
+		};
 
-	// Remove any key that as a value matching a $ark.object
-	const isArkObject = (entry) => type(["'table'", /^\$ark\.object\d+$/]).allows(entry);
-	schemaObject = deleteKeys(schemaObject, isArkObject);
+		// Remove any key that as a value matching a $ark.object
+		const isArkObject = (entry) => type(["'table'", /^\$ark\.object\d+$/]).allows(entry);
+		schemaObject = deleteKeys(schemaObject, isArkObject);
 
-	const json = JSON.stringify(schemaObject, null, 2);
-	await writeFile(
-		path.resolve(outputDir, `${name}.schema.json`).replace(/([A-Z]):\\\1:\\/, '$1:\\'),
-		json
-	);
+		const json = JSON.stringify(schemaObject, null, 2);
+		await writeFile(
+			path.resolve(outputDir, `${name}.schema.json`).replace(/([A-Z]):\\\1:\\/, '$1:\\'),
+			json
+		);
+	} catch (error) {
+		if ('context' in error) {
+			console.dir(error.context, { depth: null });
+		}
+
+		throw error;
+	}
 }
 
 if (process.argv[1] === import.meta.filename) {

@@ -1,6 +1,11 @@
 <script lang="ts">
 	import type { DecodedAudioMono } from '#lib/audio/decode.js';
 
+	import {
+		innerHeight as windowHeight,
+		innerWidth as windowWidth,
+	} from 'svelte/reactivity/window';
+
 	import IconBack from '~icons/ri/arrow-left-s-line';
 	import IconDeleteAll from '~icons/ri/delete-bin-2-line';
 	import IconDelete from '~icons/ri/delete-bin-6-line';
@@ -52,13 +57,7 @@
 		});
 	}
 
-	const windowDimensions = $state<{ height: number; width: number }>({ height: 0, width: 0 });
 </script>
-
-<svelte:window
-	bind:innerHeight={windowDimensions.height}
-	bind:innerWidth={windowDimensions.width}
-/>
 
 <TopbarContent desktop>
 	<ButtonIcon help="Retour à la caméra" onclick={async () => goto('/(app)/capture')}>
@@ -138,6 +137,7 @@
 								image={isImage ? src : undefined}
 								{type}
 								status="ok"
+								dimensions={{ height: windowHeight, width: windowWidth }}
 							/>
 						{/snippet}
 

@@ -166,9 +166,17 @@ export async function inferBoundingBoxes(swarpc, cancellers, fileId) {
 
 	const inferenceSettings = $state.snapshot(uiState.selectedCropModelSettings);
 
-	if (!NeuralBoundingBoxInference.pick('input', 'output').allows(inferenceSettings)) {
-		console.error(NeuralBoundingBoxInference(inferenceSettings));
+	if (!inferenceSettings) {
+		console.warn(
+			`Not infering bounding box for ${fileId} since there's no selected crop model settings`
+		);
 		return;
+	}
+
+	if (!NeuralBoundingBoxInference.pick('input', 'output').allows(inferenceSettings)) {
+		throw new Error(`Invalid neural bounding box config, `, {
+			cause: NeuralBoundingBoxInference.pick('input', 'output')(inferenceSettings),
+		});
 	}
 
 	const image = await tables.Image.get(imageId(fileId, 0));

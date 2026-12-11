@@ -28,7 +28,7 @@
 
 	const { children } = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	const observation = $derived(tables.Observation.getFromState(page.params.observation ?? ''));
 	const imageFile = $derived(

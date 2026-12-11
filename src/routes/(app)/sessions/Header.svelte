@@ -38,7 +38,7 @@
 		return providers.fromDatabase(db, databaseAccount);
 	});
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 </script>
 
 <header class:mobile={mobile.current} {@attach mobile.current ? scrollfader('x') : undefined}>

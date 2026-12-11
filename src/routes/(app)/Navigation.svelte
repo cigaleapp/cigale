@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { formatDistanceToNow } from 'date-fns';
+	import { on } from 'svelte/events';
 	import { fade } from 'svelte/transition';
 
 	import IconNext from '~icons/ri/arrow-right-s-fill';
@@ -122,20 +123,26 @@
 		}
 	});
 
-	$effect(() => {
-		document.addEventListener('processing-queue-drained', () => {
+	$effect(() =>
+		on(document, 'processing-queue-drained', () => {
 			if (!browserTabFocused) {
 				showingOKInTabTitle = true;
 			}
-		});
-		window.addEventListener('focus', () => {
+		})
+	);
+
+	$effect(() =>
+		on(window, 'focus', () => {
 			showingOKInTabTitle = false;
 			browserTabFocused = true;
-		});
-		window.addEventListener('blur', () => {
+		})
+	);
+
+	$effect(() =>
+		on(window, 'blur', () => {
 			browserTabFocused = false;
-		});
-	});
+		})
+	);
 
 	defineKeyboardShortcuts('navigation', {
 		// Choose [P]rotocol
@@ -177,7 +184,7 @@
 			page.route.id !== '/(app)/about'
 	);
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 	const isDesktop = $derived(!mobile.current);
 </script>
 

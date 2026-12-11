@@ -68,7 +68,7 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 		group: groupSettingsOverride,
 	}: Props = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	const componentId = $props.id();
 
@@ -91,6 +91,7 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 		if (mobile.current) {
 			console.debug('mobile device detected, disabling drag selection');
 			uiState.setSelection = (newSelection) => {
+				console.debug(`[AreaObservations] set selection`, newSelection);
 				uiState.selection = [...new Set(newSelection)];
 			};
 			// Set onemptyclick. When a selection is non empty, clear selection instead of calling the callback
@@ -121,6 +122,7 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 		dragselect = new DragSelect(imagesContainer, uiState.selection);
 		dragselect.setSelection(uiState.selection);
 		uiState.setSelection = (newSelection) => {
+			console.debug(`[AreaObservations] set selection`, newSelection);
 			if (!dragselect) {
 				console.error('dragselect not initialized');
 				return;

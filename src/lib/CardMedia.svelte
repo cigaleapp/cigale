@@ -122,7 +122,7 @@
 		onretry,
 	});
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 	const theme = getTheme();
 
 	const stacked = $derived(stacksize > 1);
@@ -175,6 +175,7 @@
 	class:loading
 	class:stacked
 	data-selectable={selectable ? '' : undefined}
+	data-selected={selected}
 	data-id={id}
 	aria-label={title}
 	use:tooltip={tooltipText}

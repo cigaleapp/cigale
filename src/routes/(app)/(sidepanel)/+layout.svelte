@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { fade } from 'svelte/transition';
 
 	import { page } from '$app/state';
@@ -15,7 +16,12 @@
 		storeMetadataValue,
 	} from '#lib/metadata/index.js';
 	import { IsMobile } from '#lib/mobile.svelte.js';
-	import { deleteObservation, mergeToObservation, newObservation } from '#lib/observations.js';
+	import {
+		deleteObservation,
+		mergeToObservation,
+		newObservation,
+		removeImagesFromObservation,
+	} from '#lib/observations.js';
 	import { cancelTask, importMore } from '#lib/queue.svelte.js';
 	import { seo } from '#lib/seo.svelte.js';
 	import { toasts } from '#lib/toasts.svelte.js';
@@ -61,6 +67,9 @@
 				}
 			}
 		});
+
+		// wait for gallery to have new cards
+		await tick();
 
 		uiState.setSelection?.(toselect);
 	}
@@ -200,7 +209,7 @@
 		}
 	});
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 </script>
 
 <TopbarOpenSession />

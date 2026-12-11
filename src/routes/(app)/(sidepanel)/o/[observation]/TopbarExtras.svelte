@@ -61,7 +61,7 @@
 		moreMenu: _moreMenu = [],
 	}: Props = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	const moreMenu = $derived.by(() => {
 		const others = _moreMenu ?? [];

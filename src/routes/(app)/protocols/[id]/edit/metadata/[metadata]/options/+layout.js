@@ -5,10 +5,12 @@ import { namespacedMetadataId } from '#lib/schemas/metadata.js';
 export async function load({ params, parent, depends }) {
 	const parentData = await parent();
 
-	depends(dependencyURI('Metadata', namespacedMetadataId(params.id, params.metadata), 'options'));
+	const metadata = namespacedMetadataId(params.id, params.metadata);
+
+	depends(dependencyURI('Metadata', metadata, 'options'));
 
 	return {
 		...parentData,
-		options: await metadataOptionsOf(databaseHandle(), params.id, params.metadata),
+		options: await metadataOptionsOf(databaseHandle(), metadata),
 	};
 }
