@@ -22,7 +22,6 @@
 	import { storeMetadataValue } from '#lib/metadata/storage.js';
 	import ModalConfirm from '#lib/ModalConfirm.svelte';
 	import { goto } from '#lib/paths.js';
-	import { isMetadataInProtocol } from '#lib/schemas/protocols.js';
 	import { getSettings, toggleSetting } from '#lib/settings.svelte.js';
 	import { sfx } from '#lib/sound.js';
 	import { toasts } from '#lib/toasts.svelte.js';
@@ -215,7 +214,7 @@
 		if (!uiState.currentProtocol) return;
 
 		const beforeTimerInferences = tables.Metadata.state
-			.filter((m) => isMetadataInProtocol(uiState.currentProtocol, m.id))
+			.filter((m) => uiState.currentProtocol.metadata.includes(m.id))
 			.filter((m) => m.infer && 'capture' in m.infer && m.infer.capture === selector);
 
 		async function askForPics() {
@@ -242,35 +241,39 @@
 		// Gather all other before-timer capture inferences
 		for (const metadata of beforeTimerInferences) {
 			freezeFloatingMessage('Collecte', metadata.label);
-			switch (metadata.type) {
-				case 'file':
-					continue;
-				case 'date': {
-					await storeMetadataValue({
-						db: databaseHandle(),
-						type: 'date',
-						value: new Date(),
-						metadataId: metadata.id,
-						sessionId: uiState.currentSessionId!,
-						subjectId: uiState.currentSessionId!,
-					});
-					break;
-				}
-				case 'location': {
-					const position = await getCurrentLocation();
-					if (!position) return;
+			try {
+				switch (metadata.type) {
+					case 'file':
+						continue;
+					case 'date': {
+						await storeMetadataValue({
+							db: databaseHandle(),
+							type: 'date',
+							value: new Date(),
+							metadataId: metadata.id,
+							sessionId: uiState.currentSessionId!,
+							subjectId: uiState.currentSessionId!,
+						});
+						break;
+					}
+					case 'location': {
+						const position = await getCurrentLocation();
+						if (!position) return;
 
-					await storeMetadataValue({
-						db: databaseHandle(),
-						type: 'location',
-						confidence: geolocationAccuracyToConfidence(position.accuracy),
-						value: position,
-						metadataId: metadata.id,
-						sessionId: uiState.currentSessionId!,
-						subjectId: uiState.currentSessionId!,
-					});
-					break;
+						await storeMetadataValue({
+							db: databaseHandle(),
+							type: 'location',
+							confidence: geolocationAccuracyToConfidence(position.accuracy),
+							value: position,
+							metadataId: metadata.id,
+							sessionId: uiState.currentSessionId!,
+							subjectId: uiState.currentSessionId!,
+						});
+						break;
+					}
 				}
+			} catch (error) {
+				console.error(`Cannot infer ${metadata.id} via ${selector} capture`, error);
 			}
 		}
 
@@ -517,7 +520,7 @@
 						await refreshSupportedFlashModes(camera);
 
 						if (!camera.flash.supported.includes(nextFlashMode)) {
-							toasts.error("Ce mode de flash n'est pas supporté");
+							toasts.error(null, "Ce mode de flash n'est pas supporté");
 							return;
 						}
 

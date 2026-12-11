@@ -61,7 +61,7 @@
 		return total;
 	}
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 </script>
 
 <TopbarBack>Stockage</TopbarBack>

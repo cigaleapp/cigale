@@ -1,10 +1,15 @@
 <script lang="ts">
+	import {
+		innerHeight as windowHeight,
+		innerWidth as windowWidth,
+	} from 'svelte/reactivity/window';
+
 	import AreaObservations from '#lib/AreaObservations.svelte';
 	import ButtonIcon from '#lib/ButtonIcon.svelte';
 	import ButtonInk from '#lib/ButtonInk.svelte';
 	import CardMedia from '#lib/CardMedia.svelte';
 	import DropdownMenu from '#lib/DropdownMenu.svelte';
-	import { errorMessage, plural } from '#lib/i18n.js';
+	import { plural } from '#lib/i18n.js';
 	import Lightbox from '#lib/Lightbox.svelte';
 	import LoadingScreen from '#lib/LoadingScreen.svelte';
 	import { goto } from '#lib/paths.js';
@@ -25,14 +30,7 @@
 		storage = await PendingStorage.open(uiState.currentSession.id);
 		files = await Array.fromAsync(storage.files());
 	}
-
-	const windowDimensions = $state<{ height: number; width: number }>({ height: 0, width: 0 });
 </script>
-
-<svelte:window
-	bind:innerHeight={windowDimensions.height}
-	bind:innerWidth={windowDimensions.width}
-/>
 
 <TopbarContent desktop>
 	<ButtonIcon help="Retour à la caméra" onclick={async () => goto('/(app)/capture')}>
@@ -98,9 +96,9 @@
 							<CardMedia
 								id={name}
 								title={name}
-								dimensions={windowDimensions}
 								image={src}
 								status="ok"
+								dimensions={{ height: windowHeight, width: windowWidth }}
 							/>
 						{/snippet}
 						{#snippet content()}
@@ -131,7 +129,7 @@
 			<LoadingScreen empty />
 		{/if}
 	{:catch error}
-		<LoadingScreen failure={errorMessage(error)} />
+		<LoadingScreen failure={error} />
 	{/await}
 </main>
 

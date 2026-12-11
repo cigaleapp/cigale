@@ -14,7 +14,6 @@ msgstr ""
 msgid "<0/> Chargement…"
 msgstr "<0/> Chargement…"
 
-#: src/routes/(app)/protocols/+page.svelte
 #: src/routes/(app)/sessions/Header.svelte
 msgid "<0/> Créer"
 msgstr "<0/> Créer"
@@ -158,10 +157,6 @@ msgstr "Chargement du modèle de classification"
 msgid "Chargement du modèle de recadrage…"
 msgstr "Chargement du modèle de recadrage…"
 
-#: src/routes/(app)/+layout.ts
-msgid "Chargement du protocole intégré"
-msgstr "Chargement du protocole intégré"
-
 #: src/lib/Card.svelte
 #: src/lib/CardMedia.svelte
 #: src/lib/LoadingScreen.svelte
@@ -282,9 +277,7 @@ msgstr "Erreur inattendue"
 msgid "Erreur lors de l'extraction des métadonnées EXIF pour {0}"
 msgstr "Erreur lors de l'extraction des métadonnées EXIF pour {0}"
 
-#. 0: e
 #. 0: error
-#: src/routes/(app)/protocols/import/[...url]/+page.svelte
 #: src/routes/(app)/protocols/import/[...url]/+page.svelte
 msgid "Erreur lors de l'import du protocole distant: {0}"
 msgstr "Erreur lors de l'import du protocole distant: {0}"
@@ -350,6 +343,7 @@ msgstr "Image suivante"
 #: src/routes/(app)/(sidepanel)/classify/+page.svelte
 #: src/routes/(app)/(sidepanel)/crop/+page.svelte
 #: src/routes/(app)/Navigation.svelte
+#: src/routes/(app)/protocols/+page.svelte
 #: src/routes/(app)/protocols/import/[...url]/+page.svelte
 msgid "Importer"
 msgstr "Importer"
@@ -451,11 +445,6 @@ msgstr "Preview #{0}"
 #: src/routes/(app)/protocols/ModalDeleteProtocol.svelte
 msgid "Protocole supprimé"
 msgstr "Protocole supprimé"
-
-#. 0: ps[0].name
-#: src/routes/(app)/protocols/+page.svelte
-msgid "Protocole “{0}” importé"
-msgstr "Protocole “{0}” importé"
 
 #: src/routes/(app)/protocols/+page.svelte
 #: src/routes/(app)/protocols/+page.svelte
@@ -640,12 +629,6 @@ msgstr "L'observation {0} est vide"
 #: src/lib/images.js
 msgid "Identifiant d'image invalide (le format correct est aaaaaaaaaaaaaaaaaaaaaaaaaa_nnnnnn) : {0}"
 msgstr "Identifiant d'image invalide (le format correct est aaaaaaaaaaaaaaaaaaaaaaaaaa_nnnnnn) : {0}"
-
-#: src/routes/(app)/protocols/+page.svelte
-msgid "Protocole importé"
-msgid_plural "# protocoles importés"
-msgstr[0] "Protocole importé"
-msgstr[1] "# protocoles importés"
 
 #: src/routes/(app)/about/+page.svelte
 msgid "https://www.romanshamin.me/"
@@ -910,40 +893,6 @@ msgstr "Rétablir"
 msgid "Initialisation de la base de données…"
 msgstr "Initialisation de la base de données…"
 
-#: src/routes/(app)/+layout.ts
-msgid "Chargement des données intégrées…"
-msgstr "Chargement des données intégrées…"
-
-#: src/routes/(app)/+layout.ts
-msgid "Analyse"
-msgstr "Analyse"
-
-#: src/routes/(app)/+layout.ts
-msgid "Filtrage des métadonnées intégrées"
-msgstr "Filtrage des métadonnées intégrées"
-
-#: src/routes/(app)/+layout.ts
-msgid "Validation"
-msgstr "Validation"
-
-#: src/routes/(app)/+layout.ts
-msgid "Écriture du protocole"
-msgstr "Écriture du protocole"
-
-#. 0: detail
-#: src/routes/(app)/+layout.ts
-msgid "Écriture de la métadonnée<br>{0}"
-msgstr "Écriture de la métadonnée<br>{0}"
-
-#. 0: detail
-#: src/routes/(app)/+layout.ts
-msgid "Écriture des options de la métadonnée<br>{0}"
-msgstr "Écriture des options de la métadonnée<br>{0}"
-
-#: src/routes/(app)/+layout.ts
-msgid "Post-validation"
-msgstr "Post-validation"
-
 #: src/lib/results.svelte.js
 msgid "Importation dans une nouvelle session"
 msgstr "Importation dans une nouvelle session"
@@ -1124,10 +1073,6 @@ msgstr "Mettre à jour automatiquement"
 msgid "Via {0}"
 msgstr "Via {0}"
 
-#: src/routes/(app)/protocols/RowProtocol.svelte
-msgid "<0/> Modifier <1>Beta</1>"
-msgstr "<0/> Modifier <1>Beta</1>"
-
 #: src/lib/AreaObservations.svelte
 msgid "Impossible de regrouper avec les paramètres choisis"
 msgstr "Impossible de regrouper avec les paramètres choisis"
@@ -1281,16 +1226,6 @@ msgstr "Aucune sélection"
 msgid "Utiliser une autre unité"
 msgstr "Utiliser une autre unité"
 
-#. 0: filename
-#: src/routes/(app)/+layout.ts
-msgid "Chargement du protocole {0}"
-msgstr "Chargement du protocole {0}"
-
-#. 0: filename
-#: src/routes/(app)/+layout.ts
-msgid "Impossible de charger le protocole {0}. Vérifiez votre connexion Internet ou essayez de recharger la page."
-msgstr "Impossible de charger le protocole {0}. Vérifiez votre connexion Internet ou essayez de recharger la page."
-
 #: src/routes/(app)/results/+page.svelte
 msgid "Vérifier les métadonnées"
 msgstr "Vérifier les métadonnées"
@@ -1432,7 +1367,6 @@ msgstr "Key range"
 #: src/routes/(app)/+layout.ts
 #: src/routes/(app)/+layout.ts
 #: src/routes/(app)/+layout.ts
-#: src/routes/(app)/+layout.ts
 msgid "Startup"
 msgstr "Startup"
 
@@ -1463,10 +1397,6 @@ msgstr "App"
 #: src/routes/(app)/+layout.ts
 msgid "Initialize database"
 msgstr "Initialize database"
-
-#: src/routes/(app)/+layout.ts
-msgid "Load built-in protocols"
-msgstr "Load built-in protocols"
 
 #. 0: updates[0].name; 1: updates[0].version
 #: src/routes/(app)/+layout.ts
@@ -3500,7 +3430,9 @@ msgid "Binding functions to {0} "
 msgstr "Binding functions to {0} "
 
 #. 0: name
+#. 0: name
 #: src/lib/ModalPickProtocol.svelte
+#: src/routes/(app)/protocols/RowProtocol.svelte
 msgid "{0} logo"
 msgstr "{0} logo"
 
@@ -4300,3 +4232,89 @@ msgstr "Permet de ré-importer ultérieurement"
 #: src/routes/(app)/results/ExportLocalSettings.svelte
 msgid "Aucune"
 msgstr "Aucune"
+
+#: src/lib/toasts.svelte.js
+msgid "Avertissement inattendu"
+msgstr "Avertissement inattendu"
+
+#: src/lib/ButtonUpdateProtocol.svelte
+msgid "Mettre à jour l'app avant de mettre à jour le protocole"
+msgstr "Mettre à jour l'app avant de mettre à jour le protocole"
+
+#: src/routes/(app)/+layout.svelte
+msgid "Example error toast"
+msgstr "Example error toast"
+
+#. 0: tables.Protocol.getFromState(id)?.name ?? id
+#: src/routes/(app)/protocols/ModalDeleteProtocol.svelte
+msgid "La suppression du protocole {0}"
+msgstr "La suppression du protocole {0}"
+
+#. 0: source
+#. 0: name
+#: src/routes/(app)/protocols/+page.svelte
+#: src/routes/(app)/protocols/RowProtocol.svelte
+msgid "Impossible d'installer {0}"
+msgstr "Impossible d'installer {0}"
+
+#: src/routes/(app)/protocols/RowProtocol.svelte
+msgid "Installer"
+msgstr "Installer"
+
+#: src/routes/(app)/protocols/RowProtocol.svelte
+msgid "Mettre à jour l'app pour installer ce protocole"
+msgstr "Mettre à jour l'app pour installer ce protocole"
+
+#: src/routes/(app)/protocols/RowProtocol.svelte
+msgid "Non installable"
+msgstr "Non installable"
+
+#: src/lib/http-streaming.ts
+msgid "Content-Length"
+msgstr "Content-Length"
+
+#: src/lib/http-streaming.ts
+msgid "Range"
+msgstr "Range"
+
+#. 0: importedIds[0]
+#: src/routes/(app)/protocols/+page.svelte
+msgid "Protocole {0} importé"
+msgstr "Protocole {0} importé"
+
+#: src/routes/(app)/protocols/+page.svelte
+msgid "Tout désinstaller"
+msgstr "Tout désinstaller"
+
+#: src/routes/(app)/protocols/+page.svelte
+msgid "Bases"
+msgstr "Bases"
+
+#: src/routes/(app)/protocols/+page.svelte
+msgid "Non installés"
+msgstr "Non installés"
+
+#: src/routes/(app)/protocols/+page.svelte
+msgid "Tout est installé!"
+msgstr "Tout est installé!"
+
+#: src/routes/(app)/protocols/+page.svelte
+msgid "Chargement des protocoles…"
+msgstr "Chargement des protocoles…"
+
+#: src/routes/(app)/sessions/+page.svelte
+msgid "Aucun protocole n'est installé <0>Installer</0>"
+msgstr "Aucun protocole n'est installé <0>Installer</0>"
+
+#: src/routes/(app)/protocols/RowProtocol.svelte
+msgid "Identifiant du protocole"
+msgstr "Identifiant du protocole"
+
+#: src/routes/(app)/+layout.ts
+msgid "Impossible d'importer le protocole"
+msgstr "Impossible d'importer le protocole"
+
+#. 0: importedIds.length
+#: src/routes/(app)/protocols/+page.svelte
+msgid "{0} protocoles importés"
+msgstr "{0} protocoles importés"

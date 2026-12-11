@@ -46,7 +46,7 @@
 
 	const { children } = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 	const ismobile = $derived(mobile.current);
 	const isdesktop = $derived(!mobile.current);
 
@@ -116,6 +116,7 @@
 					case '/(app)/(sidepanel)/o/[observation]/classify/narrow/describe': {
 						if (tooManyRemainingCandidates) {
 							toasts.error(
+								null,
 								`Impossible de lister les candidats, il y en a plus de ${maximumListableCandidates.toLocaleString()}`
 							);
 							return;

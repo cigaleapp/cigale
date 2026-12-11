@@ -61,7 +61,7 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 	/** @type {Props } */
 	let { items, item, zone, highlight, unroll = ['', []] } = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	const componentId = $props.id();
 
@@ -87,6 +87,7 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 		if (mobile.current) {
 			console.debug('mobile device detected, disabling drag selection');
 			uiState.setSelection = (newSelection) => {
+				console.debug(`[AreaObservations] set selection`, newSelection);
 				uiState.selection = [...new Set(newSelection)];
 			};
 			// Set onemptyclick. When a selection is non empty, clear selection instead of calling the callback
@@ -117,6 +118,7 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 		dragselect = new DragSelect(imagesContainer, uiState.selection);
 		dragselect.setSelection(uiState.selection);
 		uiState.setSelection = (newSelection) => {
+			console.debug(`[AreaObservations] set selection`, newSelection);
 			if (!dragselect) {
 				console.error('dragselect not initialized');
 				return;
@@ -196,7 +198,7 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 			})
 			.catch((e) => {
 				console.error('couldnt set grouper', e);
-				toasts.error('Impossible de regrouper avec les paramètres choisis');
+				toasts.error(null, 'Impossible de regrouper avec les paramètres choisis');
 				grouper = null;
 			});
 	});
@@ -221,7 +223,7 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 			})
 			.catch((e) => {
 				console.error('couldnt set sorter', e);
-				toasts.error('Impossible de trier avec les paramètres choisis');
+				toasts.error(null, 'Impossible de trier avec les paramètres choisis');
 				sorter = compareBy('id');
 			});
 	});

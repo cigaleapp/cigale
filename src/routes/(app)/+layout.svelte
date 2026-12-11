@@ -38,7 +38,7 @@
 	const { children, data } = $props();
 	const { swarpc, parallelism } = $derived(data);
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	initializeProcessingQueue({ swarpc, cancellers, parallelism });
 
@@ -115,7 +115,7 @@
 			(['warn', 'error', 'info', 'debug', 'success'] as const).map((type) => {
 				const toastFns = {
 					warn: () => toasts.warn(/* @wc-ignore */ 'Example warning toast'),
-					error: () => toasts.error(/* @wc-ignore */ 'Example error toast'),
+					error: () => toasts.error(null, /* @wc-ignore */ 'Example error toast'),
 					info: () => toasts.info(/* @wc-ignore */ 'Example info toast'),
 					debug: () => toasts.add('debug', /* @wc-ignore */ 'Example debug toast'),
 					success: () => toasts.success(/* @wc-ignore */ 'Example success toast'),
@@ -155,7 +155,7 @@
 					labels: {
 						action: 'Recharger',
 					},
-					data: undefined,
+					data: true,
 					action() {
 						location.reload();
 					},
@@ -183,7 +183,7 @@
 
 <ModalCreateCustomNeuralNetwork />
 
-<ModalPickProtocol />
+<ModalPickProtocol show="usable-only" />
 
 <Modal
 	key="modal_debug_ui_state"
@@ -220,7 +220,8 @@
 		class:padded={!page.route.id?.includes('/(sidepanel)') &&
 			!page.route.id?.includes('protocols/[id]/') &&
 			page.route.id !== '/(app)/capture' &&
-			page.route.id !== '/(app)/sessions'}
+			page.route.id !== '/(app)/sessions' &&
+			page.route.id !== '/(app)/protocols'}
 	>
 		{@render children?.()}
 	</div>

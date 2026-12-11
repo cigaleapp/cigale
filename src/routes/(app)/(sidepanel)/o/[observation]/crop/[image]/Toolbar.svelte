@@ -110,7 +110,7 @@
 		activeToolName = initialTool;
 	});
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	const tooltipPlacement = $derived(mobile.current ? 'top' : 'left');
 </script>

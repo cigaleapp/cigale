@@ -4,6 +4,7 @@ permissions:
   actions: write
   contents: read
   pull-requests: write
+  packages: write
 
 on:
   workflow_call:
@@ -16,6 +17,10 @@ on:
         required: true
         type: string
         description: The build artifact name to use for the Android preview APK (output from the build workflow)
+    outputs:
+      url:
+        description: URL where the PR preview has been deployed
+        value: ${{ jobs.deploy.outputs.url }}
     secrets:
       DEV_DEPLOYMENTS_HOST_KEY:
         required: true
@@ -44,12 +49,15 @@ on:
         required: true
       DATATERRA_DEV_DEPLOYS_BUCKET_NAME:
         required: true
+      DATATERRA_HF_SERVICE_ACCOUNT:
+        required: true
+        description: Service accounts for deployments of preview app containers
 
 jobs:
   android:
     name: Android app
     uses: ./.github/workflows/android.yml
-    if: contains(github.event.pull_request.labels.*.name, 'mobile') || contains(github.event.pull_request.labels.*.name, 'native-android-changes') || !startsWith(github.base_ref, 'renovate/')
+    if: contains(github.event.pull_request.labels.*.name, 'mobile') || contains(github.event.pull_request.labels.*.name, 'native-android-changes')
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_PR_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_PR_KEYSTORE_PASSWORD }}
@@ -77,13 +85,78 @@ jobs:
 
         PR: https://github.com/${{ github.repository }}/pull/${{ github.event.number }}
 
-  upload:
-    name: Deploy
-    uses: ./.github/workflows/dev-deploy.yml
-    secrets: inherit
+  docker:
+    name: Build docker image
+    uses: ./.github/workflows/docker.yml
     with:
-      environment: App preview
+      tag: sha-${{ github.sha }}
       artifact: ${{ inputs.artifact-web }}
-      subdomain: pr-${{ github.event.number }}
-      artifact-at: /public
-      path: /
+
+  deploy:
+    name: Deploy to data terra infra
+    needs: [docker]
+    runs-on: ubuntu-latest
+    env:
+      APP: cigale-app-preview-${{ github.event.pull_request.number }}
+      IMAGE: ${{ needs.docker.outputs.image }}
+    outputs:
+      url: ${{ steps.deployed.outputs.url }}
+    environment:
+      name: '${{ github.event.pull_request.number }}: App preview'
+      url: ${{ steps.deployed.outputs.url }}
+    steps:
+      - name: Setup hfctl
+        uses: nudibranches-tech/setup-hfctl@v1
+        with:
+          console-url: https://data-terra.ai.meso.umontpellier.fr
+          service-account: ${{ secrets.DATATERRA_HF_SERVICE_ACCOUNT }}
+      - name: Setup hfctl env
+        run: hfctl config set env biodimedia
+      - name: Delete the preview app (PR closed)
+        if: github.event.action == 'closed'
+        run: |
+          echo "Deleting preview app: $APP"
+          hfctl apps delete "$APP" --yes
+      - name: Check if app already exists
+        if: github.event.action != 'closed'
+        id: deployment
+        run: |
+          if hfctl apps get "$APP" > /dev/null 2>&1; then
+            echo exists=true >> $GITHUB_OUTPUT
+          else
+            echo exists=false >> $GITHUB_OUTPUT
+          fi
+      - name: Create app
+        if: steps.deployment.outputs.exists == 'false'
+        run: hfctl apps create --name $APP
+          --image $IMAGE
+          --tier small
+          --port 3000
+          --public
+          --wait
+          --wait-timeout 300
+      - name: Update app
+        if: steps.deployment.outputs.exists == 'true'
+        run: hfctl apps update $APP
+          --image $IMAGE
+          --wait
+          --wait-timeout 300
+      - name: Get deployment URL
+        id: deployed
+        run: echo "url=$(hfctl apps get $APP -o json | jq -r .endpoints[0])" >> $GITHUB_OUTPUT
+      - name: Wait for URL to be reachable
+        env:
+          url: ${{ steps.deployed.outputs.url }}
+          string: ${{ github.sha }}
+        run: |
+          echo "Checking if '$string' is in response at $url"
+          touch index.html
+          curl -fsSL $url > index.html
+          while ! grep -F "$string" index.html; do
+            echo "Deployment not live yet, waiting..."
+            sleep 5
+            rm index.html
+            touch index.html
+            curl -fsSL $url > index.html
+            grep -A 2 -B 2 '<code class="app-version"' index.html
+          done

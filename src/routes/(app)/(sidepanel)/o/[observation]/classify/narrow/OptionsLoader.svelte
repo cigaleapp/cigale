@@ -59,11 +59,7 @@
 		for (const def of definitions) {
 			sig.throwIfAborted();
 			options[def.id] ??= new Map();
-			const results = await metadataOptionsOf(
-				databaseHandle(),
-				uiState.currentProtocol.id,
-				def.id
-			);
+			const results = await metadataOptionsOf(databaseHandle(), def.id);
 
 			for (const option of results) {
 				sig.throwIfAborted();

@@ -50,7 +50,23 @@ test.describe('Camera', () => {
 	});
 
 	test.beforeEach(async ({ page, app }) => {
+		// The camera free-photo flow requires a protocol without timers; the
+		// default (Collemboles) has a timer + before-timer photo inferences that
+		// intercept the capture flow. Import a minimal inline protocol with no
+		// timers and no external dependencies (importing the opportunistic
+		// protocol file pulls in base.arthropods, whose external options are not
+		// available in CI and hang the import).
+		await app.tabs.go('protocols');
+		await importProtocol(page, {
+			id: 'camera-test',
+			name: 'Camera test',
+			authors: [],
+			description: '',
+			metadata: {},
+		} as const satisfies (typeof ExportedProtocol)['inferIn']);
+
 		await newSession(page, {
+			protocol: 'Camera test',
 			goto: 'import',
 			models: {
 				classify: 'Aucune inférence',
@@ -59,7 +75,11 @@ test.describe('Camera', () => {
 
 		await page.getByRole('button', { name: 'Prendre des photos' }).click();
 		await app.path.wait('/(app)/capture');
-		await app.loading.wait();
+		// The capture page's loading indicator is tied to the camera being
+		// ready. The mocked camera can become ready before we start waiting,
+		// in which case the indicator never appears and a strict wait would
+		// time out. maybeWait only waits for the indicator to be gone.
+		await app.loading.maybeWait();
 	});
 
 	test('can snap pics and save them', async ({ page, app }) => {
@@ -113,7 +133,7 @@ test.describe('Camera', () => {
 
 		await page.getByRole('button', { name: 'Prendre des photos' }).click();
 		await app.path.wait('/(app)/capture');
-		await app.loading.wait();
+		await app.loading.maybeWait();
 
 		for (let i = 0; i < 5; i++) {
 			await shoot(page);
@@ -233,7 +253,7 @@ test.describe('Timers', () => {
 
 		await page.getByRole('button', { name: 'Prendre des photos' }).click();
 		await app.path.wait('/(app)/capture');
-		await app.loading.wait();
+		await app.loading.maybeWait();
 	});
 
 	test('can use an active timer', async ({ page, app }) => {

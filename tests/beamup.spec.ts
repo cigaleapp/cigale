@@ -15,7 +15,7 @@ testBasic.beforeEach(async ({ page, app, network }) => {
 	network.use(...beamup.handlers);
 
 	await app.tabs.go('protocols');
-	await importProtocol(page, 'examples/arthropods.light.cigaleprotocol.json', (protocol) => {
+	await importProtocol(page, 'protocols/examples/springtails.cigaleprotocol.yaml', (protocol) => {
 		protocol.updates = 'manual';
 		protocol.beamup = {
 			origin: beamup.ORIGIN,
@@ -51,7 +51,7 @@ test.describe('no consent', () => {
 		const item = page
 			.getByTestId('protocols-list')
 			.getByRole('group')
-			.filter({ hasText: 'Example: arthropodes (lightweight)' });
+			.filter({ hasText: 'Collemboles (exemple)' });
 
 		await item.click();
 		const consent = item.getByRole('switch', {
@@ -71,7 +71,7 @@ testBasic('sends corrections when given consent', async ({ page, app }) => {
 	const item = page
 		.getByTestId('protocols-list')
 		.getByRole('group')
-		.filter({ hasText: 'Example: arthropodes (lightweight)' });
+		.filter({ hasText: 'Collemboles (exemple)' });
 
 	await item.getByRole('heading').click();
 	const consent = item.getByRole('switch', {

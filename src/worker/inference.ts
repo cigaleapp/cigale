@@ -23,7 +23,7 @@ interface InferenceSession {
 	onnx: import('onnxruntime-web/webgpu').InferenceSession;
 	id: string;
 	task: string;
-	classmapping?: string[];
+	classmapping?: Array<string | null>;
 }
 
 type InferenceTask = (typeof PROCEDURES.loadModel.input.infer)['task'];
@@ -48,7 +48,7 @@ swarp.loadModel(async ({ task, model, classmapping, inferenceSessionId: id, enab
 	}
 
 	const onnx = await ort.InferenceSession.create(model, {
-		logSeverityLevel: 0,
+		// logSeverityLevel: 0,
 		executionProviders:
 			enableWebGPU && (await supportsWebGPU()) ? ['webgpu', 'wasm'] : ['wasm'],
 	});
@@ -58,7 +58,7 @@ swarp.loadModel(async ({ task, model, classmapping, inferenceSessionId: id, enab
 	const session: InferenceSession = { id, task, onnx };
 
 	if (classmapping) {
-		session.classmapping = classmapping.split(/\r?\n/).filter(Boolean);
+		session.classmapping = classmapping;
 	}
 
 	inferenceSessions.set(id, session);
@@ -164,7 +164,7 @@ swarp.classify(async ({ imageId, metadataIds, taskSettings, inferenceSessionId }
 		image: img,
 		model: onnx,
 		abortSignal: tools.abortSignal,
-		debug: inferenceSessionId.includes('|custom|'),
+		debug: inferenceSessionId?.includes('|custom|'),
 	});
 
 	const results = scores
@@ -172,6 +172,7 @@ swarp.classify(async ({ imageId, metadataIds, taskSettings, inferenceSessionId }
 			score,
 			key: classmapping[i],
 		}))
+		.filter(({ key }) => Boolean(key))
 		.sort(compareBy('score'))
 		.reverse()
 		.slice(0, 100);

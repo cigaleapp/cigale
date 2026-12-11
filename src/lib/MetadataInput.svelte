@@ -138,14 +138,10 @@
 			if (!uiState.currentProtocolId) return;
 			const { _optionsCount } = await idb.get('Metadata', metadataId);
 			if (_optionsCount > 100) return;
-			console.info('Fetching options for metadata', metadataId);
+			console.debug('Fetching options for metadata', metadataId);
 			signal.throwIfAborted();
-			options = await metadataOptionsOf(
-				databaseHandle(),
-				uiState.currentProtocolId,
-				metadataId
-			);
-			console.info('Fetched options for metadata', metadataId, options);
+			options = await metadataOptionsOf(databaseHandle(), metadataId);
+			console.debug('Fetched options for metadata', metadataId, options);
 		}
 	);
 
@@ -652,6 +648,7 @@
 
 									if (!uiState.currentSessionId) {
 										toasts.error(
+											null,
 											"Aucune session active. Impossible d'enregistrer le fichier."
 										);
 										savingFile = false;

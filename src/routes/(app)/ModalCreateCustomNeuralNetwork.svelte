@@ -11,7 +11,7 @@
 	import Field from '#lib/Field.svelte';
 	import FieldURL from '#lib/FieldURL.svelte';
 	import { promptForFiles } from '#lib/files.js';
-	import { errorMessage, formatBytesSize, uppercaseFirst } from '#lib/i18n.js';
+	import { formatBytesSize, uppercaseFirst } from '#lib/i18n.js';
 	import { tables } from '#lib/idb.svelte.js';
 	import InlineTextInput from '#lib/InlineTextInput.svelte';
 	import LoadingScreen from '#lib/LoadingScreen.svelte';
@@ -452,12 +452,11 @@
 									: d.classmapping?.toString()}
 								onblur={({ target }) => {
 									if (!(target instanceof HTMLTextAreaElement)) return;
-									const lines = target.value?.split(/\r?\n/) ?? [];
-									if (lines.length === 1) {
-										(data as ClassifyNetwork).classmapping = lines[0];
-									} else {
-										(data as ClassifyNetwork).classmapping = lines;
-									}
+									const text = target.value ?? '';
+									(data as ClassifyNetwork).classes = text
+										.split(/\r?\n/)
+										.map((line) => line.trim())
+										.filter(Boolean);
 								}}></textarea>
 						{:else if classmappingSource === 'local'}
 							<ButtonSecondary
@@ -469,7 +468,7 @@
 									if (!file) return;
 									classmappingFile = file;
 									const text = await file.text();
-									(data as ClassifyNetwork).classmapping = text
+									(data as ClassifyNetwork).classes = text
 										.split(/\r?\n/)
 										.map((line) => line.trim())
 										.filter(Boolean);
@@ -498,12 +497,11 @@
 								label="URL vers un fichier .txt"
 								value={classmappingUrl?.toString() ?? ''}
 								onblur={async (url) => {
-									classmappingUrl = new URL(url);
-									const text = await fetch(url).then((r) => r.text());
-									(data as ClassifyNetwork).classmapping = text
-										.split(/\r?\n/)
-										.map((line) => line.trim())
-										.filter(Boolean);
+									(data as ClassifyNetwork).classmapping = {
+										at: url,
+										format: 'txt',
+										ref: 'keys',
+									};
 								}}
 							/>
 						{/if}
@@ -621,7 +619,7 @@
 					classmappingUrl = undefined;
 					data = { ...DEFAULT_DATA };
 				} catch (e) {
-					toasts.error(errorMessage(e));
+					toasts.error(e);
 				}
 			}}
 		>

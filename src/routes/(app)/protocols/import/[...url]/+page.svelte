@@ -43,23 +43,16 @@
 	}}
 	onconfirm={async () => {
 		if (!toImport) return;
-		importing = true;
-		const raw = await fetch(toImport)
-			.then((res) => res.text())
-			.catch((e) => {
-				toasts.error(`Erreur lors de l'import du protocole distant: ${e}`);
-				return null;
-			});
-
-		if (!raw) return;
 
 		try {
-			await swarpc.importProtocol({ contents: raw });
+			// Pass a string, not the URL object: swarpc postMessages the args to
+			// the worker, and URL objects are not structured-cloneable.
+			await swarpc.importProtocol({ source: toImport.toString() });
 			await tables.Protocol.refresh(null);
 			await tables.Metadata.refresh(null);
 			await goto('/protocols/');
 		} catch (error) {
-			toasts.error(`Erreur lors de l'import du protocole distant: ${error}`);
+			toasts.error(null, `Erreur lors de l'import du protocole distant: ${error}`);
 		} finally {
 			importing = false;
 		}
