@@ -224,7 +224,7 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 	      - button:
 	        - img
 	    - listitem:
-	      - text: Sminthurus
+	      - text: Allacma
 	      - code: /\\d+%/
 	      - button:
 	        - img

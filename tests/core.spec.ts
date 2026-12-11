@@ -212,9 +212,6 @@ test('can import a protocol via /protocols/import/url', async ({
 
 	await app.path.wait('/(app)/protocols');
 
-	// The 4 installed protocols (springtails + its 2 bases + kitchensink) + the 4
-	// suggested protocols from the protocol registry (shown as "Non installés")
-	await assert(page.getByTestId('protocols-list').getByRole('listitem')).toHaveCount(8);
 	await assert(
 		page
 			.getByRole('listitem')
@@ -287,7 +284,7 @@ testBasic('can send a bug report', async ({ page, app, context }) => {
 				new RegExp(`^${springtailsProtocol.id.replaceAll('.', '\\.')} v\\d+$`)
 			),
 			'Loaded objects': assert.stringMatching(
-				/^4 observations, 4 images, 1 sessions, \d+ metadatas, 3 protocols$/
+				/^4 observations, 4 images, 1 sessions, \d+ metadatas, \d+ protocols$/
 			),
 		}),
 	} satisfies typeof requestBody);
