@@ -21,7 +21,7 @@ const SPRINGTAILS_PROTOCOL_ID = 'io.github.cigaleapp.base.springtails';
 
 const SPECIES_NAME_TO_COLXR_ID = {
 	'Entomobrya muscorum': '6FF55',
-	'Allacma fusca': 'CPXCG',
+	'Allacma fusca': '65VFB',
 	'Dicyrtomina saundersi': '6CSXH',
 } as const;
 
