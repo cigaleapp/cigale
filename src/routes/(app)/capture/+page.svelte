@@ -10,6 +10,23 @@
 
 	import '@layflags/rolling-number';
 
+	import ButtonIcon from '#lib/ButtonIcon.svelte';
+	import ButtonInk from '#lib/ButtonInk.svelte';
+	import ButtonSecondary from '#lib/ButtonSecondary.svelte';
+	import DropdownMenu from '#lib/DropdownMenu.svelte';
+	import { geolocationAccuracyToConfidence, getCurrentLocation } from '#lib/geolocation.js';
+	import { percent, plural } from '#lib/i18n.js';
+	import { databaseHandle, tables } from '#lib/idb.svelte.js';
+	import LoadingScreen from '#lib/LoadingScreen.svelte';
+	import LoadingText, { Loading } from '#lib/LoadingText.svelte';
+	import { storeMetadataValue } from '#lib/metadata/storage.js';
+	import ModalConfirm from '#lib/ModalConfirm.svelte';
+	import { goto } from '#lib/paths.js';
+	import { getSettings, toggleSetting } from '#lib/settings.svelte.js';
+	import { sfx } from '#lib/sound.js';
+	import { toasts } from '#lib/toasts.svelte.js';
+	import { uiState } from '#lib/uistate.svelte.js';
+	import { afterDelay, cycleValues, orEmpty, switchValue } from '#lib/utils.js';
 	import IconSwitchCameraSides from '~icons/ri/camera-switch-line';
 	import IconFinish from '~icons/ri/check-line';
 	import IconQuit from '~icons/ri/close-large-line';
@@ -24,24 +41,6 @@
 	import IconStartTimer from '~icons/ri/timer-line';
 	import IconSfxOff from '~icons/ri/volume-mute-line';
 	import IconSfxOn from '~icons/ri/volume-up-line';
-	import ButtonIcon from '$lib/ButtonIcon.svelte';
-	import ButtonInk from '$lib/ButtonInk.svelte';
-	import ButtonSecondary from '$lib/ButtonSecondary.svelte';
-	import DropdownMenu from '$lib/DropdownMenu.svelte';
-	import { geolocationAccuracyToConfidence, getCurrentLocation } from '$lib/geolocation.js';
-	import { percent, plural } from '$lib/i18n.js';
-	import { databaseHandle, tables } from '$lib/idb.svelte.js';
-	import LoadingScreen from '$lib/LoadingScreen.svelte';
-	import LoadingText, { Loading } from '$lib/LoadingText.svelte';
-	import { storeMetadataValue } from '$lib/metadata/storage.js';
-	import ModalConfirm from '$lib/ModalConfirm.svelte';
-	import { goto } from '$lib/paths.js';
-	import { isMetadataInProtocol } from '$lib/schemas/protocols.js';
-	import { getSettings, toggleSetting } from '$lib/settings.svelte.js';
-	import { sfx } from '$lib/sound.js';
-	import { toasts } from '$lib/toasts.svelte.js';
-	import { uiState } from '$lib/uistate.svelte.js';
-	import { afterDelay, cycleValues, orEmpty, switchValue } from '$lib/utils.js';
 
 	import ModalSubmitIssue from '../ModalSubmitIssue.svelte';
 	import {
@@ -215,7 +214,7 @@
 		if (!uiState.currentProtocol) return;
 
 		const beforeTimerInferences = tables.Metadata.state
-			.filter((m) => isMetadataInProtocol(uiState.currentProtocol, m.id))
+			.filter((m) => uiState.currentProtocol.metadata.includes(m.id))
 			.filter((m) => m.infer && 'capture' in m.infer && m.infer.capture === selector);
 
 		async function askForPics() {
@@ -242,35 +241,39 @@
 		// Gather all other before-timer capture inferences
 		for (const metadata of beforeTimerInferences) {
 			freezeFloatingMessage('Collecte', metadata.label);
-			switch (metadata.type) {
-				case 'file':
-					continue;
-				case 'date': {
-					await storeMetadataValue({
-						db: databaseHandle(),
-						type: 'date',
-						value: new Date(),
-						metadataId: metadata.id,
-						sessionId: uiState.currentSessionId!,
-						subjectId: uiState.currentSessionId!,
-					});
-					break;
-				}
-				case 'location': {
-					const position = await getCurrentLocation();
-					if (!position) return;
+			try {
+				switch (metadata.type) {
+					case 'file':
+						continue;
+					case 'date': {
+						await storeMetadataValue({
+							db: databaseHandle(),
+							type: 'date',
+							value: new Date(),
+							metadataId: metadata.id,
+							sessionId: uiState.currentSessionId!,
+							subjectId: uiState.currentSessionId!,
+						});
+						break;
+					}
+					case 'location': {
+						const position = await getCurrentLocation();
+						if (!position) return;
 
-					await storeMetadataValue({
-						db: databaseHandle(),
-						type: 'location',
-						confidence: geolocationAccuracyToConfidence(position.accuracy),
-						value: position,
-						metadataId: metadata.id,
-						sessionId: uiState.currentSessionId!,
-						subjectId: uiState.currentSessionId!,
-					});
-					break;
+						await storeMetadataValue({
+							db: databaseHandle(),
+							type: 'location',
+							confidence: geolocationAccuracyToConfidence(position.accuracy),
+							value: position,
+							metadataId: metadata.id,
+							sessionId: uiState.currentSessionId!,
+							subjectId: uiState.currentSessionId!,
+						});
+						break;
+					}
 				}
+			} catch (error) {
+				console.error(`Cannot infer ${metadata.id} via ${selector} capture`, error);
 			}
 		}
 
@@ -517,7 +520,7 @@
 						await refreshSupportedFlashModes(camera);
 
 						if (!camera.flash.supported.includes(nextFlashMode)) {
-							toasts.error("Ce mode de flash n'est pas supporté");
+							toasts.error(null, "Ce mode de flash n'est pas supporté");
 							return;
 						}
 

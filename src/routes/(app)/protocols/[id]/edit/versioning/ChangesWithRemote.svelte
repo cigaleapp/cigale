@@ -3,6 +3,12 @@
 	import { fade } from 'svelte/transition';
 	import wordDiff from 'word-diff';
 
+	import ButtonIcon from '#lib/ButtonIcon.svelte';
+	import { databaseHandle, tables } from '#lib/idb.svelte.js';
+	import { findMetadataOption } from '#lib/metadata/options.ts';
+	import { resolve } from '#lib/paths.js';
+	import { splitMetadataId } from '#lib/schemas/metadata.js';
+	import { entries } from '#lib/utils.js';
 	import IconAddKey from '~icons/ri/add-line';
 	import IconBefore from '~icons/ri/arrow-left-wide-fill';
 	import IconKeyValueSeparator from '~icons/ri/arrow-right-s-fill';
@@ -11,11 +17,6 @@
 	import IconOpenInExternal from '~icons/ri/external-link-fill';
 	import IconEditKey from '~icons/ri/pencil-line';
 	import { page } from '$app/state';
-	import ButtonIcon from '$lib/ButtonIcon.svelte';
-	import { get, tables } from '$lib/idb.svelte';
-	import { resolve } from '$lib/paths';
-	import { metadataOptionId, splitMetadataId } from '$lib/schemas/metadata';
-	import { entries } from '$lib/utils';
 
 	/**
 	 * @typedef {object} Props
@@ -94,7 +95,7 @@
 		path[0] === 'metadata' ? tables.Metadata.getFromState(path[1].toString()) : undefined}
 	{@const option =
 		metadata && path[2] === 'options' && optionKey
-			? get('MetadataOption', metadataOptionId(metadata.id, optionKey))
+			? findMetadataOption(databaseHandle(), metadata.id, optionKey)
 			: undefined}
 
 	{#each path as piece, i (i)}

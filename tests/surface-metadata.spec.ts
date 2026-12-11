@@ -1,5 +1,6 @@
 import type { AppFixture } from './fixtures/app.js';
 import type { Locator } from '@playwright/test';
+import type { RuntimeValue } from '#lib/schemas/metadata.js';
 
 import { expect } from './assertions.js';
 import { testKitchensink as test } from './fixtures.js';
@@ -37,8 +38,8 @@ async function surfaceValue(app: AppFixture) {
 	const image = await app.db.image.byFilename('cyan.jpeg');
 	if (!image) throw new Error('cyan.jpeg not found in DB');
 
-	const values = await app.db.metadata.values({ imageId: image.id, protocolId: null });
-	return values[SURFACE_KEY];
+	const values = await app.db.metadata.values({ imageId: image.id });
+	return values.surface as RuntimeValue<'surface'>;
 }
 
 test.describe('surface metadata', () => {

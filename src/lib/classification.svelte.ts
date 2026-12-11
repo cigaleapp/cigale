@@ -1,14 +1,15 @@
-import type { PROCEDURES } from '$worker/procedures.js';
+import type { PROCEDURES } from '#worker/procedures.js';
 import type { CancelablePromise, SwarpcClient } from 'swarpc';
 
 import { RequestCancelledError } from 'swarpc';
 
-import { databaseHandle, tables } from './idb.svelte.js';
-import { inferenceModelId } from './inference.js';
-import { storeMetadataErrors } from './metadata/storage.js';
-import { metadataDefinitionComparator } from './protocols.js';
-import { uiState } from './uistate.svelte.js';
-import { safeJSONStringify } from './utils.js';
+import { databaseHandle, tables } from '#lib/idb.svelte.js';
+import { inferenceModelId } from '#lib/inference.js';
+import { storeMetadataErrors } from '#lib/metadata/storage.js';
+import { metadataDefinitionComparator } from '#lib/protocols.js';
+import { ModelInput } from '#lib/schemas/neural.js';
+import { uiState } from '#lib/uistate.svelte.js';
+import { safeJSONStringify } from '#lib/utils.js';
 
 /**
  * Classifies an image using the current protocol with all configured classification models.
@@ -16,7 +17,7 @@ import { safeJSONStringify } from './utils.js';
 export async function classifyImage(
 	swarpc: SwarpcClient<typeof PROCEDURES>,
 	id: string,
-	cancellers: Map<string, CancelablePromise['cancel']>
+	cancellers: undefined | Map<string, CancelablePromise['cancel']>
 ) {
 	if (!uiState.currentProtocol) {
 		throw new Error('Aucun protocole sélectionné');
@@ -70,7 +71,7 @@ export async function classifyImage(
 		const inferenceSessionId = inferenceModelId(uiState.currentProtocol.id, settings);
 
 		const taskSettings = {
-			...settings,
+			input: ModelInput.merge({ '+': 'delete' }).from(settings.input),
 			output: {
 				name: settings.output?.name ?? 'output0',
 				select:

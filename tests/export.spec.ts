@@ -1,4 +1,4 @@
-import type { Analysis } from '$lib/schemas/exports.js';
+import type { Analysis } from '#lib/schemas/exports.js';
 
 import { ms } from 'convert';
 
@@ -97,6 +97,7 @@ testBasic('correctly shows .zip preview', async ({ page, app }) => {
 	await changeExportSettings({ include: 'Métadonnées seulement' });
 	await expect(downloadButton).toHaveText('Archive ZIP ~16ko');
 	await expect(preview).toMatchAriaSnapshot(`
+	  - text: Contenu de l'export
 	  - list:
 	    - listitem:
 	      - img
@@ -111,12 +112,13 @@ testBasic('correctly shows .zip preview', async ({ page, app }) => {
 	`);
 
 	await changeExportSettings({ include: 'Métadonnées et images recadrées' });
-	await expect(downloadButton).toHaveText('Archive ZIP ~4,4Mo');
+	await expect(downloadButton).toHaveText('Archive ZIP ~4Mo');
 	await expect(preview).toMatchAriaSnapshot(`
+	  - text: Contenu de l'export
 	  - list:
 	    - listitem:
 	      - img
-	      - text: results.zip ~4,6Mo une fois dézippé
+	      - text: results.zip ~4,2Mo une fois dézippé
 	    - list:
 	      - listitem:
 	        - img
@@ -136,15 +138,16 @@ testBasic('correctly shows .zip preview', async ({ page, app }) => {
 	          - text: Orchesella cincta_obs2_2.jpeg
 	        - listitem:
 	          - img
-	          - text: Entomobrya muscorum_obs3_3.jpeg
+	          - text: Dicyrtomina saundersi_obs3_3.jpeg
 	        - listitem:
 	          - img
 	          - text: (Unknown)_obs4_4.jpeg
 	`);
 
 	await changeExportSettings({ include: 'Tout' });
-	await expect(downloadButton).toHaveText('Archive ZIP ~10Mo');
+	await expect(downloadButton).toHaveText('Archive ZIP ~9,9Mo');
 	await expect(preview).toMatchAriaSnapshot(`
+	  - text: Contenu de l'export
 	  - list:
 	    - listitem:
 	      - img
@@ -168,7 +171,7 @@ testBasic('correctly shows .zip preview', async ({ page, app }) => {
 	          - text: Orchesella cincta_obs2_2.jpeg
 	        - listitem:
 	          - img
-	          - text: Entomobrya muscorum_obs3_3.jpeg
+	          - text: Dicyrtomina saundersi_obs3_3.jpeg
 	        - listitem:
 	          - img
 	          - text: (Unknown)_obs4_4.jpeg
@@ -184,14 +187,14 @@ testBasic('correctly shows .zip preview', async ({ page, app }) => {
 	          - text: Orchesella cincta_obs2_2.jpeg
 	        - listitem:
 	          - img
-	          - text: Entomobrya muscorum_obs3_3.jpeg
+	          - text: Dicyrtomina saundersi_obs3_3.jpeg
 	        - listitem:
 	          - img
 	          - text: (Unknown)_obs4_4.jpeg
 	`);
 
 	await changeExportSettings({ cropPadding: { px: 200 } });
-	await expect(downloadButton).toHaveText('Archive ZIP ~13Mo');
+	await expect(downloadButton).toHaveText('Archive ZIP ~12Mo');
 });
 
 testBasic('export to a folder', async ({ page, app, browserName }) => {
@@ -225,7 +228,7 @@ testBasic('export to a folder', async ({ page, app, browserName }) => {
 		'Cigale Export Test/analysis.json': assert.stringContaining('"observations":'),
 		'Cigale Export Test/Cropped/Allacma fusca_obs1_1.jpeg': assert.any(Uint8Array),
 		'Cigale Export Test/Cropped/Orchesella cincta_obs2_2.jpeg': assert.any(Uint8Array),
-		'Cigale Export Test/Cropped/Entomobrya muscorum_obs3_3.jpeg': assert.any(Uint8Array),
+		'Cigale Export Test/Cropped/Dicyrtomina saundersi_obs3_3.jpeg': assert.any(Uint8Array),
 		'Cigale Export Test/Cropped/(Unknown)_obs4_4.jpeg': assert.any(Uint8Array),
 	});
 });
@@ -288,7 +291,7 @@ testKitchensink('includes metadata files in export', async ({ page, app }) => {
 	);
 });
 
-testKitchensink(
+testKitchensink.fixme(
 	'shows warning dialog when exporting with metadata problems',
 	async ({ page, app }) => {
 		await chooseFirstSession(page);

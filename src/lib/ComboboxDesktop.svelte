@@ -6,12 +6,12 @@
 	import { uniqBy } from 'es-toolkit';
 	import { Debounced, watch } from 'runed';
 
-	import ConfidencePercentage from '$lib/ConfidencePercentage.svelte';
-	import DebugOnly from '$lib/DebugOnly.svelte';
-	import Logo from '$lib/Logo.svelte';
-	import OverflowableText from '$lib/OverflowableText.svelte';
-	import { scrollfader } from '$lib/scrollfader.js';
-	import VirtualList from '$lib/VirtualList.svelte';
+	import ConfidencePercentage from '#lib/ConfidencePercentage.svelte';
+	import DebugOnly from '#lib/DebugOnly.svelte';
+	import Logo from '#lib/Logo.svelte';
+	import OverflowableText from '#lib/OverflowableText.svelte';
+	import { scrollfader } from '#lib/scrollfader.js';
+	import VirtualList from '#lib/VirtualList.svelte';
 
 	let {
 		multiple,
@@ -72,6 +72,12 @@
 		// repro: type something in, close the combobox, re-open it:
 		// it remembers the search instead of clearing
 		if (!newOpen) searchValue = '';
+
+		if (newOpen) {
+			console.debug(`[ComboboxDesktop] ${label} opened`);
+		} else {
+			console.debug(`[ComboboxDesktop] ${label} closed`);
+		}
 	}
 
 	let highlightedItem: undefined | I = $derived(initially.at(0));

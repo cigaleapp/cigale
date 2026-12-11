@@ -1,9 +1,9 @@
 import type { Zoom } from './zoom.svelte.js';
-import type { Rect } from '$lib/BoundingBoxes.svelte.js';
+import type { Rect } from '#lib/BoundingBoxes.svelte.js';
 
 import { type } from 'arktype';
 
-import { clamp, sign } from '$lib/utils.js';
+import { clamp, sign } from '#lib/utils.js';
 
 const Box = type({
 	x: 'number > 0',

@@ -2,7 +2,14 @@ name: Checks
 
 on:
   pull_request:
-    types: [opened, synchronize, closed, converted_to_draft, ready_for_review, unlabeled, labeled]
+    types:
+      - opened
+      - synchronize
+      - closed
+      - converted_to_draft
+      - ready_for_review
+      - unlabeled
+      - labeled
   push:
     branches: [main]
 
@@ -76,10 +83,10 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Check for clutter
-        run: bun knip --reporter github-actions
+        run: bun clutter --reporter github-actions
 
   build:
-    name: Build (production)
+    name: Build (regular)
     uses: ./.github/workflows/build.yml
     with:
       base-path: ''
@@ -94,14 +101,6 @@ jobs:
       base-path: /cigale
       github-pages: true
 
-  build-pr-preview:
-    if: github.event_name == 'pull_request'
-    name: Build (PR Preview)
-    uses: ./.github/workflows/build.yml
-    with:
-      debug: ${{ contains(github.event.pull_request.labels.*.name, 'unminified-preview') }}
-      base-path: /pr-${{ github.event.pull_request.number }}
-
   test:
     needs: lint
     name: Unit tests
@@ -109,15 +108,6 @@ jobs:
     secrets: inherit
     with:
       compare-coverage: ${{ github.event_name == 'pull_request' }}
-
-  build-debug:
-    # Run on PRs (only if not in draft) or on other events
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'unminified-preview')
-    name: Build (debug)
-    uses: ./.github/workflows/build.yml
-    with:
-      debug: true
-      base-path: ''
 
   e2e-concurrency:
     name: Compute E2E concurrency bucket
@@ -135,9 +125,21 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
 
+  e2e-main:
+    if: github.event_name != 'pull_request'
+    needs: [deploy, test, e2e-concurrency]
+    name: E2E
+    concurrency:
+      group: playwright-main-${{ needs.e2e-concurrency.outputs.bucket }}
+      queue: max
+    uses: ./.github/workflows/playwright.yml
+    secrets: inherit
+    with:
+      app-url: ${{ needs.deploy.outputs.url }}
+
   e2e:
-    if: ${{ !contains(github.event.pull_request.labels.*.name, 'speedy-e2e') && !contains(github.event.pull_request.labels.*.name, 'bypass:e2e') }}
-    needs: [build-debug, json-schema, lint, test, e2e-concurrency]
+    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'speedy-e2e') && !contains(github.event.pull_request.labels.*.name, 'bypass:e2e')
+    needs: [preview, test, e2e-concurrency]
     name: E2E
     concurrency:
       group: playwright-${{ needs.e2e-concurrency.outputs.bucket }}
@@ -145,11 +147,11 @@ jobs:
     uses: ./.github/workflows/playwright.yml
     secrets: inherit
     with:
-      artifact: ${{ needs.build-debug.outputs.artifact }}
+      app-url: ${{ needs.preview.outputs.url }}
 
   e2e-speedy:
     if: contains(github.event.pull_request.labels.*.name, 'speedy-e2e')
-    needs: [build-debug]
+    needs: [preview, e2e-concurrency]
     name: E2E (Speedy)
     concurrency:
       group: playwright-speedy-${{ github.event.pull_request.number }}
@@ -157,7 +159,7 @@ jobs:
     uses: ./.github/workflows/playwright.yml
     secrets: inherit
     with:
-      artifact: ${{ needs.build-debug.outputs.artifact }}
+      app-url: ${{ needs.preview.outputs.url }}
 
   bundlesize:
     if: github.ref_name != 'main'
@@ -168,12 +170,13 @@ jobs:
 
   preview:
     if: github.event_name == 'pull_request' && !failure() && !cancelled()
-    needs: [build-pr-preview, json-schema]
+    needs: [build]
     name: PR Preview
     uses: ./.github/workflows/preview.yml
     secrets: inherit
     with:
-      artifact: ${{ needs.build-pr-preview.outputs.artifact }}
+      artifact-web: ${{ needs.build.outputs.artifact }}
+      artifact-apk: ${{ needs.build.outputs.artifact }}
 
   deploy:
     if: github.event_name == 'push' && github.ref_name == 'main'
@@ -271,6 +274,7 @@ jobs:
       DEV_DEPLOYMENTS_HOST_KEY: ${{ secrets.DEV_DEPLOYMENTS_HOST_KEY }}
       DATATERRA_DEV_DEPLOYS_BUCKET_KEY_ID: ${{ secrets.DATATERRA_DEV_DEPLOYS_BUCKET_KEY_ID }}
       DATATERRA_DEV_DEPLOYS_BUCKET_KEY_SECRET: ${{ secrets.DATATERRA_DEV_DEPLOYS_BUCKET_KEY_SECRET }}
+      DATATERRA_DEV_DEPLOYS_BUCKET_NAME: ${{ secrets.DATATERRA_DEV_DEPLOYS_BUCKET_NAME }}
     with:
       push-update: true
       flavor: nightly
@@ -350,7 +354,7 @@ jobs:
       - if: needs.e2e.result == 'failure'
         run: |
           echo "MESSAGE=E2E: ${{ needs.e2e.outputs.failed }} failed, ${{ needs.e2e.outputs.flaky }} flaky, ${{ needs.e2e.outputs.total }} total" >> $GITHUB_ENV
-          echo "URL=https://pleye-default-data-terra.ai.meso.umontpellier.fr/${{ github.repository }}/branches/${{ github.event.pull_request.head.ref }}" >> $GITHUB_ENV
+          echo "URL=https://pleye-biodimedia-data-terra.ai.meso.umontpellier.fr/${{ github.repository }}/branches/${{ github.event.pull_request.head.ref }}" >> $GITHUB_ENV
       - if: needs.dont-merge-comment.result == 'failure'
         run: echo "MESSAGE=Code has don't merge comments" >> $GITHUB_ENV
       - if: needs.is-mergeable.result == 'success'

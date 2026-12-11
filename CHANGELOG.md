@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file, on a monthly basis, with a consistent, simple format: month/year heading > type of change heading > list of changes.
 
+## November 2026
+
+### Improvements
+
+- Time-out file uploads after 1min for ecosignal
+- Use server name instead of domain in account lists when possible
+
+### Bug Fixes
+
+- Fix i18n transform pipeline and plural crash after SvelteKit v3 bump
+- Fix log for setup-dev-env script
+- Fix modals
+- Fix remaining E2E test failures after SvelteKit v3 bump
+- Fix safeJSONParse import in E2E tests
+- Fix use of $app/navigation:pushState
+- Fix wuchale runtime not injected for files with only nested strings
+- Reuse the swarpc client across layout loads to fix stuck detection
+
+### Translation Updates
+
+- Refresh translation files
+
 ## October 2026
 
 ### Improvements
@@ -19,9 +41,11 @@ All notable changes to this project will be documented in this file, on a monthl
 - Fix media uploaded then downloaded from EcoSignal never getting crop-analyzed (#2223)
 - Fix metadata changes not storing beamup corrections when the metadata is imported from a protocol without beamup configured
 - Make WebGPU inference per-model opt-in
+- Strip CR/LF from native code version when building update.json
 
 ### Data Updates
 
+- Add Data Terra ecosignal instance to protocols
 - Bump protocol version of protocols/insecta.cigaleprotocol.yaml
 - Bump protocol version of protocols/insecta.cigaleprotocol.yaml [ci skip]
 

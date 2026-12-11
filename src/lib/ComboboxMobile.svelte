@@ -6,17 +6,16 @@
 	import { Debounced } from 'runed';
 	import { fade } from 'svelte/transition';
 
+	import ButtonIcon from '#lib/ButtonIcon.svelte';
+	import ButtonPrimary from '#lib/ButtonPrimary.svelte';
+	import ConfidencePercentage from '#lib/ConfidencePercentage.svelte';
+	import DebugOnly from '#lib/DebugOnly.svelte';
+	import LoadingScreen from '#lib/LoadingScreen.svelte';
+	import { corsfixIfLocalhost, readableOn, switchConditions } from '#lib/utils.js';
 	import IconClose from '~icons/ri/arrow-left-s-line';
 	import IconSelected from '~icons/ri/check-line';
 	import IconClear from '~icons/ri/close-line';
 	import IconSearch from '~icons/ri/search-line';
-	import ButtonIcon from '$lib/ButtonIcon.svelte';
-	import ButtonPrimary from '$lib/ButtonPrimary.svelte';
-	import ConfidencePercentage from '$lib/ConfidencePercentage.svelte';
-	import DebugOnly from '$lib/DebugOnly.svelte';
-	import { errorMessage } from '$lib/i18n';
-	import LoadingScreen from '$lib/LoadingScreen.svelte';
-	import { corsfixIfLocalhost, readableOn, switchConditions } from '$lib/utils';
 
 	let {
 		initially,
@@ -265,7 +264,7 @@
 						<LoadingScreen empty="Aucun résultat" />
 					{/each}
 				{:catch error}
-					<LoadingScreen failure={errorMessage(error)} />
+					<LoadingScreen failure={error} />
 				{/await}
 			{:else}
 				{#each items.toSorted(sorter) as option (option.key)}

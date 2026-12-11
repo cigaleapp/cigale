@@ -1,29 +1,29 @@
-import type * as DB from '$lib/database.js';
-import type { DatabaseHandle, ReactiveTableNames } from '$lib/idb.svelte.js';
-import type { NamespacedMetadataID } from '$lib/schemas/common.js';
-import type { RuntimeValue } from '$lib/schemas/metadata.js';
-import type { NumericUnit } from '$lib/schemas/units.js';
+import type * as DB from '#lib/database.js';
+import type { DatabaseHandle, ReactiveTableNames } from '#lib/idb.svelte.js';
+import type { NamespacedMetadataID } from '#lib/schemas/common.js';
+import type { RuntimeValue } from '#lib/schemas/metadata.js';
+import type { NumericUnit } from '#lib/schemas/units.js';
 
 import { ArkErrors } from 'arktype';
 
-import { storeCorrection } from '$lib/beamup.js';
-import { computeCascades } from '$lib/cascades.js';
-import { Tables } from '$lib/database.js';
-import { percent } from '$lib/i18n.js';
-import { observationMetadata } from '$lib/observations.js';
+import { storeCorrection } from '#lib/beamup.js';
+import { computeCascades } from '#lib/cascades.js';
+import { Tables } from '#lib/database.js';
+import { percent } from '#lib/i18n.js';
+import { observationMetadata } from '#lib/observations.js';
 import {
 	ensureNamespacedMetadataId,
 	isNamespacedToProtocol,
 	MetadataEnumVariant,
 	MetadataError,
 	MetadataValue,
+	MetadataValueParsed,
 	namespacedMetadataId,
 	namespaceOfMetadataId,
-} from '$lib/schemas/metadata.js';
-import { toasts } from '$lib/toasts.svelte.js';
-import { groupBy, orEmptyObj3, prefixIDBKeyRange, safeJSONParse } from '$lib/utils.js';
+} from '#lib/schemas/metadata.js';
+import { toasts } from '#lib/toasts.svelte.js';
+import { ensureArray, groupBy, orEmptyObj3, prefixIDBKeyRange, safeJSONParse } from '#lib/utils.js';
 
-import { resolveMetadataImport } from './imports.js';
 import { httpInferencesToRefresh, inferHttp } from './inference/http.js';
 import { serializeMetadataValue } from './serializing.js';
 
@@ -32,8 +32,8 @@ function metadataOptionDatabaseKey(protocolId: string, metadataId: string, optio
 	return `${ensureNamespacedMetadataId(metadataId, protocolId)}:${optionKey}`;
 }
 
-export function metadataIdOfOption(protocol: DB.Protocol, optionDatabaseId: string) {
-	return resolveMetadataImport(protocol, optionDatabaseId.split(':')[0] as NamespacedMetadataID);
+export function metadataIdOfOption(_protocol: DB.Protocol, optionDatabaseId: string) {
+	return optionDatabaseId.split(':')[0] as NamespacedMetadataID;
 }
 
 /**
@@ -81,13 +81,10 @@ export async function metadataOption(
 
 /**
  * Options are cached. Use clearMetadataOptionsCache to clear that cache.
- * @param protocolId ID of the protocol
- * @param metadataId ID(s) of the metadata. Null to get all metadata from the protocol
  */
 export async function metadataOptionsOf(
 	db: DatabaseHandle,
-	protocolId: string,
-	metadataId: string | string[] | null
+	metadataId: NamespacedMetadataID | NamespacedMetadataID[]
 ) {
 	function arrayAndMap<Prop extends string, K extends string, V>(prop: Prop, map: Map<K, V[]>) {
 		// @ts-expect-error does not include [prop] yet
@@ -100,16 +97,7 @@ export async function metadataOptionsOf(
 
 	const options: typeof METADATA_OPTIONS_CACHE = new Map();
 
-	const protocol = await db.get('Protocol', protocolId);
-	if (!protocol) return arrayAndMap('byMetadata', options);
-
-	let metadatas = Array.isArray(metadataId)
-		? metadataId.map((id) => ensureNamespacedMetadataId(id, protocolId))
-		: typeof metadataId === 'string'
-			? [ensureNamespacedMetadataId(metadataId, protocolId)]
-			: protocol.metadata;
-
-	metadatas = metadatas.map((id) => resolveMetadataImport(protocol, id));
+	let metadatas = ensureArray(metadataId);
 
 	for (const m of metadatas) {
 		const cached = METADATA_OPTIONS_CACHE.get(m);
@@ -161,7 +149,7 @@ export async function metadataOptionsOf(
  */
 async function refreshTables(sessionId: string, ...tableNames: ReactiveTableNames[]) {
 	try {
-		const idb = await import('$lib/idb.svelte.js');
+		const idb = await import('#lib/idb.svelte.js');
 		await Promise.all(tableNames.map((name) => idb.tables[name].refresh(sessionId)));
 	} catch (error) {
 		console.warn(`Cannot refresh tables ${tableNames}:`, error);
@@ -469,7 +457,7 @@ export async function storeMetadataValue<Type extends DB.MetadataType>({
 						});
 					}
 				} catch (e) {
-					toasts.error(`Erreur à l'inférence HTTP de ${metadata.id}: ${e}`);
+					toasts.error(null, `Erreur à l'inférence HTTP de ${metadata.id}: ${e}`);
 					console.error(`http infer ${metadata.id} on ${subjectId}`, e);
 				}
 			}
@@ -491,7 +479,7 @@ export async function storeMetadataValue<Type extends DB.MetadataType>({
 			protocol,
 			subjectId,
 			metadata,
-			MetadataValue.assert(oldValue),
+			MetadataValueParsed.assert(oldValue),
 			newValue
 		).catch(console.error);
 	}

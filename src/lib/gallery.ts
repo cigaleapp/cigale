@@ -8,7 +8,7 @@ import {
 	metadataOptionsOf,
 	metadataValueGrouper,
 } from './metadata/index.js';
-import { removeNamespaceFromMetadataId, splitMetadataId } from './schemas/metadata.js';
+import { isNamespacedToProtocol, removeNamespaceFromMetadataId } from './schemas/metadata.js';
 import { getSettings } from './settings.svelte.js';
 import { applySortDirection, compareBy } from './utils.js';
 
@@ -45,28 +45,28 @@ export async function galleryItemsSorter(
 				);
 			}
 
-			return dir(compareBy((item) => item.metadata?.[settings.metadata!]?.confidence ?? 0));
+			if (!isNamespacedToProtocol(null, settings.metadata)) {
+				throw new Error(`Métadonnée "${settings.metadata}" invalide`);
+			}
+
+			const id = settings.metadata;
+			return dir(compareBy((item) => item.metadata?.[id]?.confidence ?? 0));
 		}
 		case 'metadataValue': {
 			if (!settings.metadata) {
 				throw new Error('Tried to sort by metadata value without specifying metadata ID');
 			}
 
-			const metadataId = splitMetadataId(settings.metadata);
-			if (!metadataId.namespace) {
-				throw new Error(
-					`Tried to sort by metadata value with non-namespaced metadata ID ${JSON.stringify(settings.metadata)}`
-				);
+			if (!isNamespacedToProtocol(null, settings.metadata)) {
+				throw new Error(`Métadonnée "${settings.metadata}" invalide`);
 			}
+
+			const id = settings.metadata;
 
 			return dir(
 				compareByMetadataValue({
-					metadata: await tables.Metadata.getOrThrow(settings.metadata),
-					options: await metadataOptionsOf(
-						databaseHandle(),
-						metadataId.namespace,
-						metadataId.id
-					),
+					metadata: await tables.Metadata.getOrThrow(id),
+					options: await metadataOptionsOf(databaseHandle(), id),
 				})
 			);
 		}
@@ -97,7 +97,7 @@ export async function galleryItemsGrouper(
 	switch (settings.field) {
 		case 'metadataPresence': {
 			return (item) => {
-				const has = item.metadata[settings.metadata!] !== undefined;
+				const has = item.metadata[metadata.id] !== undefined;
 
 				return has ? [0, `Avec ${label}`] : [1, `Sans ${label}`];
 			};
@@ -105,7 +105,7 @@ export async function galleryItemsGrouper(
 
 		case 'metadataConfidence': {
 			return (item) => {
-				const confidence = item.metadata[settings.metadata!]?.confidence;
+				const confidence = item.metadata[metadata.id]?.confidence;
 
 				if (confidence >= 0.75) return [0, `${label}: confiance à 75%-100%`];
 				if (confidence >= 0.5) return [1, `${label}: confiance à 50%-75%`];
@@ -116,18 +116,7 @@ export async function galleryItemsGrouper(
 		}
 
 		case 'metadataValue': {
-			const metadataId = splitMetadataId(settings.metadata);
-			if (!metadataId.namespace) {
-				throw new Error(
-					`Tried to group by metadata value with non-namespaced metadata ID ${JSON.stringify(settings.metadata)}`
-				);
-			}
-
-			const options = await metadataOptionsOf(
-				databaseHandle(),
-				metadataId.namespace,
-				metadataId.id
-			);
+			const options = await metadataOptionsOf(databaseHandle(), metadata.id);
 
 			const grouper = metadataValueGrouper({
 				type: metadata.type,
@@ -137,7 +126,7 @@ export async function galleryItemsGrouper(
 			});
 
 			return (item) => {
-				const value = item.metadata[settings.metadata!]?.value;
+				const value = item.metadata[metadata.id]?.value;
 				if (value === undefined) return [options.length, `Sans ${label}`];
 				const group = grouper(value);
 				return [
