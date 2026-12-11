@@ -5,7 +5,7 @@ name: Entomoscope
 summary: Analyse de captures de l'Entomoscope
 
 updates: automatic
-version: 1
+version: 2
 source: http://localhost:3000/entomoscope.cigaleprotocol.yaml
 
 description: Protocole de collecte d'images d'insectes via l'Entomoscope
@@ -462,3 +462,12 @@ metadata:
             }
           })
         )
+
+exports:
+  images:
+    mtime: shoot_date
+    cropped: Cropped/{{ fallback image.protocolMetadata.species.valueLabel "Insecte" }} {{ observation.number }}/{{ image.filename }}
+    original: Original/{{ fallback image.protocolMetadata.species.valueLabel "Insecte" }} {{ observation.number }}/{{ image.filename }}
+  metadata:
+    csv: metadata.csv
+    files: Files/{{ sequence }}-{{ metadataKey }}.{{ extension filename }}

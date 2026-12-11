@@ -7,7 +7,7 @@ logo: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/st
 authors:
   - name: Maxime Cauchoix
 
-version: 1
+version: 2
 updates: automatic
 source: http://localhost:3000/insecta.cigaleprotocol.yaml
 
@@ -554,8 +554,8 @@ capture:
 exports:
   images:
     mtime: shoot_date
-    cropped: Cropped/{{ fallback image.protocolMetadata.species.valueLabel "(Unknown)" }}_obs{{ observation.number }}_{{ sequence }}.{{ extension image.filename }}
-    original: Original/{{ fallback image.protocolMetadata.species.valueLabel "(Unknown)" }}_obs{{ observation.number }}_{{ sequence }}.{{ extension image.filename }}
+    cropped: Cropped/{{ fallback image.protocolMetadata.species.valueLabel "Insecte" }} {{ observation.number }}/{{ image.filename }}
+    original: Original/{{ fallback image.protocolMetadata.species.valueLabel "Insecte" }} {{ observation.number }}/{{ image.filename }}
   metadata:
     csv: metadata.csv
     files: Files/{{ sequence }}-{{ metadataKey }}.{{ extension filename }}
