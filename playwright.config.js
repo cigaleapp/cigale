@@ -122,7 +122,7 @@ export default defineConfig({
 	use: {
 		/* Base URL to use in actions like `await page.goto('/')`. */
 		baseURL: dependsOnTarget({
-			live: process.env.BASE_URL,
+			live: process.env.APP_URL,
 			dev: 'http://localhost:5173',
 			built: 'http://localhost:4173',
 		}),
@@ -151,24 +151,38 @@ export default defineConfig({
 
 	/* Configure projects for major browsers */
 	projects: dependsOnTarget({
-		live: [setup, chromium],
+		live: [setup, chromium, webkit],
 		dev: [setup, chromium, firefox, webkit],
 		built: [setup, chromium, webkit],
 	}),
 
 	/* Run your local dev server before starting the tests */
 	webServer: dependsOnTarget({
-		live: undefined,
-		dev: {
-			command: 'bun run dev',
-			port: 5173,
-			reuseExistingServer: true,
-		},
-		built: {
-			command: 'bun run preview',
-			port: 4173,
-			reuseExistingServer: false,
-		},
+		live: [],
+		dev: [
+			{
+				command: 'bun run dev',
+				port: 5173,
+				reuseExistingServer: true,
+			},
+			{
+				command: 'bun run protocolregistry:start',
+				port: 3000,
+				reuseExistingServer: true,
+			},
+		],
+		built: [
+			{
+				command: 'bun run preview',
+				port: 4173,
+				reuseExistingServer: false,
+			},
+			{
+				command: 'bun run protocolregistry:start',
+				port: 3000,
+				reuseExistingServer: false,
+			},
+		],
 	}),
 });
 
@@ -205,7 +219,7 @@ function pleyeReporter() {
 		const config = {
 			debug: env.PLEYE_DEBUG === 'debug',
 			apiKey: env.PLEYE_API_KEY || '',
-			serverOrigin: 'https://pleye-default-data-terra.ai.meso.umontpellier.fr',
+			serverOrigin: 'https://pleye-biodimedia-data-terra.ai.meso.umontpellier.fr',
 			githubJobId: env.JOB_ID,
 			commitSha: env.COMMIT_SHA,
 			traceViewerUrl: (sha1, extension) =>
@@ -234,7 +248,7 @@ function pleyeReporter() {
  * @returns {L | D | B}
  */
 function dependsOnTarget({ live, dev, built }) {
-	if (process.env.BASE_URL) return live;
+	if (process.env.APP_URL) return live;
 	if (process.env.CI) return built;
 	return dev;
 }

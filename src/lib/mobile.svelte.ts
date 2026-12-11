@@ -1,16 +1,7 @@
-export class IsMobile {
-	width = $state(0);
-	current = $derived(this.width < 600);
+import { MediaQuery } from 'svelte/reactivity';
 
-	constructor() {
-		$effect(() => {
-			this.width = window.innerWidth;
-			const handler = () => {
-				this.width = window.innerWidth;
-			};
+/** Max width for a viewport to be considered a mobile screen, in pixels */
+const MOBILE_BREAKPOINT = 600;
 
-			window.addEventListener('resize', handler);
-			return () => window.removeEventListener('resize', handler);
-		});
-	}
-}
+// TODO: make all callsites use a export const mobile = ... instead of having to instanciate their own
+export const IsMobile = () => new MediaQuery(`max-width: ${MOBILE_BREAKPOINT}px`);

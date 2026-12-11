@@ -108,7 +108,7 @@
 	/** @type {Props} */
 	const { shortcut, help = '', mobile: showOnMobile = false } = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 </script>
 
 {#if !mobile.current || showOnMobile}
@@ -129,7 +129,7 @@
 {/if}
 
 <style>
-	/*  :global because tooltips also use this, see $lib/tooltips.js */
+	/*  :global because tooltips also use this, see #lib//tooltips.js */
 	:global(kbd.hint) {
 		font-size: var(--size, 0.8em);
 		display: inline-flex;

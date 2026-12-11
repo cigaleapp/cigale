@@ -13,25 +13,25 @@
 	export type Props<I extends Item, V extends Item['key']> = {
 		preloadedItems?: I[] | undefined;
 		/** When empty, show these suggestions. Yield keys */
-		suggestions?: () => AsyncIterable<string>;
+		suggestions?: undefined | (() => AsyncIterable<string>);
 		/** When not set, will search through preloadedItems. */
 		// eslint-disable-next-line no-unused-vars
-		loadItem?: (key: string) => Promise<I | undefined>;
+		loadItem?: undefined | ((key: string) => Promise<I | undefined>);
 		value: V | undefined;
 		/** Used when multiple=true. **NOT BINDABLE** (at least for now) */
-		values?: V[];
-		multiple?: boolean;
+		values?: V[] | undefined;
+		multiple?: boolean | undefined;
 		// eslint-disable-next-line no-unused-vars
-		onValueChange?: (newValue: V, newValues: V[]) => Promise<void>;
+		onValueChange?: undefined | ((newValue: V, newValues: V[]) => Promise<void>);
 		// eslint-disable-next-line no-unused-vars
-		searcher?: (search: string) => AsyncIterable<I>;
+		searcher?: undefined | ((search: string) => AsyncIterable<I>);
 		// eslint-disable-next-line no-unused-vars
-		sorter?: (a: I, b: I) => number;
+		sorter?: undefined | ((a: I, b: I) => number);
 		'viewport-testid'?: PlaywrightTestId;
 		itemExtraContent?: Snippet<[NoInfer<I>, { selected: boolean }]> | undefined;
-		id?: string;
+		id?: string | undefined;
 		// eslint-disable-next-line no-unused-vars
-		focuser?: (action: 'focus' | 'blur' | 'toggle') => void;
+		focuser?: undefined | ((action: 'focus' | 'blur' | 'toggle') => void);
 		// highlight: Snippet<[I, I[]]>;
 		details: Snippet<
 			[
@@ -48,7 +48,7 @@
 				},
 			]
 		>;
-		open?: boolean;
+		open?: boolean | undefined;
 	};
 
 	export type SubcomponentProps<I extends Item, V extends I['key']> = Omit<
@@ -66,15 +66,15 @@
 </script>
 
 <script lang="ts" generics="I extends Item, V extends I['key']">
-	import type { PlaywrightTestId } from '$e2e/testids.js';
+	import type { PlaywrightTestId } from '#e2e/testids.js';
 	import type { Snippet } from 'svelte';
 
 	import { watch } from 'runed';
 	import { SvelteMap } from 'svelte/reactivity';
 
-	import { errorMessage } from '$lib/i18n.js';
-	import { IsMobile } from '$lib/mobile.svelte.js';
-	import { nonnull } from '$lib/utils.js';
+	import { errorMessage } from '#lib/i18n.js';
+	import { IsMobile } from '#lib/mobile.svelte.js';
+	import { nonnull } from '#lib/utils.js';
 
 	import ComboboxDesktop from './ComboboxDesktop.svelte';
 	import ComboboxMobile from './ComboboxMobile.svelte';
@@ -93,7 +93,7 @@
 	// Perf hit if too much
 	const usingPreloadedItems = $derived(preloadedItems.length <= 100);
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	let suggestions = $state<I[]>([]);
 	const itemsByKey = new SvelteMap<string, I>();

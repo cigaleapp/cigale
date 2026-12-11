@@ -1,10 +1,10 @@
 import { ArkErrors } from 'arktype';
 
-import { UpdateBundleMetadata } from '$lib/schemas/update-bundle.js';
+import { UpdateBundleMetadata } from '#lib/schemas/update-bundle.js';
 
 export async function load() {
 	const info = await fetch(
-		'https://cigale-dev-default-data-terra.ai.meso.umontpellier.fr/apk/update.json'
+		'https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/apk/update.json'
 	)
 		.then((r) => r.json())
 		.then((json) => UpdateBundleMetadata(json));

@@ -8,7 +8,7 @@ import type {
 import { Capacitor } from '@capacitor/core';
 import { dichotomid } from 'dichotomid';
 
-import { splitFilenameOnExtension } from '$lib/utils.js';
+import { splitFilenameOnExtension } from '#lib/utils.js';
 
 import { CapacitorFilesystemBackend } from './capacitor.js';
 import { OPFSBackend } from './opfs.js';

@@ -1,20 +1,17 @@
 import { ArkErrors } from 'arktype';
 
+import { errorMessage } from '#lib/i18n.js';
+import { databaseHandle, dependencyURI, get, set } from '#lib/idb.svelte.js';
+import { findMetadataOption, metadataOptionId } from '#lib/metadata/options.ts';
+import { ensureNamespacedMetadataId, namespacedMetadataId } from '#lib/schemas/metadata.js';
+import { toasts } from '#lib/toasts.svelte.js';
 import { invalidate } from '$app/navigation';
 import { page } from '$app/state';
-import { errorMessage } from '$lib/i18n';
-import { dependencyURI, get, set } from '$lib/idb.svelte';
-import {
-	ensureNamespacedMetadataId,
-	metadataOptionId,
-	namespacedMetadataId,
-} from '$lib/schemas/metadata';
-import { toasts } from '$lib/toasts.svelte';
 
 /**
  * Update the metadata information, save it to the database.
  * @template T
- * @param {(p: typeof import('$lib/database').Tables.MetadataOption.inferIn, v: T) => void | Promise<void>} changes
+ * @param {(p: typeof import('#lib/database.js').Tables.MetadataOption.inferIn, v: T) => void | Promise<void>} changes
  * @returns {(value: T) => Promise<void>} updater for InlineTextInput
  */
 export function updater(changes) {
@@ -23,12 +20,10 @@ export function updater(changes) {
 		if (!page.params.option) return;
 		if (!page.params.id) return;
 
-		const option = await get(
-			'MetadataOption',
-			metadataOptionId(
-				ensureNamespacedMetadataId(page.params.metadata, page.params.id),
-				page.params.option
-			)
+		const option = await findMetadataOption(
+			databaseHandle(),
+			ensureNamespacedMetadataId(page.params.metadata, page.params.id),
+			page.params.option
 		);
 
 		if (!option) return;
@@ -37,12 +32,12 @@ export function updater(changes) {
 			await changes(option, value);
 		} catch (err) {
 			if (err instanceof ArkErrors) {
-				toasts.error(`Valeur invalide : ${err.summary}`);
+				toasts.error(null, `Valeur invalide : ${err.summary}`);
 			}
 		}
 
 		await set('MetadataOption', option).catch((err) => {
-			toasts.error(`Impossible de sauvegarder : ${errorMessage(err)}`);
+			toasts.error(null, `Impossible de sauvegarder : ${errorMessage(err)}`);
 		});
 
 		await invalidate(

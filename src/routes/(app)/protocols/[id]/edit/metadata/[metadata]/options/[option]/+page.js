@@ -1,18 +1,20 @@
 import { error } from '@sveltejs/kit';
 
-import { databaseHandle, get, tables } from '$lib/idb.svelte.js';
-import { metadataOptionsKeyRange, metadataOptionsOf } from '$lib/metadata/index.js';
-import { metadataOptionId, namespacedMetadataId } from '$lib/schemas/metadata.js';
-import { entries } from '$lib/utils.js';
+import { databaseHandle, tables } from '#lib/idb.svelte.js';
+import { metadataOptionsKeyRange, metadataOptionsOf } from '#lib/metadata/index.js';
+import { findMetadataOption } from '#lib/metadata/options.js';
+import { namespacedMetadataId } from '#lib/schemas/metadata.js';
+import { entries } from '#lib/utils.js';
 
 export async function load({ parent, params }) {
 	if (!params.id) throw error(400, 'Protocol ID is required');
 
 	const { protocol, metadata } = await parent();
 
-	const option = await get(
-		'MetadataOption',
-		metadataOptionId(namespacedMetadataId(params.id, params.metadata), params.option)
+	const option = await findMetadataOption(
+		databaseHandle(),
+		namespacedMetadataId(params.id, params.metadata),
+		params.option
 	);
 
 	if (!option) error(404, 'Option not found');
@@ -23,10 +25,10 @@ export async function load({ parent, params }) {
 			const metadata = await tables.Metadata.get(fullMetadataId);
 			if (!metadata) return { metadataId: fullMetadataId };
 
-			/** @type {import('$lib/database').MetadataEnumVariant | undefined} */
+			/** @type {import('#lib/database.js').MetadataEnumVariant | undefined} */
 			let option = undefined;
 			if (metadata.type === 'enum') {
-				option = await get('MetadataOption', metadataOptionId(fullMetadataId, value));
+				option = await findMetadataOption(databaseHandle(), fullMetadataId, value);
 			}
 
 			return {
@@ -38,7 +40,7 @@ export async function load({ parent, params }) {
 		})
 	);
 
-	const options = await metadataOptionsOf(databaseHandle(), params.id, null);
+	const options = await metadataOptionsOf(databaseHandle(), protocol.metadata);
 
 	const reverseCascades = await Promise.all(
 		protocol.metadata.flatMap(async (mid) => {
