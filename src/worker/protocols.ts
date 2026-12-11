@@ -42,24 +42,3 @@ swarp.diffProtocolWithRemote(async ({ protocolId }, onProgress) => {
 
 	return { dirty: protocol.dirty, changes };
 });
-
-swarp.hasUpgradeAvailable(async ({ id, version, source }) => {
-	const response = await fetchHttpRequest(source, {
-		cachebust: true,
-		headers: {
-			Accept: 'application/json, application/yaml',
-		},
-	});
-
-	const protocol = ExportedProtocol.in
-		.pick('id', 'version')
-		.assert(await parseYAMLorJSON(response));
-
-	if (!protocol.version) throw new Error("Le protocole n'a plus de version");
-	if (protocol.id !== id) throw new Error("Le protocole a changé d'identifiant");
-
-	return {
-		upToDate: protocol.version <= version,
-		newVersion: protocol.version,
-	};
-});
