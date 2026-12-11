@@ -17,12 +17,6 @@ const photos = [
 	'with-exif-gps.jpeg',
 ] as const satisfies FixturePaths.Photos[];
 
-// `order`, `conservation_status` and `shoot_date` are imported from the base
-// springtails protocol, so the app namespaces them with the base protocol ID
-// (see TabSettings.svelte, which stores `m.id` from `protocol.metadata`).
-const springtailsBaseProtocolId = 'io.github.cigaleapp.base.springtails';
-const baseProtocolsIdPrefix = 'io.github.cigaleapp.base.';
-
 // Springtails order options (from protocols/options/springtails/order.jsonl).
 // The test writes `orders[index % 2].key` for photo indices 1-3, so:
 //   cyan (1) -> 62376 (Poduromorpha), leaf (2) -> 46N (Symphypleona),
@@ -55,29 +49,17 @@ test.beforeEach(async ({ page, app }) => {
 
 	await Promise.all(
 		photos.map(async (filename, index) => {
-			await app.db.metadata.set(
-				ids[filename],
-				`${springtailsBaseProtocolId}__shoot_date`,
-				days(index)
-			);
-			await app.db.metadata.set(
-				ids[filename],
-				`${springtailsBaseProtocolId}__conservation_status`,
-				{
-					value: 'ex',
-					confidence: 1 - index / 4,
-				}
-			);
+			await app.db.metadata.set(ids[filename], metadataId('shoot_date'), days(index));
+			await app.db.metadata.set(ids[filename], metadataId('conservation_status'), {
+				value: 'ex',
+				confidence: 1 - index / 4,
+			});
 
 			if (index === 0) {
 				// Delete order metadata for the first photo, so we can test "no metadata" grouping
-				await app.db.metadata.set(
-					ids[filename],
-					`${springtailsBaseProtocolId}__order`,
-					null
-				);
+				await app.db.metadata.set(ids[filename], metadataId('order'), null);
 			} else {
-				await app.db.metadata.set(ids[filename], `${springtailsBaseProtocolId}__order`, {
+				await app.db.metadata.set(ids[filename], metadataId('order'), {
 					value: orders[index % 2].key,
 					confidence: index / 4,
 				});
@@ -96,14 +78,14 @@ test.describe('sorting', () => {
 		'with-exif-gps.jpeg',
 	]);
 
-	testCardsOrder('Métadonnée…', 'observations__shoot_date', [
+	testCardsOrder('Métadonnée…', 'shoot_date', [
 		'lil-fella.jpeg',
 		'cyan.jpeg',
 		'leaf.jpeg',
 		'with-exif-gps.jpeg',
 	]);
 
-	testCardsOrder('Confiance en…', 'beings__conservation_status', [
+	testCardsOrder('Confiance en…', 'conservation_status', [
 		'with-exif-gps.jpeg',
 		'leaf.jpeg',
 		'cyan.jpeg',
@@ -112,18 +94,18 @@ test.describe('sorting', () => {
 });
 
 test.describe('grouping', () => {
-	testCardsGroups('Métadonnée…', 'arthropods__order', {
+	testCardsGroups('Métadonnée…', 'order', {
 		'Ordre = Symphypleona': ['leaf.jpeg'],
 		'Ordre = Poduromorpha': ['cyan.jpeg', 'with-exif-gps.jpeg'],
 		'Sans Ordre': ['lil-fella.jpeg'],
 	});
 
-	testCardsGroups('Présence de…', 'arthropods__order', {
+	testCardsGroups('Présence de…', 'order', {
 		'Avec Ordre': ['cyan.jpeg', 'leaf.jpeg', 'with-exif-gps.jpeg'],
 		'Sans Ordre': ['lil-fella.jpeg'],
 	});
 
-	testCardsGroups('Confiance en…', 'arthropods__order', {
+	testCardsGroups('Confiance en…', 'order', {
 		'Ordre: confiance à 75%-100%': ['with-exif-gps.jpeg'],
 		'Ordre: confiance à 50%-75%': ['leaf.jpeg'],
 		'Ordre: confiance à 25%-50%': ['cyan.jpeg'],
@@ -205,11 +187,11 @@ testBasic(
 
 function testCardsOrder<Label extends Exclude<keyof SortFieldByLabel, 'ID'>>(
 	field: SortSelector<Label>['field'],
-	metadataKey: undefined | `${string}__${string}`,
+	metadataKey: undefined | MetadataKey,
 	order: (typeof photos)[number][]
 ) {
 	const label = [field, metadataKey].filter(Boolean).join(': ');
-	const metadata = metadataKey ? baseProtocolsIdPrefix + metadataKey : undefined;
+	const metadata = metadataKey ? metadataId(metadataKey) : undefined;
 
 	test(label, async ({ page, app }) => {
 		const trigger = page.getByRole('button', { name: "Réglages d'import" });
@@ -235,7 +217,7 @@ function testCardsOrder<Label extends Exclude<keyof SortFieldByLabel, 'ID'>>(
 
 function testCardsGroups<Field extends keyof GroupFieldByLabel>(
 	field: GroupSelector<Field>['field'],
-	metadataKey: undefined | `${string}__${string}`,
+	metadataKey: undefined | MetadataKey,
 	groupings: Record<string, (typeof photos)[number][]>
 ) {
 	const label = [field, metadataKey].filter(Boolean).join(': ');
@@ -244,9 +226,8 @@ function testCardsGroups<Field extends keyof GroupFieldByLabel>(
 		const trigger = page.getByRole('button', { name: "Réglages d'import" });
 
 		if (metadataKey) {
-			const metadata = await app.db.metadata.get(baseProtocolsIdPrefix + metadataKey);
-			if (!metadata)
-				throw new Error(`Metadata ${baseProtocolsIdPrefix + metadataKey} not found`);
+			const metadata = await app.db.metadata.get(metadataId(metadataKey));
+			if (!metadata) throw new Error(metadataId(metadataKey));
 
 			await chooseInDropdown(page, trigger, 'Regrouper par', field, metadata.label);
 		} else {
@@ -304,3 +285,20 @@ type GroupSelector<Label extends keyof GroupFieldByLabel> = {
 } & (GroupFieldNeedsMetadata[Label] extends true
 	? { metadata: Parameters<AppFixture['db']['metadata']['set']>[1] }
 	: { metadata?: undefined });
+
+type MetadataKey = Parameters<typeof metadataId>[0];
+
+function metadataId(key: 'conservation_status' | 'shoot_date' | 'order') {
+	const base = 'io.github.cigaleapp.base.';
+
+	switch (key) {
+		case 'conservation_status':
+			return base + 'beings__' + key;
+		case 'shoot_date':
+			return base + 'observations__' + key;
+		case 'order':
+			return base + 'springtails__' + key;
+		default:
+			throw new Error(`key ${key} not defined in spec file`);
+	}
+}
