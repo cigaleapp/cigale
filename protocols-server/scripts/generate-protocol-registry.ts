@@ -47,13 +47,6 @@ if (import.meta.main) {
 				url: 'examples/arthropods.cigaleprotocol.json',
 			},
 			{
-				id: 'io.github.cigaleapp.idmybee',
-				name: 'IDmyBee',
-				logo: 'https://cigaleapp.github.io/cigale/logos/idmybee.png',
-				version: 28,
-				url: 'protocols/idmybee.cigaleprotocol.json',
-			},
-			{
 				id: 'fr.osug.terra-forma-web.entomoscope',
 				name: 'Entomoscope',
 				version: 11,
@@ -172,10 +165,13 @@ export function writeRegistry({
 			id: parsed.id,
 			url: (transformSource?.(sourceUrl) ?? sourceUrl).toString(),
 		});
+
+		console.info(`Registry: added ${parsed.id} "${parsed.name}"`);
 	}
 
 	for (const entry of extraEntries) {
 		protocols.set(entry.id, entry);
+		console.info(`Registry: added ${entry.id} "${entry.name}"`);
 	}
 
 	const out = outPath ?? path.join(directory, 'registry.json');
