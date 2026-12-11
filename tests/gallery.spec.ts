@@ -96,7 +96,7 @@ test.describe('sorting', () => {
 		'with-exif-gps.jpeg',
 	]);
 
-	testCardsOrder('Métadonnée…', 'observation__shoot_date', [
+	testCardsOrder('Métadonnée…', 'observations__shoot_date', [
 		'lil-fella.jpeg',
 		'cyan.jpeg',
 		'leaf.jpeg',
@@ -238,19 +238,17 @@ function testCardsGroups<Field extends keyof GroupFieldByLabel>(
 	metadataKey: undefined | `${string}__${string}`,
 	groupings: Record<string, (typeof photos)[number][]>
 ) {
-	const metadata = metadataKey ? baseProtocolsIdPrefix + metadataKey : undefined;
-
 	const label = [field, metadataKey].filter(Boolean).join(': ');
 
 	test(label, async ({ page, app }) => {
 		const trigger = page.getByRole('button', { name: "Réglages d'import" });
 
-		if (metadata) {
-			const metadataLabel = await app.db.metadata
-				.get(metadata)
-				.then((m) => m?.label ?? metadata.split('__')[1]);
+		if (metadataKey) {
+			const metadata = await app.db.metadata.get(baseProtocolsIdPrefix + metadataKey);
+			if (!metadata)
+				throw new Error(`Metadata ${baseProtocolsIdPrefix + metadataKey} not found`);
 
-			await chooseInDropdown(page, trigger, 'Regrouper par', field, metadataLabel);
+			await chooseInDropdown(page, trigger, 'Regrouper par', field, metadata.label);
 		} else {
 			await chooseInDropdown(page, trigger, 'Regrouper par', field);
 		}

@@ -1,5 +1,6 @@
 /// <reference types="@types/bun" />
 
+import { CASCADE_KEYS } from '../cascades.js';
 import { IUCNArchive, IUCNDataset, STATUSES } from '../datasources/iucn.js';
 import { Enricher, Option } from '../lib/modules.js';
 
@@ -36,7 +37,7 @@ export class IUCN implements Enricher {
 				priority: 2,
 				extra: {
 					cascade: {
-						conservation_status: STATUSES[status],
+						[CASCADE_KEYS.conservation_status]: STATUSES[status],
 					},
 				},
 			};

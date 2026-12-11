@@ -85,9 +85,8 @@ metadata:
             disposition: 1CHW
           classmapping:
             ref: extraKeys # for now, the classmapping has old GBIF backbone IDs so they're in extraKeys
-            at: https://huggingface.co/edgaremy/convnextv2_base.frencharthro-24k/resolve/main/class-names.csv
-            format: csv-commas
-            postprocess: line.speciesKey
+            at: https://huggingface.co/cigaleapp/built-in-protocols/resolve/main/classifier-arthropoda-classmapping.txt?download=true
+            format: txt
 
   kingdom:
     type: enum

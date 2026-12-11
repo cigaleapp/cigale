@@ -1,5 +1,8 @@
 import type { Option } from '../lib/modules.js';
 
+import { mapKeys } from 'es-toolkit';
+
+import { CASCADE_KEYS } from '../cascades.js';
 import { JessicaJoachimSite, Page } from '../datasources/jj.js';
 import { Enricher, matchCladedName } from '../lib/modules.js';
 
@@ -45,7 +48,17 @@ export class JessicaJoachim implements Enricher {
 				const page = this.index!.find((page) => page.link === link)!;
 				const opt = options.find(matchCladedName(page));
 				if (!opt?.id) continue;
-				yield { id: opt.id, priority: 10, extra };
+				yield {
+					id: opt.id,
+					priority: 10,
+					extra: {
+						...extra,
+						cascade: mapKeys(
+							extra.cascade ?? {},
+							(_, key) => CASCADE_KEYS[key as keyof typeof CASCADE_KEYS] ?? key
+						),
+					},
+				};
 			}
 		}
 	}
