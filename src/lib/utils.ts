@@ -700,6 +700,7 @@ function withProgress(
 export async function fetchHttpRequest(
 	request:
 		| string
+		| URL
 		| {
 				url: string;
 				method?: string;
@@ -721,11 +722,14 @@ export async function fetchHttpRequest(
 		cachebust?: boolean;
 	} = {}
 ): Promise<Response> {
-	let url = new URL(typeof request === 'string' ? request : request.url);
+	let url = new URL(
+		typeof request === 'string' || request instanceof URL ? request : request.url
+	);
 
 	if (enableCachebusting) url = cachebust(url);
 
-	const options: RequestInit = typeof request === 'string' ? { headers: {} } : request;
+	const options: RequestInit =
+		typeof request === 'string' || request instanceof URL ? { headers: {} } : request;
 
 	if (cacheAs) {
 		url.searchParams.set('x-cigale-cache-as', cacheAs);
@@ -749,8 +753,10 @@ export async function fetchHttpRequest(
  * - JSONC (if the url pathname ends with .json)
  * - YAML (otherwise)
  */
-export async function parseYAMLorJSON(response: Response): Promise<unknown> {
-	if (new URL(response.url).pathname.endsWith('.json')) {
+export async function parseYAMLorJSON(response: Response | File): Promise<unknown> {
+	const filepath = response instanceof File ? response.name : new URL(response.url).pathname;
+
+	if (filepath.endsWith('.json')) {
 		return JSONC.parse(await response.text());
 	}
 
@@ -1459,6 +1465,7 @@ export function corsfix(url: string | URL): string {
 }
 
 export function isLocalhost() {
+	if (Capacitor.isNativePlatform()) return false;
 	return location.hostname === 'localhost';
 }
 
@@ -1772,3 +1779,15 @@ export function lcm(...args: number[]): number {
 }
 
 export type MaybePromise<T> = T | Promise<T>;
+
+export function isString(subject: unknown): subject is string {
+	return typeof subject === 'string';
+}
+
+export function isArrayOf<I extends unknown[], T extends I[number]>(
+	subject: I,
+	item: (item: I[number], i: number) => item is T
+	// @ts-expect-error  i don't get why this errors, thats like, the POINT of a type guard???
+): subject is T[] {
+	return subject.every(item);
+}

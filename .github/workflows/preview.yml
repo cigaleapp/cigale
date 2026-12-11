@@ -4,14 +4,24 @@ permissions:
   actions: write
   contents: read
   pull-requests: write
+  packages: write
+  deployments: write
 
 on:
   workflow_call:
     inputs:
-      artifact:
+      artifact-web:
         required: true
         type: string
         description: The build artifact name to deploy (output from the build workflow)
+      artifact-apk:
+        required: true
+        type: string
+        description: The build artifact name to use for the Android preview APK (output from the build workflow)
+    outputs:
+      url:
+        description: URL where the PR preview has been deployed
+        value: ${{ jobs.deploy.outputs.url }}
     secrets:
       DEV_DEPLOYMENTS_HOST_KEY:
         required: true
@@ -40,12 +50,15 @@ on:
         required: true
       DATATERRA_DEV_DEPLOYS_BUCKET_NAME:
         required: true
+      DATATERRA_HF_SERVICE_ACCOUNT:
+        required: true
+        description: Service accounts for deployments of preview app containers
 
 jobs:
   android:
     name: Android app
     uses: ./.github/workflows/android.yml
-    if: contains(github.event.pull_request.labels.*.name, 'mobile') || contains(github.event.pull_request.labels.*.name, 'native-android-changes') || !startsWith(github.base_ref, 'renovate/')
+    if: contains(github.event.pull_request.labels.*.name, 'mobile') || contains(github.event.pull_request.labels.*.name, 'native-android-changes')
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_PR_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_PR_KEYSTORE_PASSWORD }}
@@ -59,7 +72,7 @@ jobs:
       DATATERRA_DEV_DEPLOYS_BUCKET_NAME: ${{ secrets.DATATERRA_DEV_DEPLOYS_BUCKET_NAME }}
     with:
       flavor: preview
-      artifact: ${{ inputs.artifact}}
+      artifact: ${{ inputs.artifact-apk }}
       app-name: Cigale (PR ${{ github.event.number }})
       push-update: false
       notify: ${{ contains(github.event.pull_request.labels.*.name, 'notifications-noisy') }}
@@ -73,13 +86,20 @@ jobs:
 
         PR: https://github.com/${{ github.repository }}/pull/${{ github.event.number }}
 
-  upload:
-    name: Deploy
-    uses: ./.github/workflows/dev-deploy.yml
+  docker:
+    name: Build docker image
+    uses: ./.github/workflows/docker.yml
+    with:
+      tag: sha-${{ github.sha }}
+      artifact: ${{ inputs.artifact-web }}
+
+  deploy:
+    name: Deploy to data terra infra
+    needs: [docker]
+    uses: ./.github/workflows/deploy-hyperfluid.yml
     secrets: inherit
     with:
-      environment: App preview
-      artifact: ${{ inputs.artifact }}
-      subdomain: pr-${{ github.event.number }}
-      artifact-at: /public
-      path: /
+      image: ${{ needs.docker.outputs.image }}
+      app: cigale-app-preview-${{ github.event.pull_request.number }}
+      delete: ${{ github.event.action == 'closed' }}
+      environment-name: '${{ github.event.pull_request.number }}: App preview'

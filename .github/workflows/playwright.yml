@@ -24,9 +24,9 @@ on:
       DATATERRA_DEV_DEPLOYS_BUCKET_NAME:
         required: true
     inputs:
-      artifact:
+      app-url:
         type: string
-        description: Name of artifact to download built app from.
+        description: URL to the app to run tests on
         required: true
       env:
         type: string
@@ -56,6 +56,7 @@ on:
         description: Skipped tests count
 
 env:
+  APP_URL: ${{ inputs.app-url }}
   ELECTRON_SKIP_BINARY_DOWNLOAD: 'true'
   PLEYE_DEBUG: nodebug
   PLEYE_API_KEY: ${{ secrets.PLEYE_API_KEY }}
@@ -76,7 +77,14 @@ jobs:
       - name: Get list of model URLs
         id: models
         run: |
-          urls=$(jq -r "[$JQ_SELECTORS] | join(\" \")" examples/arthropods.cigaleprotocol.json)
+          urls=$(
+            find protocols -type f \( -name '*.cigaleprotocol.yml' -o -name '*.cigaleprotocol.yaml' \) |
+              while IFS= read -r protocol; do
+                yq -r "$YQ_SELECTOR" "$protocol"
+              done |
+              sort -u |
+              tr '\n' ' '
+          )
           echo "urls=$urls" >> $GITHUB_OUTPUT
 
           huggingface_repos=""
@@ -91,12 +99,16 @@ jobs:
           done
 
           huggingface_repos=$(printf '%s\n' $huggingface_repos | sort -u | tr '\n' ' ')
+          non_huggingface_urls=$(printf '%s\n' $non_huggingface_urls | sort -u | tr '\n' ' ')
 
           echo "huggingface-repos=$huggingface_repos" >> $GITHUB_OUTPUT
           echo "non-huggingface-urls=$non_huggingface_urls" >> $GITHUB_OUTPUT
         env:
-          JQ_SELECTORS: .metadata[].infer?.neural[]?.model,
-            .metadata[].infer?.neural[]?.classmapping | select(. | type | match("string"))
+          YQ_SELECTOR: |
+            .metadata[]?.infer? | .neural[]? |
+            ((.model? | if tag == "!!str" then . else .url? end),
+            (.classmapping? | if tag == "!!str" then . else .at? end))
+            | select(tag == "!!str")
 
       - name: Compute cache key
         id: caching
@@ -122,28 +134,31 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: ${{ steps.caching.outputs.key }}
-          path: |
-            *.onnx
-            *-classmapping.txt
+          path: models/
 
-      - name: Pre-download default protocol's models
+      - name: Pre-download models
         run: |
+          mkdir -p models
+          : > models/urls.jsonl
           for url in ${{ steps.models.outputs.urls }}; do
-            if [ -f "$(basename $url)" ]; then
+            filename=$(basename "${url%%\?*}")
+            decoded=$(printf '%b' "${filename//%/\\x}" 2>/dev/null || true)
+            if [ -f "models/$filename" ] || [ -f "models/$decoded" ]; then
               echo "File for $url already exists, skipping download"
-              continue
+            else
+              echo "Downloading $url"
+              wget --content-disposition -q -P models "$url"
             fi
-            echo "Downloading $url"
-            wget --content-disposition -q $url
+            jq -cn --arg key "$url" --arg value "$decoded" '{key: $key, value: $value}' >> models/urls.jsonl
           done
+          jq -s 'from_entries' models/urls.jsonl > models/urls.json
+          rm models/urls.jsonl
 
       - name: Save to artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: predownloaded-models
-          path: |
-            *.onnx
-            *-classmapping.txt
+          path: models/
 
   test:
     timeout-minutes: 25
@@ -168,21 +183,17 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
-      - name: Download built app
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: ${{ inputs.artifact }}
-          path: ./
       - name: Retrieve pre-downloaded models
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: predownloaded-models
+          path: models/
       - name: Remove task-type spec files for better sharding balance
         run: rm tests/tasks/*
       - name: Initialize empty metrics.json (in case no tests wrote it in this shard)
         run: echo "[]" > metrics.json
       - name: Run Playwright tests
-        run: ${{ inputs.env }} bunx playwright test --shard=${{ matrix.shard-index}}/${{ matrix.shard-count }}
+        run: ${{ inputs.env }} bun playwright test --shard=${{ matrix.shard-index}}/${{ matrix.shard-count }}
         env:
           SHARDING: '1'
           JOB_ID: ${{ job.check_run_id }}

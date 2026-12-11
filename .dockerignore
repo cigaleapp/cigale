@@ -1,0 +1,6 @@
+# Exclude everything by default
+*
+
+# Re-include the built static website (uploaded as an artifact by build.yml)
+!public/
+!public/**

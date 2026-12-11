@@ -3,11 +3,11 @@
 
 	import { Portal } from 'bits-ui';
 
-	import { IsMobile } from '$lib/mobile.svelte.js';
+	import { IsMobile } from '#lib/mobile.svelte.js';
 
 	const { children }: { children: Snippet } = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 </script>
 
 {#if mobile.current}

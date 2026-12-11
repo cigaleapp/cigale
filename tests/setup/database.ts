@@ -1,94 +1,106 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import type { Page } from '@playwright/test';
-import type { RemovePrefix } from '$lib/utils.js';
+import type { RemovePrefix } from '#lib/utils.js';
 
-import { expect } from '@playwright/test';
+import { collectOPFSState } from '#e2e/utils/opfs.ts';
 
-import { collectOPFSState } from '$e2e/utils/opfs.js';
-
-import lightProtocol from '../../examples/arthropods.light.cigaleprotocol.json' with { type: 'json' };
 import { FixturePaths } from '../filepaths.js';
-import { exampleProtocol, test as setup } from '../fixtures.js';
+import { test as setup } from '../fixtures.js';
 import {
-	confirmDeletionModal,
 	goHome,
 	goToProtocolManagement,
 	importPhotos,
 	importProtocol,
-	importResults,
 	newSession,
 } from '../utils/index.js';
 
 setup.use({ storageState: { cookies: [], origins: [] }, opfsState: [] });
 
-setup('empty, basic', async ({ page }) => {
+setup('empty, basic', async ({ page, app }) => {
 	await goToProtocolManagement(page);
-	await importProtocol(page, 'examples/arthropods.light.cigaleprotocol.json', (p) => {
+	await importProtocol(page, 'protocols/examples/springtails.cigaleprotocol.yaml', (p) => {
 		p.updates = 'manual';
 	});
 
-	await writeStates(page, 'empty.json', {
-		localStorage: {
-			builtinProtocols: JSON.stringify([lightProtocol.source]),
-		},
-	});
+	await writeStates(page, 'empty.json');
 
-	await importResults(page, 'exports/correct.zip');
+	await newSession(page, { name: 'Testing session', goto: '' });
+	await app.metadata.textbox('Date de début', 'date').fill('2026-12-01');
+	await app.metadata.textbox('Date de début', 'time').fill('23:27:00');
+	await app.metadata.textbox('Date de début', 'time').blur();
+	await app.wait('500ms'); // for default computation to not override .fill() just after this
+	await app.metadata.textbox('Code du transect').fill('202612012327GLB');
+	await app.metadata.textbox("Température à l'ombre").fill('24');
+	await app.metadata.textbox('Hauteur de la strate herbacée').fill('25');
+	// await app.metadata.selectInCombobox('Point de départ', '0, 0');
+	// await app.metadata.selectInCombobox("Point d'arrivée", '6, 7');
+	await app.metadata.textbox('Distance parcourue').fill('67');
+	await app.metadata.textbox('Distance parcourue').blur();
+	await app.metadata.radio("Type d'appareil photo", 'Compact').check({ force: true });
+
+	const session = await app.db.session.byName('Testing session');
+	await app.db.metadata.set(session!.id, 'start_at', { latitude: 0, longitude: 0 });
+	await app.db.metadata.set(session!.id, 'end_at', { latitude: 6, longitude: 7 });
+	await app.db.metadata.set(session!.id, 'camera_type', 'compact');
+	// Set deterministic sort order (name ascending) so navigation tests are stable.
+	// Also disable the classify grouping set by createSession() (metadataConfidence on the
+	// classification metadata), which would otherwise reorder observations by confidence.
+	await page.evaluate(async (sessionId) => {
+		const s = await window.DB.get('Session', sessionId);
+		if (s) {
+			s.sort.global = { field: 'name', direction: 'asc' };
+			s.group.classify = { field: 'none' };
+			await window.DB.put('Session', s);
+		}
+	}, session!.id);
+	await app.db.refresh();
+
+	await app.tabs.go('import');
+	await importPhotos({ page }, 'cyan.jpeg', 'leaf.jpeg', 'lil-fella.jpeg', 'with-exif-gps.jpeg');
+	await app.loading.wait();
+
+	await app.tabs.go('crop');
+	await app.loading.wait();
+
+	await app.tabs.go('classify');
+	await app.loading.wait();
+
+	const withexifgps = await app.db.image.byFilename('with-exif-gps.jpeg');
+	await app.db.metadata.set(withexifgps!.id, 'species', null);
 
 	// Prevent storing current session state in localStorage
 	await goHome(page);
 
-	await writeStates(page, 'basic.json', {
-		localStorage: {
-			builtinProtocols: JSON.stringify([lightProtocol.source]),
-		},
-	});
+	await writeStates(page, 'basic.json');
 });
 
 setup('kitchensink-protocol', async ({ page, app }) => {
 	await goToProtocolManagement(page);
-	await importProtocol(page, 'examples/kitchensink.cigaleprotocol.yaml');
+	await importProtocol(page, 'protocols/kitchensink.cigaleprotocol.yaml', (p) => {
+		p.updates = 'manual';
+	});
 
-	await page
-		.getByRole('listitem')
-		.filter({ hasText: exampleProtocol.id })
-		.locator('details')
-		.click();
-
-	await page
-		.getByRole('listitem')
-		.filter({ hasText: exampleProtocol.id })
-		.getByRole('button', { name: 'Supprimer' })
-		.click();
-
-	await confirmDeletionModal(page, { type: exampleProtocol.name });
-	await expect(page.getByText('Protocole supprimé')).toBeVisible();
 	await newSession(page, {
+		goto: 'import',
 		protocol: 'Kitchen sink',
 	});
 
-	await app.tabs.go('import');
 	await importPhotos({ page }, 'cyan.jpeg', 'leaf.jpeg');
 	await app.wait('2s');
 
 	// Prevent storing current session state in localStorage
 	await goHome(page);
 
-	await writeStates(page, 'kitchen-sink.json', {
-		localStorage: {
-			builtinProtocols: JSON.stringify([]),
-		},
-	});
+	await writeStates(page, 'kitchen-sink.json');
 });
 
 async function writeStates(
 	page: Page,
 	filename: RemovePrefix<'storage-states/', FixturePaths.StorageStates> &
-		RemovePrefix<'opfs-states/', FixturePaths.OPFSStates>,
-	overrides: { localStorage?: Record<string, string> } = {}
+		RemovePrefix<'opfs-states/', FixturePaths.OPFSStates>
 ) {
-	await writeStorageState(page, `storage-states/${filename}`, overrides?.localStorage);
+	await writeStorageState(page, `storage-states/${filename}`);
 	await collectOPFSState(page, `opfs-states/${filename}`);
 }
 

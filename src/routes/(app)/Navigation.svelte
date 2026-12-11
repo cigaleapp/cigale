@@ -1,7 +1,20 @@
 <script lang="ts">
 	import { formatDistanceToNow } from 'date-fns';
+	import { on } from 'svelte/events';
 	import { fade } from 'svelte/transition';
 
+	import { percent } from '#lib/i18n.js';
+	import { previewingPrNumber, tables } from '#lib/idb.svelte.js';
+	import { defineKeyboardShortcuts } from '#lib/keyboard.svelte.js';
+	import Logo from '#lib/Logo.svelte';
+	import { IsMobile } from '#lib/mobile.svelte.js';
+	import { goto, resolve } from '#lib/paths.js';
+	import ProgressBar from '#lib/ProgressBar.svelte';
+	import { switchSession } from '#lib/sessions.js';
+	import { isDebugMode } from '#lib/settings.svelte.js';
+	import { tooltip } from '#lib/tooltips.js';
+	import { uiState } from '#lib/uistate.svelte.js';
+	import { clamp } from '#lib/utils.js';
 	import IconNext from '~icons/ri/arrow-right-s-fill';
 	import IconCameraFilled from '~icons/ri/camera-fill';
 	import IconCamera from '~icons/ri/camera-line';
@@ -16,18 +29,6 @@
 	import IconImportFilled from '~icons/ri/import-fill';
 	import IconImport from '~icons/ri/import-line';
 	import { page } from '$app/state';
-	import { percent } from '$lib/i18n';
-	import { previewingPrNumber, tables } from '$lib/idb.svelte';
-	import { defineKeyboardShortcuts } from '$lib/keyboard.svelte';
-	import Logo from '$lib/Logo.svelte';
-	import { IsMobile } from '$lib/mobile.svelte.js';
-	import { goto, resolve } from '$lib/paths';
-	import ProgressBar from '$lib/ProgressBar.svelte';
-	import { switchSession } from '$lib/sessions.js';
-	import { isDebugMode } from '$lib/settings.svelte.js';
-	import { tooltip } from '$lib/tooltips.js';
-	import { uiState } from '$lib/uistate.svelte.js';
-	import { clamp } from '$lib/utils.js';
 
 	import DeploymentDetails from './DeploymentDetails.svelte';
 	import ModalSubmitIssue from './ModalSubmitIssue.svelte';
@@ -121,20 +122,26 @@
 		}
 	});
 
-	$effect(() => {
-		document.addEventListener('processing-queue-drained', () => {
+	$effect(() =>
+		on(document, 'processing-queue-drained', () => {
 			if (!browserTabFocused) {
 				showingOKInTabTitle = true;
 			}
-		});
-		window.addEventListener('focus', () => {
+		})
+	);
+
+	$effect(() =>
+		on(window, 'focus', () => {
 			showingOKInTabTitle = false;
 			browserTabFocused = true;
-		});
-		window.addEventListener('blur', () => {
+		})
+	);
+
+	$effect(() =>
+		on(window, 'blur', () => {
 			browserTabFocused = false;
-		});
-	});
+		})
+	);
 
 	defineKeyboardShortcuts('navigation', {
 		// Choose [P]rotocol
@@ -176,7 +183,7 @@
 			page.route.id !== '/(app)/about'
 	);
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 	const isDesktop = $derived(!mobile.current);
 </script>
 

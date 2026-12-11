@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../../static/protocol.schema.json
+
+manifest: v1.0
+id: io.github.cigaleapp.base.observations
+name: Observations (base)
+
+version: 1
+updates: automatic
+
+source: http://localhost:3000/bases/observations.cigaleprotocol.yaml
+
+usable: false
+summary: Informations basiques sur les observations en général
+description: Date et lieu de prise de vue, par exemple
+
+authors:
+  - name: Gwenn Le Bihan
+    email: gwenn.lebihan7@gmail.com
+
+metadata:
+  shoot_date:
+    type: date
+    label: Date
+    description: Moment de l'observation
+    required: false
+    mergeMethod: average
+    sortable: true
+    groupable: true
+    infer: { exif: DateTimeOriginal }
+
+  shoot_location:
+    type: location
+    label: Localisation
+    description: Endroit de l'observation
+    required: false
+    mergeMethod: average
+    groupable: true
+    infer:
+      latitude: { exif: GPSLatitude }
+      longitude: { exif: GPSLongitude }

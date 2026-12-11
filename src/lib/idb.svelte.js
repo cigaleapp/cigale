@@ -17,9 +17,13 @@ export const previewingPrNumber =
 	import.meta.env.previewingPrNumber === 'null' ? null : import.meta.env.previewingPrNumber;
 
 export const databaseName = previewingPrNumber ? `previews/pr-${previewingPrNumber}` : 'database';
-export const databaseRevision = 18;
+export const databaseRevision = 22;
 
 const profile = profiler('Database');
+
+/**
+ * @import { NeuralEnumInference } from '#lib/schemas/neural.js'
+ */
 
 /**
  * @typedef {typeof import('./database.js').NO_REACTIVE_STATE_TABLES[number]} NonReactiveTableNames
@@ -671,6 +675,33 @@ export async function openDatabase() {
 						if (!protocol.capture?.timers) return protocol;
 						protocol.capture.timers = [protocol.capture.timers];
 						return protocol;
+					});
+				}
+
+				if (oldVersion < 19) {
+					await rebuildIndexes('ImageFile');
+					await rebuildIndexes('ImagePreviewFile');
+				}
+
+				if (oldVersion < 22) {
+					await mutateRows('Metadata', async (metadata) => {
+						if (metadata.type !== 'enum') return metadata;
+						if (!metadata.infer?.neural) return metadata;
+						metadata.infer.neural = metadata.infer.neural.map(
+							/**
+							 * @param {typeof NeuralEnumInference.infer & { classmapping: string[] | typeof NeuralEnumInference.infer['classmapping'] }} model
+							 */
+							(model) => {
+								if (model.classmapping && Array.isArray(model.classmapping)) {
+									const { classmapping, ...rest } = model;
+									return { ...rest, classes: classmapping };
+								}
+
+								return model;
+							}
+						);
+
+						return metadata;
 					});
 				}
 			}

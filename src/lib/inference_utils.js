@@ -46,7 +46,7 @@ if (import.meta.vitest) {
 }
 /**
  *
- * @param {typeof import('$worker/procedures.js').PROCEDURES.classify.input['infer']['taskSettings']} settings
+ * @param {typeof import('#worker//procedures.js').PROCEDURES.classify.input['infer']['taskSettings']} settings
  * @param {ort.Tensor} tensor
  * @param {number[]} mean
  * @param {number[]} std
@@ -182,23 +182,68 @@ async function normalizeTensor(tensor, mean, std, denormalize = false, abortSign
 }
 
 /**
+ * Non-Maximum Suppression: keep the highest-scoring box and drop any box that
+ * overlaps an already-kept box above the IoU threshold.
+ * Boxes are center-based `[cx, cy, w, h]`; they are converted to top-left
+ * coordinates before the IoU computation (which expects `[x, y, w, h]`).
+ * @param {{ box: [number, number, number, number], score: number }[]} candidates
+ * @param {number} iouThreshold
+ * @returns {{ box: [number, number, number, number], score: number }[]}
+ */
+function nms(candidates, iouThreshold) {
+	const sorted = [...candidates].sort((a, b) => b.score - a.score);
+	/** @type {{ box: [number, number, number, number], score: number }[]} */
+	const kept = [];
+	for (const candidate of sorted) {
+		const [cx, cy, w, h] = candidate.box;
+		const suppressed = kept.some((k) => {
+			const [kcx, kcy, kw, kh] = k.box;
+			return (
+				IoU([cx - w / 2, cy - h / 2, w, h], [kcx - kw / 2, kcy - kh / 2, kw, kh]) >
+				iouThreshold
+			);
+		});
+		if (!suppressed) kept.push(candidate);
+	}
+	return kept;
+}
+
+if (import.meta.vitest) {
+	const { test, expect } = import.meta.vitest;
+	test('nms keeps the highest-scoring box and drops overlapping ones', () => {
+		const kept = nms(
+			[
+				{ box: [10, 10, 20, 20], score: 0.9 },
+				{ box: [11, 11, 20, 20], score: 0.8 }, // overlaps the first
+				{ box: [100, 100, 20, 20], score: 0.7 }, // far away
+			],
+			0.5
+		);
+		expect(kept).toEqual([
+			{ box: [10, 10, 20, 20], score: 0.9 },
+			{ box: [100, 100, 20, 20], score: 0.7 },
+		]);
+	});
+}
+
+/**
  *
  * @param {import('./database.js').ModelDetectionOutputShapes} outputShape
  * @param {Float32Array} output
+ * @param {'box-major' | 'attribute-major'} layout how the output tensor is laid out
  * @param {number} numImages
  * @param {number} minConfidence
  * @param {AbortSignal} [abortSignal]
  * @returns {[import('./inference.js').BB[][], number[][]]}
  */
-export function output2BB(outputShape, output, numImages, minConfidence, abortSignal) {
+export function output2BB(outputShape, output, layout, numImages, minConfidence, abortSignal) {
 	/*reshape les bounding boxes obtenues par le modèle d'inférence
     -------input------- :
-        output : liste de bounding boxes obtenues par le modèle d'inférence
-        numfiles : nombre d'images sur lesquelles on a fait l'inférence*
+        outputShape : forme de chaque boîte (ex: [cx, cy, w, h, score])
+        output : valeurs plates de la couche de sortie du modèle
+        layout : 'box-major' (défaut) ou 'attribute-major'
+        numImages : nombre d'images sur lesquelles on a fait l'inférence
         minConfidence : seuil de confiance minimum pour considérer une bounding box
-        nms : booléen, si True, alors on applique le fait que la sortie d'un modèle 
-            ultralytics avec des nms est différente que quand yen a pas
-            
 
     -------output------- :
         bestBoxes : liste de bounding boxes après suppression des doublons
@@ -215,7 +260,46 @@ export function output2BB(outputShape, output, numImages, minConfidence, abortSi
 	/** @type {number[][]}  */
 	let bestScores = [];
 
-	const suboutputSize = outputShape.length;
+	const numAtoms = outputShape.length;
+
+	// Attribute-major layout: [batch, numAtoms, numCandidates], e.g. a raw
+	// ultralytics YOLO export [1, 5, 8400] with shape [cx, cy, w, h, score].
+	// Each attribute (cx, cy, w, h, score) is a contiguous row of numCandidates
+	// values, so a single box's atoms are NOT contiguous in the flat array.
+	if (layout === 'attribute-major') {
+		const numCandidates = output.length / (numImages * numAtoms);
+		for (let k = 0; k < numImages; k++) {
+			abortSignal?.throwIfAborted();
+			const blockStart = k * numAtoms * numCandidates;
+
+			/** @type {{ box: import('./inference.js').BB, score: number }[]} */
+			let candidates = [];
+			// Reused across candidates to avoid allocating one array per box
+			const suboutput = new Array(numAtoms);
+
+			for (let j = 0; j < numCandidates; j++) {
+				abortSignal?.throwIfAborted();
+				for (let a = 0; a < numAtoms; a++) {
+					suboutput[a] = output[blockStart + a * numCandidates + j];
+				}
+				const { score, x, y, w, h } = resolveBoundingBoxShape(0, suboutput);
+				if (score > minConfidence) {
+					candidates.push({ box: [x, y, w, h], score });
+				}
+			}
+
+			// The raw export has no NMS baked in, so deduplicate overlapping boxes
+			const kept = nms(candidates, 0.5);
+			bestBoxes.push(kept.map(({ box }) => box));
+			bestScores.push(kept.map(({ score }) => score));
+		}
+		return [bestBoxes, bestScores];
+	}
+
+	// Box-major layout (default): [batch, numCandidates, numAtoms], e.g.
+	// [1, 300, 6] with shape [sx, sy, ex, ey, score, _]. Each box's atoms are
+	// contiguous, and the tail is zero-padded (all-zero box marks the end).
+	const suboutputSize = numAtoms;
 	let boundingBoxesCount = output.length / suboutputSize;
 
 	for (let k = 0; k < numImages; k++) {

@@ -1,8 +1,9 @@
 import type { PermissionStatus } from '@capacitor/geolocation';
 
+import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 
-// XXX: no $lib alias here, this file is imported by $lib/exif which is used in $lib/schemas/*
+// XXX: no #lib/ alias here, this file is imported by #lib//exif which is used in #lib//schemas/*
 import { avg, clamp, degToRad, indexOfMin } from './utils.js';
 
 type Point = { latitude: number; longitude: number };
@@ -18,7 +19,7 @@ export async function getCurrentLocation() {
 		};
 	});
 
-	if (permission.location !== 'granted') {
+	if (permission.location !== 'granted' && Capacitor.isNativePlatform()) {
 		const ok = await Geolocation.requestPermissions()
 			.then((perms) => perms.location !== 'denied')
 			.catch((e) => {

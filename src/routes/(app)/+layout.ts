@@ -1,4 +1,4 @@
-import '$locales/main.loader.svelte.js';
+import '#locales/main.loader.svelte.js';
 
 import { SplashScreen } from '@capacitor/splash-screen';
 import { loadIcons } from '@iconify/svelte';
@@ -9,27 +9,27 @@ import * as Swarpc from 'swarpc';
 import { UAParser } from 'ua-parser-js';
 import { loadLocale } from 'wuchale/load-utils';
 
-import { dev } from '$app/environment';
 // oxlint-disable-next-line import/default
-import { localeFromNavigator } from '$lib/i18n.js';
+import { localeFromNavigator } from '#lib/i18n.js';
 import {
 	databaseHandle,
 	databaseName,
 	databaseRevision,
 	openTransaction,
 	tables,
-} from '$lib/idb.svelte.js';
-import { autoUpdateProtocols } from '$lib/protocols';
-import { getSetting } from '$lib/settings.svelte';
-import { toasts } from '$lib/toasts.svelte';
-import { clamp, fetchHttpRequest, profiler, progressSplitter, switchValue } from '$lib/utils.js';
-import { PROCEDURES } from '$worker/procedures.js';
-import WebWorker from '$worker/start.js?worker';
+} from '#lib/idb.svelte.js';
+import { autoUpdateProtocols } from '#lib/protocols.js';
+import { getSetting } from '#lib/settings.svelte.js';
+import { toasts } from '#lib/toasts.svelte.js';
+import { isLocalhost, profiler, progressSplitter, switchValue } from '#lib/utils.js';
+import { LOCAL_STORAGE, PROCEDURES } from '#worker/procedures.js';
+import WebWorker from '#worker/start.js?worker';
 
 import '@andy0130tw/es-arraybuffer-base64/auto';
 import '@ungap/set-methods';
 
-import { binaryStorage } from '$lib/storage/index.js';
+import { addLocalProtocolRegistry } from '#lib/protocols/registry.js';
+import { binaryStorage } from '#lib/storage/index.js';
 
 export const ssr = false;
 
@@ -82,10 +82,7 @@ export async function load({ url }) {
 	await profile('Startup', 'Load locale', async () => loadLocale(locale));
 
 	dates.setDefaultOptions({
-		locale: {
-			fr: dateFnsLocales.fr,
-			en: dateFnsLocales.enUS,
-		}[locale],
+		locale: { fr: dateFnsLocales.fr, en: dateFnsLocales.enUS }[locale],
 	});
 
 	setLoadingProgress('translations', 1);
@@ -104,56 +101,67 @@ export async function load({ url }) {
 
 	setLoadingMessage('Initialisation des workers…');
 	setLoadingProgress('workers', 0);
-	if (window && window.swarpc) {
-		window.swarpc.destroy();
-	}
 
-	const swarpc = Swarpc.Client(PROCEDURES, {
-		worker: WebWorker,
-		nodes: parallelism,
-		localStorage: {
-			databaseName,
-			databaseRevision: databaseRevision.toString(),
-			playwright_mock_opfs:
-				localStorage.getItem('playwright_mock_opfs') ?? ('false' as const),
-		} satisfies (typeof import('$worker/procedures').LOCAL_STORAGE)['inferIn'],
-		hooks: {
-			success({ procedure, data, duration }) {
-				performance.measure(procedure, {
-					start: performance.now() - duration,
-					detail: {
-						devtools: {
-							dataType: 'track-entry',
-							track: 'Workers',
-							trackGroup: 'App',
+	// Reuse the existing swarpc client if one was already created by a previous
+	// run of this layout load. SvelteKit v3 runs this load multiple times, and
+	// swarpc keeps a module-level `pendingRequests` map that `destroy()` does
+	// not clean up — destroying and recreating the client on every load leaves
+	// stale entries keyed by dead worker nodeIds, which can make the load
+	// balancer route a request to a terminated worker (falling back to the
+	// service worker, which never answers) and hang the RPC forever.
+	const swarpc =
+		(window && window.swarpc) ||
+		Swarpc.Client(PROCEDURES, {
+			worker: WebWorker,
+			nodes: parallelism,
+			localStorage: LOCAL_STORAGE.in.from({
+				databaseName,
+				databaseRevision: databaseRevision.toString(),
+				playwright_mock_opfs:
+					localStorage.getItem('playwright_mock_opfs') ?? ('false' as const),
+			}),
+			hooks: {
+				async success({ procedure, data, duration }) {
+					performance.measure(procedure, {
+						start: performance.now() - duration,
+						detail: {
+							devtools: {
+								dataType: 'track-entry',
+								track: 'Workers',
+								trackGroup: 'App',
+							},
 						},
-					},
-				});
-
-				if (procedure === 'importProtocol') {
-					// We preload icons here instead of in the web worker
-					// so that the service worker can pick up on the fetch call and cache it
-					// > [...] when the **main app thread** makes a network request.
-					// https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerGlobalScope/fetch_event
-					loadIcons(data.iconsToPreload, (loaded, missing) => {
-						console.info(
-							`Preloaded ${loaded.length} icons, ${missing.length} missing:`,
-							missing
-						);
 					});
-				}
-			},
-		},
-	});
 
-	if (window) {
+					if (procedure === 'importProtocol') {
+						// We preload icons here instead of in the web worker
+						// so that the service worker can pick up on the fetch call and cache it
+						// > [...] when the **main app thread** makes a network request.
+						// https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerGlobalScope/fetch_event
+						loadIcons(data.iconsToPreload, (loaded, missing) => {
+							console.info(
+								`Preloaded ${loaded.length} icons, ${missing.length} missing:`,
+								missing
+							);
+						});
+
+						await tables.Protocol.refresh(null);
+						await tables.Metadata.refresh(null);
+					}
+				},
+				async error({ procedure, error }) {
+					if (procedure === 'importProtocol') {
+						toasts.error(error, "Impossible d'importer le protocole");
+					}
+				},
+			},
+		});
+
+	if (window && !window.swarpc) {
 		window.swarpc = swarpc;
 	}
 
 	try {
-		setLoadingMessage('Chargement des données intégrées…');
-		await profile('Startup', 'Load built-in protocols', loadDefaultProtocol);
-
 		setLoadingMessage('Initialisation de la base de données…');
 		setLoadingProgress('database', 0);
 
@@ -165,9 +173,11 @@ export async function load({ url }) {
 		setLoadingProgress('database', 1);
 	} catch (e) {
 		console.error(e);
-		error(400, {
-			message: e?.toString() ?? 'Erreur inattendue',
-		});
+		error(400, e?.toString() ?? 'Erreur inattendue');
+	}
+
+	if (isLocalhost()) {
+		addLocalProtocolRegistry();
 	}
 
 	console.time('background things');
@@ -224,125 +234,11 @@ async function initializeSettings() {
 			gridSize: 1,
 			language: 'fr',
 			showInputHints: true,
-			debugMode: dev,
+			debugMode: false,
 			cropAutoNext: false,
 			gallerySort: { key: 'date', direction: 'asc' },
 		});
 	});
-}
-
-async function loadDefaultProtocol() {
-	setLoadingMessage('Chargement du protocole intégré');
-	setLoadingProgress('protocols', 0);
-
-	// const protocolsCount = await tables.Protocol.count();
-	const protocols = await tables.Protocol.list();
-	const sources = protocols.map((p) => p.source);
-
-	/** @type {string[]} */
-	const builtins =
-		JSON.parse(localStorage.getItem('builtinProtocols') ?? 'null') ??
-		import.meta.env.builtinProtocols;
-
-	const toImport = builtins.filter((source) => !sources.includes(source));
-
-	if (toImport.length) {
-		void window.swarpc?.wakeup.broadcast(undefined);
-	}
-
-	console.debug(`Importing built-in protocols`, toImport, 'since already have', sources);
-	for (const [i, importUrl] of toImport.entries()) {
-		const splitProgress = progressSplitter('download', 0.7, 'import');
-
-		function setLoading(phase: Parameters<typeof splitProgress>[0], progress: number) {
-			progress = clamp(progress, 0, 1);
-
-			setLoadingProgress('protocols', (i + splitProgress(phase, progress)) / toImport.length);
-		}
-
-		const filename = new URL(importUrl).pathname.split('/').at(-1);
-		console.debug(`Importing ${filename} since ${importUrl} not in`, sources);
-		try {
-			// Guard against a stalled network fetch hanging startup forever
-			// (e.g. on a slow software-emulated Android emulator). Without a
-			// timeout, a fetch that never resolves would block load() and the
-			// #loading overlay would never be removed. The timeout is based on
-			// inactivity (reset on each progress event) so a slow but
-			// progressing download is not aborted.
-			const controller = new AbortController();
-			let stallTimer = setTimeout(() => controller.abort(), 60_000);
-			const resetStallTimer = () => {
-				clearTimeout(stallTimer);
-				stallTimer = setTimeout(() => controller.abort(), 60_000);
-			};
-			let contents: string;
-			try {
-				contents = await fetchHttpRequest(importUrl, {
-					onProgress({ total, transferred }) {
-						resetStallTimer();
-						setLoading('download', total > 0 ? transferred / total : 0);
-					},
-					signal: controller.signal,
-				}).then((res) => res.text());
-			} finally {
-				clearTimeout(stallTimer);
-			}
-
-			setLoading('download', 1);
-
-			const isJSON = Boolean(filename?.endsWith('.json'));
-			await window.swarpc?.importProtocol(
-				{ contents, isJSON },
-				({ phase, detail, done, total }) => {
-					let secondLine = '';
-					switch (phase) {
-						case 'parsing':
-							secondLine = 'Analyse';
-							break;
-
-						case 'filtering-builtin-metadata':
-							secondLine = 'Filtrage des métadonnées intégrées';
-							break;
-
-						case 'input-validation':
-							secondLine = 'Validation';
-							break;
-
-						case 'write-protocol':
-							secondLine = 'Écriture du protocole';
-							break;
-
-						case 'write-metadata':
-							secondLine = `Écriture de la métadonnée<br>${detail}`;
-							break;
-
-						case 'write-metadata-options':
-							secondLine = `Écriture des options de la métadonnée<br>${detail}`;
-							break;
-
-						case 'output-validation':
-							secondLine = 'Post-validation';
-							break;
-
-						default:
-							break;
-					}
-
-					setLoadingMessage(`${`Chargement du protocole ${filename}`}<br>${secondLine}`);
-					setLoading('import', done / total);
-				}
-			);
-
-			setLoading('import', 1);
-		} catch (error) {
-			console.error(error);
-			toasts.error(
-				`Impossible de charger le protocole ${filename}. Vérifiez votre connexion Internet ou essayez de recharger la page.`
-			);
-		}
-	}
-
-	setLoadingProgress('protocols', 1);
 }
 
 function setLoadingMessage(message: string) {

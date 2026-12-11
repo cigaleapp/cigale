@@ -226,12 +226,7 @@ const HardwareRequirementCompositeString = (property, kind, convertTo) => {
 	// Each named group must appear exactly once: older V8 (e.g. the Android
 	// WebView) throws "Duplicate capture group name" if a name is reused.
 	const pattern = new RegExp(
-		'^\\s*(?:' +
-			withUnit('main', mainUnit) +
-			'(?:\\s*@\\s*)?' +
-		')?' +
-			withUnit('freq', freqUnit) +
-		'?\\s*$'
+		`^${withUnit('main', mainUnit)}?(\\s*@\\s*${withUnit('freq', freqUnit)})?$`
 	);
 
 	/**
@@ -304,10 +299,10 @@ if (import.meta.vitest) {
 
 	describe('HardwareRequirements', () => {
 		test('complex case', () => {
-			const reqs = HardwareRequirements.assert({
+			const reqs = HardwareRequirements.from({
 				cpu: '8 threads @ 2.1 GHz',
 				ram: '4 GB @ 500 MHz',
-				vram: '1 GHz',
+				vram: '@ 1 GHz',
 			});
 
 			expect(reqs).toMatchObject({
@@ -345,7 +340,7 @@ if (import.meta.vitest) {
 		});
 
 		test('just a ram & threads limit', () => {
-			const reqs = HardwareRequirements.assert({
+			const reqs = HardwareRequirements.from({
 				cpu: '4 threads',
 				ram: '4 GB',
 			});

@@ -5,20 +5,20 @@ import 'urlpattern-polyfill';
 import type { AppFixture } from './fixtures/app.js';
 import type { ONNXModelsFixture } from './fixtures/onnxmodels.js';
 import type { OPFSTestArg } from './utils/opfs.js';
+import type { PlaywrightBuiltinFixtures } from './utils/types.js';
 import type { NetworkFixture } from '@msw/playwright';
 
 import { defineNetworkFixture } from '@msw/playwright';
 import { test as base } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
 
-import lightProtocol from '../examples/arthropods.light.cigaleprotocol.json' with { type: 'json' };
 import { FixturePaths } from './filepaths.js';
 import { app } from './fixtures/app.js';
 import { forEachTest, forEachWorker } from './fixtures/foreachtest.js';
 import { onnxmodels } from './fixtures/onnxmodels.js';
 import { tempfiles } from './fixtures/tempfiles.js';
 
-export type ExtraTestArgs = {
+type ExtraTestArgs = {
 	forEachTest: void;
 	app: AppFixture;
 	tempfiles: TempFilesFixture;
@@ -36,6 +36,8 @@ export type ExtraTestArgs = {
 		| FixturePaths.Absolute<FixturePaths.StorageStates>
 		| Exclude<import('@playwright/test').BrowserContextOptions['storageState'], string>;
 };
+
+export type AllFixtures = PlaywrightBuiltinFixtures & ExtraTestArgs;
 
 const _test = base.extend<ExtraTestArgs, { forEachWorker: void }>({
 	tempfiles,
@@ -92,7 +94,5 @@ export const testKitchensink = _test.extend({
 	storageState: 'tests/fixtures/storage-states/kitchen-sink.json',
 	opfsState: 'tests/fixtures/opfs-states/kitchen-sink.json',
 });
-
-export { lightProtocol as exampleProtocol };
 
 export { assert, expect } from './assertions.js';

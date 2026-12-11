@@ -1,0 +1,106 @@
+name: Deploy to Hyperfluid
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        required: true
+        type: string
+        description: Docker image to deploy, including the tag
+      app:
+        required: true
+        type: string
+        description: Name of the Hyperfluid app to create/update/delete
+      delete:
+        required: false
+        type: boolean
+        default: false
+        description: Delete the app instead of deploying it
+      environment-name:
+        required: false
+        type: string
+        default: ''
+        description: Name of the GitHub environment to associate the deployment with
+    outputs:
+      url:
+        description: URL where the app has been deployed
+        value: ${{ jobs.deploy.outputs.url }}
+    secrets:
+      DATATERRA_HF_SERVICE_ACCOUNT:
+        required: true
+        description: Service account for deployments of preview app containers
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy:
+    name: Deploy to data terra infra
+    runs-on: ubuntu-latest
+    env:
+      APP: ${{ inputs.app }}
+      IMAGE: ${{ inputs.image }}
+    outputs:
+      url: ${{ steps.deployed.outputs.url }}
+    environment:
+      name: ${{ inputs.environment-name }}
+      url: ${{ steps.deployed.outputs.url }}
+    steps:
+      - name: Setup hfctl
+        uses: nudibranches-tech/setup-hfctl@v1
+        with:
+          console-url: https://data-terra.ai.meso.umontpellier.fr
+          service-account: ${{ secrets.DATATERRA_HF_SERVICE_ACCOUNT }}
+      - name: Setup hfctl env
+        run: hfctl config set env biodimedia
+      - name: Delete the app
+        if: inputs.delete
+        run: |
+          echo "Deleting app: $APP"
+          hfctl apps delete "$APP" --yes
+      - name: Check if app already exists
+        if: ${{ !inputs.delete }}
+        id: deployment
+        run: |
+          if hfctl apps get "$APP" > /dev/null 2>&1; then
+            echo exists=true >> $GITHUB_OUTPUT
+          else
+            echo exists=false >> $GITHUB_OUTPUT
+          fi
+      - name: Create app
+        if: ${{ !inputs.delete && steps.deployment.outputs.exists == 'false' }}
+        run: hfctl apps create --name $APP
+          --image $IMAGE
+          --tier small
+          --port 3000
+          --public
+          --wait
+          --wait-timeout 300
+      - name: Update app
+        if: ${{ !inputs.delete && steps.deployment.outputs.exists == 'true' }}
+        run: hfctl apps update $APP
+          --image $IMAGE
+          --wait
+          --wait-timeout 300
+      - name: Get deployment URL
+        if: ${{ !inputs.delete }}
+        id: deployed
+        run: echo "url=$(hfctl apps get $APP -o json | jq -r .endpoints[0])" >> $GITHUB_OUTPUT
+      - name: Wait for URL to be reachable
+        if: ${{ !inputs.delete }}
+        env:
+          url: ${{ steps.deployed.outputs.url }}
+          string: ${{ github.sha }}
+        run: |
+          echo "Checking if '$string' is in response at $url"
+          touch index.html
+          curl -fsSL $url > index.html
+          while ! grep -F "$string" index.html; do
+            echo "Deployment not live yet, waiting..."
+            sleep 5
+            rm index.html
+            touch index.html
+            curl -fsSL $url > index.html
+            grep -A 2 -B 2 '<code class="app-version"' index.html
+          done

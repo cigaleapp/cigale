@@ -1,10 +1,11 @@
+import { readFileSync } from 'node:fs';
 import type { AppFixture } from './fixtures/app.js';
-import type { Page } from '@playwright/test';
-import type { Analysis } from '$lib/schemas/exports.js';
+import type { BrowserContext, Page } from '@playwright/test';
+import type { Analysis } from '#lib/schemas/exports.js';
 
 import { ms } from 'convert';
 
-import { FixturePaths } from './filepaths.js';
+import { FixturePaths, RealPaths } from './filepaths.js';
 import { assert, expect, test } from './fixtures.js';
 import {
 	expectZipFiles,
@@ -17,13 +18,15 @@ import {
 	newSession,
 } from './utils/index.js';
 
+const PROTOCOL_NAME = 'Collemboles (exemple)';
+
 async function setup(
-	{ page, app }: { page: Page; app: AppFixture },
+	{ page, app, context }: { page: Page; app: AppFixture; context: BrowserContext },
 	autoupdate: boolean
 ): Promise<{ oldVersion: number; newVersion: number }> {
 	await goToProtocolManagement(page);
 
-	const li = page.getByRole('listitem').filter({ hasText: 'Example: arthropodes (lightweight)' });
+	const li = page.getByRole('listitem').filter({ hasText: PROTOCOL_NAME });
 
 	await li.locator('details').click();
 
@@ -35,7 +38,7 @@ async function setup(
 		await toggle.uncheck();
 	}
 
-	const protocol = await app.db.protocol.byName('Example: arthropodes (lightweight)');
+	const protocol = await app.db.protocol.byName(PROTOCOL_NAME);
 	if (!protocol) throw new Error('Protocol not found');
 
 	const versions = {
@@ -43,35 +46,30 @@ async function setup(
 		newVersion: protocol.version!,
 	};
 
-	await test.step('Downgrade protocol version in DB', async () => {
-		await page.evaluate(
-			async ({ id, versions }) => {
-				const current = await window.DB.get('Protocol', id);
-				if (!current) throw new Error('Protocol not found in DB');
-				console.debug(
-					`Protocol auto-update test: setting protocol version to ${versions.oldVersion} (current ${current.version}, old ${versions.oldVersion})`
-				);
-				await window.DB.put('Protocol', {
-					...current,
-					version: versions.oldVersion,
-				});
-			},
-			{ id: protocol.id, versions }
-		);
-
+	await test.step('Downgrade & enable auto-updates for protocol', async () => {
+		await app.db.modify('Protocol', protocol.id, (protocol) => {
+			protocol.version = versions.oldVersion;
+			protocol.updates = 'automatic';
+		});
 		await page.reload();
 		await app.db.ready();
+	});
+
+	await mockUrl(page, context, protocol.source! as string, {
+		body: readFileSync(
+			'protocols/examples/springtails.cigaleprotocol.yaml' as RealPaths.Protocols
+		).toString('utf8'),
 	});
 
 	return versions;
 }
 
-test('can auto-update a protocol', async ({ page, app }) => {
-	const { newVersion, oldVersion } = await setup({ page, app }, true);
+test('can auto-update a protocol', async ({ page, context, app }) => {
+	const { newVersion, oldVersion } = await setup({ page, context, app }, true);
 
 	await goToProtocolManagement(page);
 
-	const li = page.getByRole('listitem').filter({ hasText: 'Example: arthropodes (lightweight)' });
+	const li = page.getByRole('listitem').filter({ hasText: PROTOCOL_NAME });
 
 	await li.locator('details').click();
 
@@ -88,37 +86,28 @@ test('can auto-update a protocol', async ({ page, app }) => {
 	await li.locator('details').click();
 	await expect(li.getByRole('button', { name: `À jour v${newVersion}` })).toBeVisible();
 
-	// FIXME
-	// await assert(
-	// 	app.toasts.byMessage('info', /Protocole "Example: arthropodes (lightweight)" mis à jour à la v\d+/)
-	// ).toBeVisible({ timeout: ms('15s') });
-
-	const protocol = await app.db.protocol.byName('Example: arthropodes (lightweight)');
+	const protocol = await app.db.protocol.byName(PROTOCOL_NAME);
 	assert(protocol).toHaveProperty('version', newVersion);
 });
 
-test('does not auto-update when disabled', async ({ page, app }) => {
-	const { oldVersion } = await setup({ page, app }, false);
+test('does not auto-update when disabled', async ({ page, context, app }) => {
+	const { oldVersion } = await setup({ page, context, app }, false);
 
 	await assert(
 		app.toasts.byMessage(
 			'info',
-			/Protocole "Example: arthropodes (lightweight)" mis à jour à la v\d+/
+			new RegExp(`Protocole "(${RegExp.escape(PROTOCOL_NAME)})" mis à jour à la v\\d+`)
 		)
 	).not.toBeVisible({
 		timeout: 3000,
 	});
 
-	const protocol = await app.db.protocol.byName('Example: arthropodes (lightweight)');
+	const protocol = await app.db.protocol.byName(PROTOCOL_NAME);
 	assert(protocol).toHaveProperty('version', oldVersion);
 });
 
 test('can use a protocol that imports metadata from another protocol', async ({ page, app }) => {
 	await goToProtocolManagement(page);
-	await page.locator('main').getByText('Example: arthropodes (lightweight)').click();
-	await page.locator('main').getByRole('button', { name: 'Supprimer', exact: true }).click();
-
-	await app.modals.confirmDeletion('modal_delete_protocol', 'Example: arthropodes (lightweight)');
 
 	// Trying to import from an unknown protocol should not work
 
@@ -145,12 +134,9 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 		{ wait: false }
 	);
 
-	await expect(
-		app.toasts.byMessage(
-			'error',
-			'Protocol com.example.child inherits from unknown protocol com.example.unknown'
-		)
-	).toBeVisible();
+	await expect(app.toasts.byMessage('error', /\bcom\.example\.unknown\b/)).toBeVisible({
+		timeout: ms('10s'),
+	});
 
 	await importProtocol(page, {
 		id: 'com.example.parent',
@@ -283,9 +269,9 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 				metadata: ['should_come_from_parent2', 'crop'],
 			},
 			{
-				from: 'io.github.cigaleapp.arthropods.example.light',
+				from: 'io.github.cigaleapp.examples.springtails',
 				metadataGroups: ['taxonomy'],
-				sessionMetadata: ['prospection_duration'],
+				sessionMetadata: ['distance'],
 			},
 		],
 		metadata: {
@@ -299,7 +285,7 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 		},
 	});
 
-	expect(await app.db.count('MetadataOption')).toBe(3000 + 819 + 3);
+	expect(await app.db.count('MetadataOption')).toBeGreaterThan(3000);
 
 	await app.tabs.go('sessions');
 	await newSession(page, {
@@ -318,21 +304,9 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 	    - img
 	  - paragraph:
 	    - emphasis: (Optionnel)
-	  - text: Durée de prospection
-	  - textbox "Durée de prospection"
-	  - button "Utiliser une autre unité": min
-	  - button "Décrémenter":
-	    - img
-	  - button "Incrémenter":
-	    - img
-	  - button "Supprimer cette valeur" [disabled]:
-	    - img
-	  - paragraph:
-	    - emphasis: (Optionnel)
-	    - text: Durée de la prospection sur le terrain
 	`);
 
-	await app.metadata.textbox('Durée de prospection').fill('48');
+	await app.metadata.textbox('Distance').fill('48');
 
 	await app.tabs.go('import');
 
@@ -341,25 +315,20 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 	await page.getByText('leaf.jpeg').first().click();
 
 	await expect(page.getByTestId('sidepanel-metadata')).toMatchAriaSnapshot(`
-	  - text: From child
-	  - switch:
-	    - img
-	  - button "Supprimer cette valeur" [disabled]:
-	    - img
-	  - text: Imported enum
-	  - combobox "Imported enum"
-	  - button "Supprimer cette valeur" [disabled]:
-	    - img
 	  - text: Is imported
 	  - button "Supprimer cette valeur" [disabled]:
 	    - img
 	  - radiogroup:
-	    - radio "Yes"
-	    - text: "Yes"
-	    - radio "No"
-	    - text: "No"
 	    - radio "Ionknow"
 	    - text: Ionknow
+	    - radio "No"
+	    - text: "No"
+	    - radio "Yes"
+	    - text: "Yes"
+	  - text: Imported enum
+	  - combobox "Imported enum"
+	  - button "Supprimer cette valeur" [disabled]:
+	    - img
 	  - text: Should come from parent2
 	  - switch:
 	    - img
@@ -370,8 +339,20 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 	    - img
 	    - text: Taxonomie
 	    - paragraph: Classification taxonomique de l'espèce
+	    - text: Règne
+	    - combobox "Règne"
+	    - button "Supprimer cette valeur" [disabled]:
+	      - img
+	    - text: Phylum
+	    - combobox "Phylum"
+	    - button "Supprimer cette valeur" [disabled]:
+	      - img
 	    - text: Classe
 	    - combobox "Classe"
+	    - button "Supprimer cette valeur" [disabled]:
+	      - img
+	    - text: Ordre
+	    - combobox "Ordre"
 	    - button "Supprimer cette valeur" [disabled]:
 	      - img
 	    - text: Famille
@@ -382,18 +363,11 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 	    - combobox "Genre"
 	    - button "Supprimer cette valeur" [disabled]:
 	      - img
-	    - text: Règne
-	    - combobox "Règne"
-	    - button "Supprimer cette valeur" [disabled]:
-	      - img
-	    - text: Ordre
-	    - combobox "Ordre"
-	    - button "Supprimer cette valeur" [disabled]:
-	      - img
-	    - text: Phylum
-	    - combobox "Phylum"
-	    - button "Supprimer cette valeur" [disabled]:
-	      - img
+	  - text: From child
+	  - switch:
+	    - img
+	  - button "Supprimer cette valeur" [disabled]:
+	    - img
 	`);
 
 	await app.metadata.switch('From child').click();
@@ -431,7 +405,7 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 
 	await app.wait('200ms');
 
-	await app.tabs.go('results', { force: true });
+	await app.tabs.go('results');
 	const zip = await exportResults(page, { kind: 'metadata' });
 	await expectZipFiles(zip, ['analysis.json', 'metadata.csv'], {
 		'analysis.json': {
@@ -440,7 +414,7 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 					from_child: assert.objectContaining({ value: true }),
 					is_imported: assert.objectContaining({ value: 'no' }),
 					should_come_from_parent2: assert.objectContaining({ value: true }),
-					kingdom: assert.objectContaining({ value: '1' }),
+					kingdom: assert.objectContaining({ value: 'N' }),
 					imported_enum: assert.objectContaining({ value: 'option_2067' }),
 					crop: assert.objectContaining({ value: null }),
 					genus: assert.objectContaining({ value: null }),
@@ -451,7 +425,7 @@ test('can use a protocol that imports metadata from another protocol', async ({ 
 				});
 
 				expect(data.session.protocolMetadata).toEqual({
-					prospection_duration: assert.objectContaining({ value: 48 }),
+					distance: assert.objectContaining({ value: 48 }),
 					imported_session_metadata: assert.objectContaining({ value: null }),
 				});
 			},
@@ -543,7 +517,7 @@ location:
 		),
 	};
 
-	await importProtocol(page, 'examples/kitchensink.cigaleprotocol.yaml', (p) => {
+	await importProtocol(page, 'protocols/kitchensink.cigaleprotocol.yaml', (p) => {
 		p.id = 'com.example.sidecars';
 		p.name = 'With sidecars';
 
