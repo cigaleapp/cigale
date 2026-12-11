@@ -5,7 +5,28 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import * as db from './idb.svelte.js';
 import { imageId } from './images.js';
 import { namespacedMetadataId } from './schemas/metadata.js';
-import { deleteSession } from './sessions.js';
+import { deleteSession, getCurrentSessionId, setCurrentSessionId } from './sessions.js';
+
+describe('getCurrentSessionId / setCurrentSessionId', () => {
+	beforeEach(() => {
+		localStorage.clear();
+	});
+
+	test('returns null when no session id is stored', () => {
+		expect(getCurrentSessionId()).toBeNull();
+	});
+
+	test('stores and retrieves a session id', () => {
+		setCurrentSessionId('session1');
+		expect(getCurrentSessionId()).toBe('session1');
+	});
+
+	test('removes the session id when set to null', () => {
+		setCurrentSessionId('session1');
+		setCurrentSessionId(null);
+		expect(getCurrentSessionId()).toBeNull();
+	});
+});
 
 describe('deleteSession', () => {
 	beforeEach(async () => {
@@ -141,6 +162,12 @@ describe('deleteSession', () => {
 			    "id": "com.example.test.protocol",
 			    "imports": [],
 			    "learnMore": "https://example.com",
+			    "media": {
+			      "types": [
+			        "image",
+			        "audio",
+			      ],
+			    },
 			    "manifest": "v0.0",
 			    "metadata": [
 			      "com.example.test.protocol__date",
@@ -211,6 +238,7 @@ describe('deleteSession', () => {
 		expect(await db.tables.Image.list()).toMatchInlineSnapshot(`
 			[
 			  {
+			    "_table": "Image",
 			    "addedAt": 2025-12-09T11:57:15.440Z,
 			    "boundingBoxesAnalyzed": false,
 			    "contentType": "image/jpeg",
@@ -240,6 +268,7 @@ describe('deleteSession', () => {
 			    "metadataErrors": {},
 			    "metadataOverrides": {},
 			    "sessionId": "session2",
+			    "sounds": [],
 			  },
 			]
 		`);

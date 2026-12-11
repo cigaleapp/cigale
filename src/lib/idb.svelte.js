@@ -408,7 +408,6 @@ export async function countByIndex(tableName, indexName, keyRange = undefined) {
 		{ Index: indexName, 'Key range': displayKeyRange(keyRange) },
 		async () => {
 			const db = await openDatabase();
-			const validator = Tables[tableName];
 			// @ts-ignore
 			return await db.countFromIndex(
 				tableName,
@@ -677,6 +676,10 @@ export async function openDatabase() {
 				if (oldVersion < 19) {
 					await rebuildIndexes('ImageFile');
 					await rebuildIndexes('ImagePreviewFile');
+				}
+
+				if (oldVersion < 20) {
+					await rebuildIndexes('Observation');
 				}
 			}
 
