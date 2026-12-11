@@ -74,7 +74,7 @@ if (import.meta.main) {
 			},
 		].map((entry): Entry => ({
 			...entry,
-			manifestVersion: 'v0.1',
+			manifestVersion: '0.1',
 			name: `${entry.name} (ancien)`,
 			url: `https://raw.githubusercontent.com/cigaleapp/cigale/6a6a93114db7e1565c079a2cf817b67b55b1324d/${entry.url}`,
 			summary: 'Ancien protocole, ne plus utiliser pour des nouvelles sessions',

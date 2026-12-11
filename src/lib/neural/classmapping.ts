@@ -72,7 +72,7 @@ export async function loadClassmapping(
 
 		if (!option) {
 			console.warn(
-				`Classmapping line ${value} doesn't match with any option's ${ref}, yielding null to mean this value is unsupported`
+				`Classmapping line with ${ref} = ${value} doesn't match with any option, yielding null to mean this value is unsupported`
 			);
 
 			classes.set(index, null);
