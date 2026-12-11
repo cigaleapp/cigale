@@ -57,7 +57,7 @@
 		onfiles?.({ event, files });
 	}
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 </script>
 
 {#if mobile.current}

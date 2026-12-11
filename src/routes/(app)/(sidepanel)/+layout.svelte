@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { fade } from 'svelte/transition';
 
 	import { toTopLeftCoords } from '#lib/BoundingBoxes.svelte.js';
@@ -14,7 +15,12 @@
 		storeMetadataValue,
 	} from '#lib/metadata/index.js';
 	import { IsMobile } from '#lib/mobile.svelte.js';
-	import { deleteObservation, mergeToObservation, newObservation } from '#lib/observations.js';
+	import {
+		deleteObservation,
+		mergeToObservation,
+		newObservation,
+		removeImagesFromObservation,
+	} from '#lib/observations.js';
 	import { cancelTask, importMore } from '#lib/queue.svelte.js';
 	import { seo } from '#lib/seo.svelte.js';
 	import { toasts } from '#lib/toasts.svelte.js';
@@ -62,6 +68,9 @@
 			}
 		});
 
+		// wait for gallery to have new cards
+		await tick();
+
 		uiState.setSelection?.(toselect);
 	}
 
@@ -72,9 +81,30 @@
 			async (tx) => {
 				for (const id of uiState.selection) {
 					cancelTask(id, 'Cancelled by user');
-					await deleteObservation(id, { tx, notFoundOk: true, recursive: true });
+					const observation = await tx.objectStore('Observation').get(id);
+					if (observation) {
+						await deleteObservation(id, { tx, notFoundOk: true, recursive: true });
+						continue;
+					}
+
+					const image = await tx.objectStore('Image').get(id);
+					if (image) {
+						const observations = await tx
+							.objectStore('Observation')
+							.index('images')
+							.getAll(id);
+						for (const observation of observations) {
+							await removeImagesFromObservation({
+								tx,
+								observation: observation.id,
+								images: [id],
+							});
+						}
+						await deleteImage(id, tx, true);
+						continue;
+					}
+
 					await deleteImageFile(id, tx, true);
-					await deleteImage(id, tx, true);
 				}
 			}
 		);
@@ -186,7 +216,7 @@
 		}
 	});
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 </script>
 
 <TopbarOpenSession />

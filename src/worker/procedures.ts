@@ -4,7 +4,7 @@ import { type } from 'arktype';
 
 import { Schemas } from '#lib/database.js';
 import { NodeProvenance } from '#lib/file-tree.js';
-import { NamespacedMetadataID } from '#lib/schemas/common.js';
+import { HTTPRequest, NamespacedMetadataID } from '#lib/schemas/common.js';
 
 export const LOCAL_STORAGE = type({
 	databaseName: 'string',
@@ -28,7 +28,11 @@ export const PROCEDURES = {
 	loadModel: {
 		input: type({
 			model: 'TypedArray.Uint8',
-			'classmapping?': 'string | undefined',
+			/**
+			 * Keys of the enum metadata we'll infer to. Null values means
+			 * that this class is not supported by the metadata.
+			 */
+			classmapping: 'undefined | (string|null)[]',
 			task: '"classification" | "detection"',
 			inferenceSessionId: 'string > 1',
 			enableWebGPU: 'boolean = true',
@@ -85,28 +89,19 @@ export const PROCEDURES = {
 	},
 	importProtocol: {
 		input: type({
-			contents: 'string',
-			/** Optimize parsing by ensuring content is JSONC and not just YAML */
-			isJSON: 'boolean = false',
+			source: ['string.url | URL | File', '|', HTTPRequest],
+			/** Used to make sure the newly fetched protocol's id matches this one, when upgrading */
+			'id?': 'string',
 		}),
 		progress: type({
+			protocol: 'string',
 			done: 'number >= 0',
 			total: 'number > 0',
-			phase: type.enumerated(
-				'parsing',
-				'filtering-builtin-metadata',
-				'input-validation',
-				'write-protocol',
-				'write-metadata',
-				'write-metadata-options',
-				'output-validation'
-			),
+			phase: 'string',
 			'detail?': 'string',
 		}),
 		success: type({
 			id: 'string',
-			name: 'string',
-			'version?': 'number | undefined',
 			iconsToPreload: 'string[]',
 		}),
 	},

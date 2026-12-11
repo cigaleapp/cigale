@@ -9,7 +9,9 @@ import type { SwarpcClient } from 'swarpc';
 import * as ort from 'onnxruntime-web/webgpu';
 
 import { assertHardwareRequirements } from './hardware-requirements.js';
+import { databaseHandle } from './idb.svelte.js';
 import { loadToTensor, output2BB, preprocessTensor } from './inference_utils.js';
+import { loadClassmapping } from './neural/classmapping.js';
 import { HardwareRequirements } from './schemas/constraints.js';
 import { accessBytes } from './storage/utils.js';
 import { fetchHttpRequest, progressSplitter } from './utils.js';
@@ -155,20 +157,20 @@ export async function loadModel({
 					.then((response) => response.arrayBuffer())
 					.then((buffer) => new Uint8Array(buffer));
 
-	/** @type {string | undefined} */
-	let classmapping: string | undefined = undefined;
-	if ('classmapping' in config && config.classmapping) {
-		if (Array.isArray(config.classmapping)) {
-			classmapping = config.classmapping.join('\n');
-		} else {
-			classmapping = await fetchHttpRequest(config.classmapping, {
-				signal: abortSignal,
-				cacheAs: 'model',
-				onProgress({ transferred, total }) {
-					onProgress(splitProgress('classmapping', transferred / total));
-				},
-			}).then((res) => res.text());
-		}
+	let classmapping: Array<string | null> | undefined = undefined;
+	if ('classmapping' in config && Array.isArray(config.classmapping)) {
+		// Custom models store the classmapping as a plain string[] (one entry
+		// per output neuron), so it can be used directly without fetching.
+		classmapping = config.classmapping;
+	} else if (
+		('classmapping' in config && config.classmapping) ||
+		('classes' in config && config.classes)
+	) {
+		classmapping = await loadClassmapping(databaseHandle(), metadataId, config, {
+			onProgress(done, total) {
+				onProgress(splitProgress('classmapping', done / total));
+			},
+		});
 	}
 
 	const loaded = await swarpc.loadModel.broadcast.once.orThrow({
@@ -263,7 +265,11 @@ export async function infer(
 		/** Log the raw output from the neural network */
 		debug?: boolean;
 		input: { width: number; height: number; name: string; normalized: boolean };
-		output: { name: string; shape: ModelDetectionOutputShapes };
+		output: {
+			name: string;
+			shape: ModelDetectionOutputShapes;
+			layout?: 'box-major' | 'attribute-major';
+		};
 		abortSignal?: AbortSignal;
 	},
 	buffers: ArrayBuffer[],
@@ -310,16 +316,23 @@ export async function infer(
 		...(abortSignal ? { abortSignal } : {}),
 	});
 
-	const data = await runModel({
+	const output = await runModel({
 		model: session,
 		input: inputTensor,
 		settings: taskSettings,
 		debug,
 	});
 
-	console.debug('Inference finished', data);
+	console.debug('Inference finished', output.data);
 
-	const bbs = output2BB(taskSettings.output.shape, data, buffers.length, NUMCONF, abortSignal);
+	const bbs = output2BB(
+		taskSettings.output.shape,
+		output.data as Float32Array,
+		taskSettings.output.layout,
+		buffers.length,
+		NUMCONF,
+		abortSignal
+	);
 
 	const [boundingboxes, bestScores] = bbs;
 
@@ -340,7 +353,7 @@ export async function classify({
 	image: ort.Tensor;
 	model: ort.InferenceSession;
 	abortSignal?: AbortSignal | undefined;
-	debug?: boolean;
+	debug?: undefined | boolean;
 }): Promise<number[]> {
 	const input = await preprocessTensor(settings, image, MEAN, STD, abortSignal);
 
@@ -348,7 +361,7 @@ export async function classify({
 
 	abortSignal?.throwIfAborted();
 
-	const scores = [...output.values()];
+	const scores = [...output.data.values()] as number[];
 
 	image.dispose();
 	return scores;
@@ -365,7 +378,7 @@ async function runModel({
 	settings: (typeof PROCEDURES)[
 		'classify' | 'inferBoundingBoxes']['input']['infer']['taskSettings'];
 	debug?: boolean;
-}): Promise<Float32Array> {
+}): Promise<ort.Tensor> {
 	const inputName = settings.input?.name ?? model.inputNames[0];
 	const outputName = settings.output?.name ?? model.outputNames[0];
 
@@ -373,11 +386,10 @@ async function runModel({
 	const outputTensor = await model.run({ [inputName]: input });
 
 	// TODO once we fixed the output name for all models, remove the ??
-	const output = (outputTensor[outputName] ?? outputTensor[model.outputNames[0]])
-		.data as Float32Array;
+	const output = outputTensor[outputName] ?? outputTensor[model.outputNames[0]];
 
 	if (debug) {
-		console.debug(`Finished inference, output is`, output);
+		console.debug(`Finished inference, output is`, output.data);
 	}
 
 	return output;

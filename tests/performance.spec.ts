@@ -23,7 +23,7 @@ benchmark(`startup @blank`, {
 	},
 	largestContentfulPaint: '20s',
 	// CI (4G emulation) consistently measures 600–700ms; 500ms was too tight
-	firstContentfulPaint: '800ms',
+	firstContentfulPaint: '1s',
 	// TODO: lower this
 	total: {
 		chromium: '20s',

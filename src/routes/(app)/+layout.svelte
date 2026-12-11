@@ -38,7 +38,7 @@
 	const { children, data } = $props();
 	const { swarpc, parallelism } = $derived(data);
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	initializeProcessingQueue({ swarpc, cancellers, parallelism });
 
@@ -155,7 +155,7 @@
 					labels: {
 						action: 'Recharger',
 					},
-					data: undefined,
+					data: true,
 					action() {
 						location.reload();
 					},
@@ -183,7 +183,7 @@
 
 <ModalCreateCustomNeuralNetwork />
 
-<ModalPickProtocol />
+<ModalPickProtocol show="usable-only" />
 
 <Modal
 	key="modal_debug_ui_state"
@@ -220,7 +220,8 @@
 		class:padded={!page.route.id?.includes('/(sidepanel)') &&
 			!page.route.id?.includes('protocols/[id]/') &&
 			page.route.id !== '/(app)/capture' &&
-			page.route.id !== '/(app)/sessions'}
+			page.route.id !== '/(app)/sessions' &&
+			page.route.id !== '/(app)/protocols'}
 	>
 		{@render children?.()}
 	</div>

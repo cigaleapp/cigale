@@ -72,6 +72,12 @@
 		// repro: type something in, close the combobox, re-open it:
 		// it remembers the search instead of clearing
 		if (!newOpen) searchValue = '';
+
+		if (newOpen) {
+			console.debug(`[ComboboxDesktop] ${label} opened`);
+		} else {
+			console.debug(`[ComboboxDesktop] ${label} closed`);
+		}
 	}
 
 	let highlightedItem: undefined | I = $derived(initially.at(0));

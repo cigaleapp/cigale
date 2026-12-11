@@ -72,7 +72,7 @@
 		);
 	});
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	const mobileOnly = <T,>(item: T) => orEmpty(mobile.current, item);
 	const desktopOnly = <T,>(item: T) => orEmpty(!mobile.current, item);

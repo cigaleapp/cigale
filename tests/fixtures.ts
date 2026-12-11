@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 import type { AppFixture } from './fixtures/app.js';
 import type { ONNXModelsFixture } from './fixtures/onnxmodels.js';
 import type { StorageState } from './utils/opfs.js';
+import type { OPFSTestArg } from './utils/opfs.js';
+import type { PlaywrightBuiltinFixtures } from './utils/types.js';
 import type { NetworkFixture } from '@msw/playwright';
 
 import { defineNetworkFixture } from '@msw/playwright';
@@ -19,7 +21,7 @@ import { forEachTest, forEachWorker } from './fixtures/foreachtest.js';
 import { onnxmodels } from './fixtures/onnxmodels.js';
 import { tempfiles } from './fixtures/tempfiles.js';
 
-export type ExtraTestArgs = {
+type ExtraTestArgs = {
 	forEachTest: void;
 	app: AppFixture;
 	tempfiles: TempFilesFixture;
@@ -36,6 +38,8 @@ export type ExtraTestArgs = {
 		| FixturePaths.Absolute<FixturePaths.StorageStates>
 		| Exclude<import('@playwright/test').BrowserContextOptions['storageState'], string>;
 };
+
+export type AllFixtures = PlaywrightBuiltinFixtures & ExtraTestArgs;
 
 const _test = base.extend<ExtraTestArgs, { forEachWorker: void }>({
 	tempfiles,

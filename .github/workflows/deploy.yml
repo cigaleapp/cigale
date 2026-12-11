@@ -11,6 +11,10 @@ on:
         type: boolean
         default: false
         description: Send a push notification when deployment finished
+    outputs:
+      url:
+        description: Deployed URL
+        value: ${{ jobs.deploy.outputs.url }}
 
 permissions:
   contents: write
@@ -23,6 +27,9 @@ jobs:
       contents: write
 
     runs-on: ubuntu-latest
+
+    outputs:
+      url: ${{ steps.deployed.outputs.url }}
 
     steps:
       - name: Checkout
@@ -47,6 +54,27 @@ jobs:
             _coverage
             _nodemodules
             playwright.json
+
+      - name: Set deployed URL
+        id: deployed
+        run: echo url=https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+
+      - name: Wait for URL to be reachable
+        env:
+          url: ${{ steps.deployed.outputs.url }}
+          string: ${{ github.sha }}
+        run: |
+          echo "Checking if '$string' is in response at $url"
+          touch index.html
+          curl -fsSL $url > index.html
+          while ! grep -F "$string" index.html; do
+            echo "Deployment not live yet, waiting..."
+            sleep 5
+            rm index.html
+            touch index.html
+            curl -fsSL $url > index.html
+            grep -A 2 -B 2 '<code class="app-version"' index.html
+          done
 
       - name: Push notification
         uses: ./.github/actions/notify

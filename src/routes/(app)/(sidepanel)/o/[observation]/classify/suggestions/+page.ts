@@ -31,11 +31,7 @@ export async function load({ params, depends, parent }) {
 	) {
 		optionsOfMetadata = {
 			metadataId: focusedMetadata.id,
-			options: await metadataOptionsOf(
-				databaseHandle(),
-				uiState.currentProtocolId,
-				focusedMetadata.id
-			),
+			options: await metadataOptionsOf(databaseHandle(), focusedMetadata.id),
 		};
 	}
 

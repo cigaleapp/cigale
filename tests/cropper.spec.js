@@ -16,7 +16,7 @@ import { controlOrMeta } from './utils/keyboard.js';
  * @import { AppFixture } from './fixtures/app.js';
  */
 
-const CROP_METADATA_ID = `${exampleProtocol.id}__crop`;
+const CROP_METADATA_ID = `io.github.cigaleapp.base.springtails__crop`;
 
 test.describe('Cropper view', () => {
 	test.use({
@@ -48,8 +48,8 @@ test.describe('Cropper view', () => {
 		await page.getByText('leaf.jpeg', { exact: true }).click();
 		await app.path.wait(`/o/_/crop/${images.leaf.fileId}/`);
 		await page.keyboard.press(controlOrMeta(page, 'ArrowRight'));
-		await app.path.wait(`/o/_/crop/${images.withExifGps.fileId}/`);
-		await assert(page.getByText('with-exif-gps.jpeg', { exact: true })).toBeVisible();
+		await app.path.wait(`/o/_/crop/${images.lilFella.fileId}/`);
+		await assert(page.getByText('lil-fella.jpeg', { exact: true })).toBeVisible();
 		await page.keyboard.press(controlOrMeta(page, 'ArrowLeft'));
 		await app.path.wait(`/o/_/crop/${images.leaf.fileId}/`);
 		await assert(page.getByText('leaf.jpeg', { exact: true })).toBeVisible();
@@ -98,7 +98,7 @@ test.describe('Cropper view', () => {
 		 * @param {(page: import('@playwright/test').Page) => Promise<void>} deleteAction
 		 */
 		async function navigateThenAssert(page, app, deleteAction) {
-			const { leaf, withExifGps } = await imagesByName(app);
+			const { leaf, lilFella } = await imagesByName(app);
 			const imagesBefore = await app.db.image.list();
 
 			await page.getByText('leaf.jpeg', { exact: true }).click();
@@ -106,9 +106,9 @@ test.describe('Cropper view', () => {
 
 			await deleteAction(page);
 
-			await app.path.wait(`/o/_/crop/${withExifGps.fileId}/`);
+			await app.path.wait(`/o/_/crop/${lilFella.fileId}/`);
 
-			await assert(page.getByText('with-exif-gps.jpeg', { exact: true })).toBeVisible();
+			await assert(page.getByText('lil-fella.jpeg', { exact: true })).toBeVisible();
 			await assert(page.getByText('leaf.jpeg', { exact: true })).not.toBeVisible();
 
 			assert(await app.db.image.list()).toEqual(
@@ -370,7 +370,7 @@ test.describe('Cropper view', () => {
 			});
 
 			test('does not leave ghost boxes', issue(462), async ({ page, app }) => {
-				const { withExifGps: image } = await imagesByName(app);
+				const { leaf: image } = await imagesByName(app);
 				await page.keyboard.press('1');
 				await page.keyboard.press('Delete');
 				await makeBox(page, 10, 10, 50, 50, 50, 100, 10, 100);
@@ -520,11 +520,11 @@ test.describe('Cropper view', () => {
 			await checkImageTransforms(page, 1.728, 222.94, 139.978);
 
 			await page.keyboard.press(controlOrMeta(page, 'ArrowLeft'));
-			await app.path.wait(`/o/_/crop/${images.withExifGps.fileId}/`);
+			await app.path.wait(`/o/_/crop/${images.leaf.fileId}/`);
 
 			await checkImageTransforms(page, 1, 0, 0);
 			await zoomAt(page, 40, 150, 150);
-			await checkImageTransforms(page, 1.44, 116.113, 77.1078);
+			await checkImageTransforms(page, 1.44, 96.2522, 91.9133);
 
 			await page.keyboard.press(controlOrMeta(page, 'ArrowRight'));
 			await app.path.wait(`/o/_/crop/${images.lilFella.fileId}/`);
@@ -615,14 +615,19 @@ async function isImageConfirmedInDatabase(app, id) {
  * @param {boolean} [confirmed=true]
  */
 async function setImageConfirmedStatusInDB(page, ids, confirmed = true) {
-	for (const [i, id] of ids.entries()) {
-		await browserConsole.log(
-			page,
-			`Marking image ${id} as ${confirmed ? 'confirmed' : 'unconfirmed'} (${CROP_METADATA_ID}) (${i + 1}/${ids.length})`
-		);
+	let refreshed = false;
 
+	for (const id of ids) {
 		const image = await getDatabaseRowById(page, 'Image', id).then((img) =>
 			Schemas.Image.assert(img)
+		);
+
+		const crop = image?.metadata[CROP_METADATA_ID];
+		if (!crop) continue; // No crop metadata to update
+
+		await browserConsole.log(
+			page,
+			`Marking image ${id} as ${confirmed ? 'confirmed' : 'unconfirmed'} (${CROP_METADATA_ID})`
 		);
 
 		await setImageMetadata(
@@ -630,13 +635,14 @@ async function setImageConfirmedStatusInDB(page, ids, confirmed = true) {
 			id,
 			{
 				[CROP_METADATA_ID]: {
-					...image?.metadata[CROP_METADATA_ID],
+					...crop,
 					confirmed,
 				},
 			},
 			{
-				refreshDB: i === ids.length - 1, // Only refresh the DB after the last image to avoid unnecessary refreshes
+				refreshDB: !refreshed, // Only refresh the DB after the last image to avoid unnecessary refreshes
 			}
 		);
+		refreshed = true;
 	}
 }

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { Layout } from './layout.js';
 
+	import { innerWidth as windowWidth } from 'svelte/reactivity/window';
+
 	import DebugOnly from '#lib/DebugOnly.svelte';
 	import { tables } from '#lib/idb.svelte.js';
 	import { transformObject, unique } from '#lib/utils.js';
@@ -36,8 +38,6 @@
 		)
 	);
 
-	let windowWidth = $state(0);
-
 	function layoutMinWidth(layout: Layout) {
 		return Math.max(...layout.map((row) => row.length)) * 300;
 	}
@@ -54,8 +54,6 @@
 		return homogenizeLayout(cells);
 	}
 </script>
-
-<svelte:window bind:innerWidth={windowWidth} />
 
 <div
 	class="blocks"

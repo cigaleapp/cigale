@@ -42,7 +42,7 @@
 
 	const { data } = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 	const isdesktop = $derived(!mobile.current);
 
 	const items: Item[] = $derived(

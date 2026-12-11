@@ -33,7 +33,7 @@
 		currentMetadataValue: current,
 	}: Props = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 	const isdesktop = $derived(!mobile.current);
 
 	const layout = $derived(uiState.currentSession?.fullscreenClassifier.layout ?? 'top-bottom');
