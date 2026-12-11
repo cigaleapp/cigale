@@ -422,6 +422,43 @@ describe('derived state from tables', () => {
 		})();
 	});
 
+	test('acceptedMediaType is both when the protocol supports image and audio', () => {
+		$effect.root(() => {
+			_tablesState.Session = [session];
+			_tablesState.Protocol = [{ ...protocol, media: { types: ['image', 'audio'] } }];
+			const state = new UIState();
+			state._currentSessionId = 'session-1';
+			expect(state.acceptedMediaType).toBe('both');
+		})();
+	});
+
+	test('acceptedMediaType is audio when audio is the first type', () => {
+		$effect.root(() => {
+			_tablesState.Session = [session];
+			_tablesState.Protocol = [{ ...protocol, media: { types: ['audio'] } }];
+			const state = new UIState();
+			state._currentSessionId = 'session-1';
+			expect(state.acceptedMediaType).toBe('audio');
+		})();
+	});
+
+	test('acceptedMediaType is image when image is the first type', () => {
+		$effect.root(() => {
+			_tablesState.Session = [session];
+			_tablesState.Protocol = [{ ...protocol, media: { types: ['image'] } }];
+			const state = new UIState();
+			state._currentSessionId = 'session-1';
+			expect(state.acceptedMediaType).toBe('image');
+		})();
+	});
+
+	test('acceptedMediaType defaults to both when there is no protocol', () => {
+		$effect.root(() => {
+			const state = new UIState();
+			expect(state.acceptedMediaType).toBe('both');
+		})();
+	});
+
 	test('classificationModels returns neural models from classificationMetadata', () => {
 		$effect.root(() => {
 			_tablesState.Session = [session];

@@ -57,6 +57,7 @@ function mockObservation(id: string, imageIds: string[], sessionId = SESSION_ID)
 		metadataOverrides: {},
 		metadataErrors: {},
 		images: imageIds,
+		sounds: [],
 	};
 }
 
@@ -354,7 +355,7 @@ describe('storeMetadataValue', () => {
 				sessionId: SESSION_ID,
 			})
 		).rejects.toThrowErrorMatchingInlineSnapshot(
-			`[Error: Aucune image ou observation avec l'ID nonexistent]`
+			`[Error: Aucun son, image ou observation avec l'ID nonexistent]`
 		);
 	});
 
@@ -574,7 +575,7 @@ describe('storeMetadataErrors', () => {
 				{ message: 'err', details: null, kind: 'inference' }
 			)
 		).rejects.toThrowErrorMatchingInlineSnapshot(
-			`[Error: Aucune image ou observation avec l'ID nope]`
+			`[Error: Aucune image, observation ou son avec l'ID nope]`
 		);
 	});
 });

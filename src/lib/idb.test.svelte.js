@@ -22,20 +22,23 @@ test('openDatabase', async () => {
 	expect(db.objectStoreNames).toMatchInlineSnapshot(`
 		FakeDOMStringList {
 		  "0": "Account",
-		  "1": "BeamupCorrection",
-		  "10": "Protocol",
-		  "11": "Session",
-		  "12": "Settings",
-		  "2": "CustomNeuralNetwork",
-		  "3": "Image",
-		  "4": "ImageFile",
-		  "5": "ImagePreviewFile",
-		  "6": "Metadata",
-		  "7": "MetadataOption",
-		  "8": "MetadataValueFile",
-		  "9": "Observation",
+		  "1": "AudioFile",
+		  "10": "Observation",
+		  "11": "Protocol",
+		  "12": "Session",
+		  "13": "Settings",
+		  "14": "Sound",
+		  "2": "BeamupCorrection",
+		  "3": "CustomNeuralNetwork",
+		  "4": "Image",
+		  "5": "ImageFile",
+		  "6": "ImagePreviewFile",
+		  "7": "Metadata",
+		  "8": "MetadataOption",
+		  "9": "MetadataValueFile",
 		  "_values": [
 		    "Account",
+		    "AudioFile",
 		    "BeamupCorrection",
 		    "CustomNeuralNetwork",
 		    "Image",
@@ -48,6 +51,7 @@ test('openDatabase', async () => {
 		    "Protocol",
 		    "Session",
 		    "Settings",
+		    "Sound",
 		  ],
 		}
 	`);
@@ -145,6 +149,7 @@ describe('operations', () => {
 			const deserialized = await idb.get('Image', imageId('0', 0));
 			expect(deserialized).toEqual({
 				id: imageId('0', 0),
+				_table: 'Image',
 				sessionId: 'testing',
 				addedAt,
 				fileId: 'quoicoubaka',
@@ -239,6 +244,7 @@ describe('operations', () => {
 		});
 		expect(await idb.get('Image', imageId('0', 0))).toEqual({
 			id: imageId('0', 0),
+			_table: 'Image',
 			sessionId: 'testing',
 			addedAt,
 			fileId: 'quoicoubaka',
@@ -352,6 +358,7 @@ describe('operations', () => {
 			sessionId: 'testing',
 			addedAt: addedAt.toISOString(),
 			images: [],
+			sounds: [],
 			label: 'Test',
 			metadataErrors: {},
 			metadataOverrides: {},
@@ -392,6 +399,7 @@ describe('wrangler', () => {
 		sessionId: 'testing',
 		addedAt: addedAt.toISOString(),
 		images: [],
+		sounds: [],
 		label: 'Test',
 		metadataErrors: {},
 		metadataOverrides: {},
@@ -434,6 +442,8 @@ describe('wrangler', () => {
 			Protocol: [],
 			Settings: [],
 			CustomNeuralNetwork: [],
+			Sound: [],
+			AudioFile: [],
 		});
 	});
 	describe('refresh', () => {
@@ -573,6 +583,7 @@ describe('wrangler', () => {
 					...observation,
 					addedAt,
 					id,
+					sounds: [],
 				},
 			]);
 
@@ -580,6 +591,7 @@ describe('wrangler', () => {
 				...observation,
 				addedAt,
 				id,
+				sounds: [],
 			});
 		});
 
@@ -689,6 +701,7 @@ describe('wrangler', () => {
 				expect(tables.Image.state).toEqual([
 					{
 						...image(0),
+						_table: 'Image',
 						boundingBoxesAnalyzed: false,
 						dimensions: { width: 100, height: 100, aspectRatio: 1 },
 						addedAt,
@@ -708,6 +721,7 @@ describe('wrangler', () => {
 					},
 					{
 						...image(1),
+						_table: 'Image',
 						boundingBoxesAnalyzed: false,
 						dimensions: { width: 100, height: 100, aspectRatio: 1 },
 						addedAt,
@@ -733,6 +747,7 @@ describe('wrangler', () => {
 				await tables.Image.set(image(1));
 				expect(await tables.Image.get(imageId('0', 0))).toEqual({
 					...image(0),
+					_table: 'Image',
 					addedAt,
 					dimensions: { width: 100, height: 100, aspectRatio: 1 },
 					boundingBoxesAnalyzed: false,

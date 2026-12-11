@@ -1,13 +1,15 @@
 import { classifyImage } from '#lib/classification.svelte.js';
 import { errorMessage, plural } from '#lib/i18n.js';
 import { imageFileId } from '#lib/images.js';
-import { inferBoundingBoxes, processImageFile } from '#lib/import.svelte.js';
+import { inferBoundingBoxes, processImageFile } from '#lib/import/images.svelte.js';
 import { Channel } from '#lib/iterables.js';
 import { sendNotification } from '#lib/notifications.js';
 import { importResultsZip } from '#lib/results.svelte.js';
 import { isSidecar } from '#lib/sidecars.js';
 import { uiState } from '#lib/uistate.svelte.js';
 import { isZip, range } from '#lib/utils.js';
+
+import { processAudioFile } from './import/audio.svelte.js';
 
 /**
  * @type {undefined | ProcessingQueue}
@@ -36,7 +38,7 @@ class ProcessingQueue {
 
 	/**
 	 * @param {object} param0
-	 * @param {import('swarpc').SwarpcClient<typeof import('#worker//procedures.js').PROCEDURES>} param0.swarpc
+	 * @param {import('swarpc').SwarpcClient<typeof import('#worker/procedures.js').PROCEDURES>} param0.swarpc
 	 * @param {Map<string, import("swarpc").CancelablePromise["cancel"]>} [param0.cancellers]
 	 * @param {number} [param0.parallelism]
 	 */
@@ -264,6 +266,8 @@ class ProcessingQueue {
 				const { file, id } = importing;
 				if (isZip(file.type)) {
 					await importResultsZip(file, id);
+				} else if (file.type.startsWith('audio/')) {
+					await processAudioFile(this.swarpc, importing);
 				} else {
 					await processImageFile(importing);
 				}
@@ -393,7 +397,7 @@ function assertQueueInitialized(queue) {
 /**
  * Initialize the processing queue. Must be called in a root $effect (during component initialization).
  * @param {object} arg0
- * @param {import('swarpc').SwarpcClient<typeof import('#worker//procedures.js').PROCEDURES>} arg0.swarpc
+ * @param {import('swarpc').SwarpcClient<typeof import('#worker/procedures.js').PROCEDURES>} arg0.swarpc
  * @param {Map<string, import("swarpc").CancelablePromise["cancel"]>} [arg0.cancellers]
  * @param {number} [arg0.parallelism]
  */
