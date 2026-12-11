@@ -2,7 +2,11 @@ import { existsSync, statSync } from 'node:fs';
 
 import { Server } from 'bun';
 
-import { amendManifests, writeRegistry } from '../scripts/generate-protocol-registry.js';
+import {
+	amendManifests,
+	TRANSITIONAL_REGISTRY_ENTRIES,
+	writeRegistry,
+} from '../scripts/generate-protocol-registry.js';
 import { handleLogin, isAuthorized, unauthorized } from './auth.js';
 import { handleCacheDelete, readCacheStats } from './caches.js';
 import config from './config.js';
@@ -181,9 +185,10 @@ export function startServer(): Server<undefined> {
 		}
 		const registryPath = writeRegistry({
 			directory: config.PROTOCOLS_DIR,
+			extraEntries: TRANSITIONAL_REGISTRY_ENTRIES,
+			filter: () => true,
 			transformSource: (url) =>
 				config.WEB_ORIGIN.replace(/\/+$/, '') + url.pathname + url.search,
-			filter: () => true,
 		});
 		console.info(`Generated protocol registry at ${registryPath}`);
 	} catch (err) {

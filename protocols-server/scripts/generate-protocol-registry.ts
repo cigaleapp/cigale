@@ -10,6 +10,48 @@ import config from '../server/config.js';
 
 const root = path.dirname(import.meta.dir); // protocols-server/
 
+export const TRANSITIONAL_REGISTRY_ENTRIES = [
+	{
+		id: 'io.github.cigaleapp.arthropods.example.light',
+		name: 'Example: arthropodes (lightweight)',
+		version: 126,
+		url: 'examples/arthropods.light.cigaleprotocol.json',
+	},
+	{
+		id: 'io.github.cigaleapp.arthropods.example',
+		name: 'Example: arthropodes',
+		version: 126,
+		url: 'examples/arthropods.cigaleprotocol.json',
+	},
+	{
+		id: 'fr.osug.terra-forma-web.entomoscope',
+		name: 'Entomoscope',
+		version: 11,
+		url: 'protocols/entomoscope.cigaleprotocol.yaml',
+	},
+	{
+		id: 'fr.osug.terra-forma-web.insecta',
+		name: 'INSECTA',
+		logo: 'https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/static.inaturalist.org/projects/137789-icon-thumb.png',
+		version: 28,
+		url: 'protocols/insecta.cigaleprotocol.yaml',
+	},
+	{
+		id: 'fr.osug.terra-forma-web.opportunistic',
+		name: 'Relevé opportuniste',
+		version: 2,
+		url: 'protocols/opportunistic.cigaleprotocol.yaml',
+	},
+].map((entry): Entry => ({
+	...entry,
+	manifestVersion: '0.1',
+	name: `${entry.name} (ancien)`,
+	url: `https://raw.githubusercontent.com/cigaleapp/cigale/6a6a93114db7e1565c079a2cf817b67b55b1324d/${entry.url}`,
+	summary: 'Ancien protocole, ne plus utiliser pour des nouvelles sessions',
+	suggested: false,
+	older: [],
+}));
+
 // CLI: bun run protocols-server/scripts/generate-protocol-registry.ts [directory] [base url]
 if (import.meta.main) {
 	const [dirArg, baseUrlArg] = process.argv.slice(2);
@@ -28,52 +70,12 @@ if (import.meta.main) {
 
 	const registryPath = writeRegistry({
 		directory,
+		outPath,
+		extraEntries: TRANSITIONAL_REGISTRY_ENTRIES,
+		filter: () => true,
 		transformSource: baseUrl
 			? (url) => baseUrl.replace(/\/+$/, '') + url.pathname + url.search
 			: undefined,
-		filter: () => true,
-		outPath,
-		extraEntries: [
-			{
-				id: 'io.github.cigaleapp.arthropods.example.light',
-				name: 'Example: arthropodes (lightweight)',
-				version: 126,
-				url: 'examples/arthropods.light.cigaleprotocol.json',
-			},
-			{
-				id: 'io.github.cigaleapp.arthropods.example',
-				name: 'Example: arthropodes',
-				version: 126,
-				url: 'examples/arthropods.cigaleprotocol.json',
-			},
-			{
-				id: 'fr.osug.terra-forma-web.entomoscope',
-				name: 'Entomoscope',
-				version: 11,
-				url: 'protocols/entomoscope.cigaleprotocol.yaml',
-			},
-			{
-				id: 'fr.osug.terra-forma-web.insecta',
-				name: 'INSECTA',
-				logo: 'https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/static.inaturalist.org/projects/137789-icon-thumb.png',
-				version: 28,
-				url: 'protocols/insecta.cigaleprotocol.yaml',
-			},
-			{
-				id: 'fr.osug.terra-forma-web.opportunistic',
-				name: 'Relevé opportuniste',
-				version: 2,
-				url: 'protocols/opportunistic.cigaleprotocol.yaml',
-			},
-		].map((entry): Entry => ({
-			...entry,
-			manifestVersion: '0.1',
-			name: `${entry.name} (ancien)`,
-			url: `https://raw.githubusercontent.com/cigaleapp/cigale/6a6a93114db7e1565c079a2cf817b67b55b1324d/${entry.url}`,
-			summary: 'Ancien protocole, ne plus utiliser pour des nouvelles sessions',
-			suggested: false,
-			older: [],
-		})),
 	});
 
 	console.info(`Generated protocol registry at ${registryPath}`);
