@@ -29,7 +29,7 @@ export async function CapacitorFilesystemBackend(): Promise<BinaryStorageBackend
 
 	return {
 		name: 'capacitor',
-		supportsWorkers: true,
+		supportsWorkers: false,
 		async resolvePath(locator) {
 			const result = await Filesystem.getUri({
 				directory: root,
