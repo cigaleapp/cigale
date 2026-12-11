@@ -16,7 +16,7 @@ import { wuchale } from 'wuchale/vite';
 
 const env = arkenv(
 	{
-		PR_NUMBER: 'string.integer.parse | null = null',
+		'PR_NUMBER?': 'string.integer.parse | ""',
 		BASE_PATH: '"" | /^\\// = ""',
 		BUILD_COMMIT: 'string = "dev"',
 		ELECTRON_BUILD: 'boolean = false',
@@ -84,7 +84,7 @@ export default defineConfig({
 	define: {
 		'import.meta.vitest': 'undefined',
 		'import.meta.env.buildCommit': JSON.stringify(env.BUILD_COMMIT),
-		'import.meta.env.previewingPrNumber': JSON.stringify(env.PR_NUMBER),
+		'import.meta.env.previewingPrNumber': JSON.stringify(env.PR_NUMBER || null),
 		'import.meta.env.webOrigin': JSON.stringify(env.WEB_ORIGIN),
 		'import.meta.env.protocolRegistryUrls': JSON.stringify(
 			JSON.stringify(env.PROTOCOL_REGISTRY_URLS)
