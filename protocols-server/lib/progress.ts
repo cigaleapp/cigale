@@ -265,6 +265,7 @@ function writeProgressFile(snapshot: ProgressSnapshot) {
 
 /** Clear the progress file */
 export function clearProgressFile() {
+	if (!config.PROGRESS_FILE_ENABLED) return;
 	unlinkSync(progressFilePath);
 }
 

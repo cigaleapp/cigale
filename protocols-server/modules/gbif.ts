@@ -50,7 +50,7 @@ export class GBIFTaxonomy implements TaxonomyProvider {
 		if (!firstResult) throw new Error('not in gbif');
 
 		return firstResult.parents.map(({ clade, ...rest }) => ({
-			provenance,
+			provenance: `gbif-taxonomy via ${provenance}`,
 			clade: clade.toLowerCase(),
 			...rest,
 		}));

@@ -81,11 +81,19 @@ export class GBIF extends Datasource<'search' | 'taxon', GbifParams, GbifRespons
 
 	requests = {
 		search: async (params: GbifParams['search']) => {
+			/** By order of preference, better first */
+			const statuses: (typeof TaxonomicStatus.infer)[] = [
+				'ACCEPTED',
+				'PROVISIONALLY_ACCEPTED',
+				// TODO
+				// 'SYNONYM',
+			];
+
 			const response = await fetch(
 				`${this.baseURL}/taxon/search/${this.datasetKey(params.dataset)}?${searchParams({
 					taxonRank: params.clade.toUpperCase(),
 					// Prevent using the ID of a synonym name usage.
-					taxonomicStatus: ['ACCEPTED', 'PROVISIONALLY_ACCEPTED'],
+					taxonomicStatus: statuses,
 					nameType: 'SCIENTIFIC',
 					// Sometimes, a species name is binomial, but is recorded in "genus (thing) subpart" format instead of "genus subpart"
 					searchType: params.clade === 'species' ? 'STANDARD' : 'EXACT',
@@ -123,12 +131,12 @@ export class GBIF extends Datasource<'search' | 'taxon', GbifParams, GbifRespons
 			const Trinomial = /^(?<genus>.+) \(.+\) (?<subpart>.+)$/;
 
 			// Get results that match either directly the name (better), or "A (...) B" for "A B" (species only)
-			// Also prefer ACCEPTED names over PROVISIONALLY_ACCEPTED ones
+			// Also sort by taxonomicStatus preference
 			const result = sortBy(data.results, [
 				// Put format mismatches at the end
 				(result) => Trinomial.test(params.name) !== Trinomial.test(result.scientificName),
-				// Put "PROVISIONALLY_ACCEPTED" at the end
-				(result) => result.taxonomicStatus === 'PROVISIONALLY_ACCEPTED',
+				// Put least preferred taxonomic status last
+				(result) => statuses.toReversed().indexOf(result.taxonomicStatus),
 			]).find((result) => {
 				const binomial = Trinomial.test(result.scientificName)
 					? result.scientificName.replace(Trinomial, '$<genus> $<subpart>')
