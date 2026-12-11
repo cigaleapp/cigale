@@ -1,40 +1,35 @@
 import { mkdir, rm } from 'node:fs/promises';
-import type { ExtraTestArgs } from '$e2e/fixtures.js';
-import type { PredownloadedModel } from '$e2e/utils/index.js';
-import type { ExportedProtocol } from '$lib/schemas/protocols.js';
+import type { PlaywrightWorkerArgs, TestInfo } from '@playwright/test';
+import type { PredownloadedModel } from '#e2e/utils/index.js';
 
-import {
-	type PlaywrightTestArgs,
-	type PlaywrightTestOptions,
-	type PlaywrightWorkerArgs,
-	type TestInfo,
-} from '@playwright/test';
+import { test as _test } from '@playwright/test';
+import { ms } from 'convert';
 
-import { parseNavigatorDefineAnnotations } from '$e2e/annotations.js';
+import { parseNavigatorDefineAnnotations } from '#e2e/annotations.js';
+import { type AllFixtures } from '#e2e/fixtures.ts';
 import {
 	defineNavigatorProperties,
 	dumpDatabase,
-	getPredownloadedModel,
+	loadPredownloadedModels,
 	mockPredownloadedModels,
-	mockProtocolSourceURL,
-	mockUrl,
-} from '$e2e/utils/index.js';
-import { mockOPFSOnWebWorkers, restoreOPFSState } from '$e2e/utils/opfs.js';
+} from '#e2e/utils/index.js';
+import { mockOPFSOnWebWorkers, restoreOPFSState } from '#e2e/utils/opfs.ts';
 
-import _fullProtocol from '../../examples/arthropods.cigaleprotocol.json' with { type: 'json' };
-import lightProtocol from '../../examples/arthropods.light.cigaleprotocol.json' with { type: 'json' };
-
-const fullProtocol = _fullProtocol as (typeof ExportedProtocol)['inferIn'];
-
-let arthropodaClassifierModel: PredownloadedModel | null = null;
-let collembolaClassifierModel: PredownloadedModel | null = null;
-let arthropodaDetectionModel: PredownloadedModel | null = null;
+let preloadedModels: PredownloadedModel[] = [];
 
 export async function forEachTest(
-	{ page, context, app, opfsState }: PlaywrightTestArgs & PlaywrightTestOptions & ExtraTestArgs,
+	{ page, context, browserName, app, opfsState, permissions, baseURL }: AllFixtures,
 	use: () => Promise<void>,
 	info: TestInfo
 ) {
+	if (!baseURL) throw new Error('baseURL not set, set it in playwright config');
+
+	if (browserName === 'chromium') {
+		await context.grantPermissions([...(permissions ?? []), 'local-network-access'], {
+			origin: new URL(baseURL).origin,
+		});
+	}
+
 	if (opfsState) {
 		await restoreOPFSState(page, opfsState);
 	}
@@ -77,48 +72,7 @@ export async function forEachTest(
 	await rm('./tests/results', { recursive: true, force: true });
 	await mkdir('./tests/results', { recursive: true });
 
-	// XXX: 404 all other protocols so that no other built-in protocols appears before the Example: one in the protocols list
-	// TODO: modify newSession/etc in the tests to target lightProtocol by default instead, test failures happened on main and I was doing sth else
-	const ALLOWED_PROTOCOLS = [fullProtocol.source, lightProtocol.source];
-	await mockUrl(
-		page,
-		context,
-		(u) =>
-			Boolean(
-				new URLPattern('https://*/**/*.cigaleprotocol.*').test(u) &&
-				!ALLOWED_PROTOCOLS.some((source) => {
-					if (typeof source !== 'string') return false;
-					const src = new URL(source);
-					return new URLPattern({
-						hostname: src.hostname,
-						pathname: src.pathname.replace(
-							'cigaleapp/cigale/main/',
-							'cigaleapp/cigale/:branch/'
-						),
-					}).test(u);
-				})
-			),
-		{
-			status: 404,
-			body: '',
-		}
-	);
-
-	if (!info.tags.includes('@real-protocol')) {
-		// @ts-expect-error we don't support non-string protocol source values for now
-		await mockProtocolSourceURL(page, context, fullProtocol.source, {
-			json: lightProtocol,
-		});
-
-		await mockProtocolSourceURL(page, context, lightProtocol.source, {
-			json: lightProtocol,
-		});
-	}
-
-	await mockPredownloadedModels(page, context, fullProtocol, {
-		crop: [arthropodaDetectionModel],
-		species: [collembolaClassifierModel, arthropodaClassifierModel],
-	});
+	await mockPredownloadedModels(page, context, preloadedModels);
 
 	await defineNavigatorProperties(page, parseNavigatorDefineAnnotations(info.annotations));
 
@@ -134,20 +88,53 @@ export async function forEachTest(
 		await defineNavigatorProperties(page, { deviceMemory: Number.parseInt(deviceMemory) });
 	}
 
-	if (!info.tags.includes('@blank')) {
-		await page.goto('./');
-		await mockOPFSOnWebWorkers(page);
-		await app.db.ready();
-	}
+	const interval = setInterval(() => {
+		// Fail test immediately if webServer has gone down
+		page.evaluate(async (baseURL) => {
+			fetch(baseURL, { method: 'HEAD' }).then(async (r) => {
+				if (!r.ok) throw new Error(await r.text().catch(() => '(no body)'));
+			});
+		}, baseURL).catch((err) => {
+			_test.abort(`Web server does not respond: ${err}`);
+		});
+	}, ms('10s'));
 
-	await use();
+	try {
+		if (!info.tags.includes('@blank')) {
+			await page.goto('./');
+			await mockOPFSOnWebWorkers(page);
+			await app.db.ready();
+		}
+
+		await use();
+	} finally {
+		clearInterval(interval);
+	}
 
 	if (info.status !== info.expectedStatus) {
 		info.attach('database snapshot', {
+			contentType: 'application/x-devalue',
 			body: await dumpDatabase(page),
 		});
 
+		info.attach('metadata errors', {
+			contentType: 'application/json',
+			body: JSON.stringify(
+				Object.fromEntries(
+					await Promise.all([app.db.list('Image'), app.db.list('Observation')]).then(
+						([images, observations]) =>
+							[...images, ...observations]
+								.filter((i) => Object.keys(i.metadataErrors ?? {}).length > 0)
+								.map(({ id, metadataErrors }) => [id, metadataErrors])
+					)
+				),
+				null,
+				2
+			),
+		});
+
 		info.attach('UI state', {
+			contentType: 'application/json',
 			body: await page.evaluate(() =>
 				JSON.stringify(window.uiState?.snapshot() ?? null, null, 2)
 			),
@@ -157,14 +144,6 @@ export async function forEachTest(
 
 // oxlint-disable-next-line no-empty-pattern required by playwright
 export async function forEachWorker({}: PlaywrightWorkerArgs, use: () => Promise<void>) {
-	arthropodaClassifierModel = await getPredownloadedModel(
-		'classifier-collembola.onnx',
-		'classifier-collembola-classmapping.txt'
-	);
-	collembolaClassifierModel = await getPredownloadedModel(
-		'classifier-arthropoda.onnx',
-		'classifier-arthropoda-classmapping.txt'
-	);
-	arthropodaDetectionModel = await getPredownloadedModel('detector-arthropoda.onnx');
+	preloadedModels = await loadPredownloadedModels();
 	await use();
 }

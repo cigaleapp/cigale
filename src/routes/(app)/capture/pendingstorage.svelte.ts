@@ -1,20 +1,19 @@
-import type { ExifFieldKey } from '$lib/exiffields';
-import type { NamespacedMetadataID } from '$lib/schemas/common';
-import type { BinaryStorageLocator } from '$lib/storage/types.js';
+import type { ExifFieldKey } from '#lib/exiffields.js';
+import type { NamespacedMetadataID } from '#lib/schemas/common.js';
+import type { BinaryStorageLocator } from '#lib/storage/types.js';
 
 import { Capacitor } from '@capacitor/core';
 import { GPSHelper } from 'piexifjs';
 
-import { generateId } from '$lib/database.js';
-import { getCurrentLocation } from '$lib/geolocation.js';
-import { errorMessage } from '$lib/i18n.js';
-import * as idb from '$lib/idb.svelte.js';
-import { imageFileId } from '$lib/images.js';
-import { processImageFile } from '$lib/import.svelte.js';
-import { storeMetadataValue } from '$lib/metadata/index.js';
-import { binaryStorage } from '$lib/storage/index.js';
-import { toasts } from '$lib/toasts.svelte.js';
-import { uiState } from '$lib/uistate.svelte';
+import { generateId } from '#lib/database.js';
+import { getCurrentLocation } from '#lib/geolocation.js';
+import * as idb from '#lib/idb.svelte.js';
+import { imageFileId } from '#lib/images.js';
+import { processImageFile } from '#lib/import.svelte.js';
+import { storeMetadataValue } from '#lib/metadata/index.js';
+import { binaryStorage } from '#lib/storage/index.js';
+import { toasts } from '#lib/toasts.svelte.js';
+import { uiState } from '#lib/uistate.svelte.js';
 
 export const PENDING_PHOTOS_ROOT_FOLDER = '.pending_captures';
 
@@ -135,7 +134,7 @@ export class PendingStorage {
 			return name;
 		} catch (e) {
 			console.error('Could not save photo', e);
-			toasts.error(errorMessage(e, 'Impossible de sauvgarder la photo'));
+			toasts.error(e, 'Impossible de sauvgarder la photo');
 			if (!this.frozenCount) this.count--;
 		} finally {
 			await this.refreshCount();
@@ -153,7 +152,7 @@ export class PendingStorage {
 			await binaryStorage.delete(this.locator('exif', `${filename}.json`));
 		} catch (e) {
 			console.error('Could not delete photo', e);
-			toasts.error(errorMessage(e, 'Impossible de supprimer la photo'));
+			toasts.error(e, 'Impossible de supprimer la photo');
 		} finally {
 			await this.refreshCount();
 		}
@@ -212,7 +211,7 @@ export class PendingStorage {
 			} catch (error) {
 				hasErrors = true;
 				console.error("Couldn't process image file", file, error);
-				toasts.error(errorMessage(error, `Impossible d'importer ${file.name}`));
+				toasts.error(error, `Impossible d'importer ${file.name}`);
 			}
 
 			if (imported) {

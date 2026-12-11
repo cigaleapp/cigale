@@ -70,6 +70,8 @@ on:
         required: true
       DATATERRA_DEV_DEPLOYS_BUCKET_KEY_SECRET:
         required: true
+      DATATERRA_DEV_DEPLOYS_BUCKET_NAME:
+        required: true
 
 env:
   PR_NUMBER: ${{ github.event.number }}
@@ -161,7 +163,7 @@ jobs:
       - name: Set website_host string for PR domain
         if: github.event_name == 'pull_request'
         run: |
-          sed -i "s|<string name=\"website_host\">.*</string>|<string name=\"website_host\">https://cigale-dev-default-data-terra.ai.meso.umontpellier.fr/pr-${{ github.event.number }}</string>|" $STRINGS_FILE
+          sed -i "s|<string name=\"website_host\">.*</string>|<string name=\"website_host\">https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-${{ github.event.number }}</string>|" $STRINGS_FILE
           cat $STRINGS_FILE
 
       - name: Set app_name string depending on flavor

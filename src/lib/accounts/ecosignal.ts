@@ -1,41 +1,42 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 
 import type { Account, AccountCapability, AuthenticationMethod, LoginData } from './types.js';
-import type * as DB from '$lib/database.js';
-import type { DatabaseHandle } from '$lib/idb.svelte.js';
-import type { RuntimeValue } from '$lib/schemas/metadata.js';
-import type { BinaryStoragePath } from '$lib/storage/types.js';
+import type * as DB from '#lib/database.js';
+import type { DatabaseHandle } from '#lib/idb.svelte.js';
+import type { RuntimeValue } from '#lib/schemas/metadata.js';
+import type { BinaryStoragePath } from '#lib/storage/types.js';
 import type { FetchProgressData } from 'fetch-progress';
 
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { Uploader as CapacitorUploader } from '@capgo/capacitor-uploader';
 import { ArkErrors, type, Type } from 'arktype';
 import { RateLimit } from 'async-sema';
+import { ms } from 'convert';
 import * as dates from 'date-fns';
 import { differenceInSeconds, isPast } from 'date-fns';
 import fetchProgress from 'fetch-progress';
 import * as YAML from 'yaml';
 
-import { coordsScaler } from '$lib/BoundingBoxes.svelte.js';
-import { generateId, Schemas, Tables } from '$lib/database.js';
-import { imageFileId, imageId, parseImageId } from '$lib/images.js';
-import { boundingBoxResolver } from '$lib/inference_utils.js';
-import { Channel, concurrently, poll } from '$lib/iterables.js';
-import { resolveMetadataImport, resolveMetadataImportBare } from '$lib/metadata/namespacing.js';
+import { coordsScaler } from '#lib/BoundingBoxes.svelte.js';
+import { generateId, Schemas, Tables } from '#lib/database.js';
+import { imageFileId, imageId, parseImageId } from '#lib/images.js';
+import { boundingBoxResolver } from '#lib/inference_utils.js';
+import { Channel, concurrently, poll } from '#lib/iterables.js';
+import { resolveMetadataId } from '#lib/metadata/namespacing.js';
 import {
 	metadataRecordToSerialized,
 	serializeMetadataFullValue,
 	serializeMetadataValue,
-} from '$lib/metadata/serializing.js';
-import { hasRuntimeType } from '$lib/metadata/types.js';
-import { fallbackObservationLabel } from '$lib/observations.js';
-import { NamespacedMetadataID } from '$lib/schemas/common.js';
-import { MetadataRecord, removeNamespaceFromMetadataId } from '$lib/schemas/metadata.js';
-import { toMetadataRecord } from '$lib/schemas/results.js';
-import { SessionRemoteID } from '$lib/schemas/sessions.js';
-import { CapacitorFilesystemPath } from '$lib/storage/capacitor.js';
-import { binaryStorage } from '$lib/storage/index.js';
-import { byteSizeOfObject, createBytes, streamBytes } from '$lib/storage/utils.js';
+} from '#lib/metadata/serializing.js';
+import { hasRuntimeType } from '#lib/metadata/types.js';
+import { fallbackObservationLabel } from '#lib/observations.js';
+import { NamespacedMetadataID } from '#lib/schemas/common.js';
+import { MetadataRecord, removeNamespaceFromMetadataId } from '#lib/schemas/metadata.js';
+import { toMetadataRecord } from '#lib/schemas/results.js';
+import { SessionRemoteID } from '#lib/schemas/sessions.js';
+import { CapacitorFilesystemPath } from '#lib/storage/capacitor.js';
+import { binaryStorage } from '#lib/storage/index.js';
+import { byteSizeOfObject, createBytes, streamBytes } from '#lib/storage/utils.js';
 import {
 	clamp,
 	ensureArray,
@@ -49,7 +50,7 @@ import {
 	throwError,
 	transformObject,
 	unique,
-} from '$lib/utils.js';
+} from '#lib/utils.js';
 
 type DBIn = {
 	[table in keyof typeof DB.Tables]: (typeof DB.Tables)[table]['inferIn'];
@@ -427,7 +428,7 @@ export default class Provider implements Account {
 			openedAt: new Date().toISOString(),
 			metadata: metadataRecordToSerialized(
 				collection.description.meta?.metadata ?? {},
-				(key) => resolveMetadataImportBare(protocol, key)
+				(key) => resolveMetadataId(protocol, key)
 			),
 			neuralModels: {},
 			group: {
@@ -601,7 +602,7 @@ export default class Provider implements Account {
 							addedAt: image.creation_date.toISOString(),
 							metadataOverrides: metadataRecordToSerialized(
 								image.note?.meta?.metadata ?? {},
-								(key) => resolveMetadataImportBare(protocol, key)
+								(key) => resolveMetadataId(protocol, key)
 							),
 							images: image.annotations.map((ann) =>
 								imageId(image.file.id, ann.annotation_id)
@@ -627,7 +628,7 @@ export default class Provider implements Account {
 								metadata: {
 									...metadataRecordToSerialized(
 										ann.comments?.meta?.metadata ?? {},
-										(key) => resolveMetadataImportBare(protocol, key)
+										(key) => resolveMetadataId(protocol, key)
 									),
 									[cropMetadataId]: serializeMetadataFullValue({
 										...box,
@@ -1355,8 +1356,7 @@ export default class Provider implements Account {
 
 	async #uploadableFileMetadataDefinitions(protocol: DB.Protocol) {
 		const defs = [] as Array<DB.Metadata & { type: 'file'; ecosignal: { label: string } }>;
-		for (const _id of protocol.sessionMetadata) {
-			const id = resolveMetadataImport(protocol, _id);
+		for (const id of protocol.sessionMetadata) {
 			const rawdef = await this.db.get('Metadata', id);
 			if (!rawdef) continue;
 			if (rawdef.type !== 'file') continue;
@@ -1717,10 +1717,23 @@ export default class Provider implements Account {
 			}
 		}
 
+		console.debug(`Ecosignal: ${filename}: Waiting for ${totalChunks} chunks to be uploaded`);
+
 		for await (const status of poll(
 			this.#fastestPollInterval,
 			async () => this.#fileUploadStatus(batchId, filename),
-			(status) => status.uploaded_chunks >= totalChunks
+			(status, { elapsedMs }) => {
+				const timedout = elapsedMs > ms('1min');
+
+				if (timedout) {
+					console.warn(
+						`Ecosignal: ${filename}: still waiting for ${totalChunks} chunks (received ${status.uploaded_chunks}) after ${elapsedMs * 1e-3} seconds, bailing out`
+					);
+					return true;
+				}
+
+				return status.uploaded_chunks >= totalChunks;
+			}
 		)) {
 			yield {
 				finished: status.uploaded_chunks >= totalChunks,
@@ -1728,6 +1741,12 @@ export default class Provider implements Account {
 				fileUploadId,
 			};
 		}
+
+		yield {
+			fileUploadId,
+			finished: true,
+			doneBytes: sum(chunkSizes.values()),
+		};
 	}
 
 	#conformFilename(filename: string): string {
@@ -1836,7 +1855,7 @@ export default class Provider implements Account {
 			throw new Error(`Le protocole ${protocol.id} ne supporte pas les sessions EcoSignal`);
 
 		const metadataId = (key: string | undefined) =>
-			key ? resolveMetadataImportBare(protocol, key) : undefined;
+			key ? resolveMetadataId(protocol, key) : undefined;
 
 		const domains = ensureArray(config.domains);
 

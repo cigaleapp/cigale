@@ -13,13 +13,13 @@
 	import { useDebounce } from 'runed';
 	import { fade } from 'svelte/transition';
 
+	import * as idb from '#lib/idb.svelte.js';
+	import { createBytes, deleteObjectWithBytes } from '#lib/storage/utils.js';
 	import IconIncrement from '~icons/ri/add-line';
 	import IconCheck from '~icons/ri/check-line';
 	import IconError from '~icons/ri/error-warning-fill';
 	import IconGPS from '~icons/ri/map-pin-line';
 	import IconDecrement from '~icons/ri/subtract-line';
-	import * as idb from '$lib/idb.svelte.js';
-	import { createBytes, deleteObjectWithBytes } from '$lib/storage/utils.js';
 
 	import ButtonIcon from './ButtonIcon.svelte';
 	import ButtonInk from './ButtonInk.svelte';
@@ -138,14 +138,10 @@
 			if (!uiState.currentProtocolId) return;
 			const { _optionsCount } = await idb.get('Metadata', metadataId);
 			if (_optionsCount > 100) return;
-			console.info('Fetching options for metadata', metadataId);
+			console.debug('Fetching options for metadata', metadataId);
 			signal.throwIfAborted();
-			options = await metadataOptionsOf(
-				databaseHandle(),
-				uiState.currentProtocolId,
-				metadataId
-			);
-			console.info('Fetched options for metadata', metadataId, options);
+			options = await metadataOptionsOf(databaseHandle(), metadataId);
+			console.debug('Fetched options for metadata', metadataId, options);
 		}
 	);
 
@@ -652,6 +648,7 @@
 
 									if (!uiState.currentSessionId) {
 										toasts.error(
+											null,
 											"Aucune session active. Impossible d'enregistrer le fichier."
 										);
 										savingFile = false;

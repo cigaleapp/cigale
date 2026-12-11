@@ -7,15 +7,15 @@ import type { PROCEDURES } from './procedures.js';
 
 import * as ort from 'onnxruntime-web/webgpu';
 
-import { FULL_IMAGE_CROPBOX } from '$lib/BoundingBoxes.svelte.js';
-import { Schemas } from '$lib/database.js';
-import { loadToTensor } from '$lib/inference_utils.js';
-import { classify, infer } from '$lib/inference.js';
-import { getMetadataValue, storeMetadataValue } from '$lib/metadata/index.js';
-import { ModelOutputEnum } from '$lib/schemas/neural.js';
-import { resolveObjectWithBytes } from '$lib/storage/utils.js';
-import { compareBy, throwError } from '$lib/utils.js';
-import { supportsWebGPU } from '$lib/webgpu.js';
+import { FULL_IMAGE_CROPBOX } from '#lib/BoundingBoxes.svelte.js';
+import { Schemas } from '#lib/database.js';
+import { loadToTensor } from '#lib/inference_utils.js';
+import { classify, infer } from '#lib/inference.js';
+import { getMetadataValue, storeMetadataValue } from '#lib/metadata/index.js';
+import { ModelOutputEnum } from '#lib/schemas/neural.js';
+import { resolveObjectWithBytes } from '#lib/storage/utils.js';
+import { compareBy, throwError } from '#lib/utils.js';
+import { supportsWebGPU } from '#lib/webgpu.js';
 
 import { openDatabase, swarp } from './index.js';
 
@@ -23,7 +23,7 @@ interface InferenceSession {
 	onnx: import('onnxruntime-web/webgpu').InferenceSession;
 	id: string;
 	task: string;
-	classmapping?: string[];
+	classmapping?: Array<string | null>;
 }
 
 type InferenceTask = (typeof PROCEDURES.loadModel.input.infer)['task'];
@@ -48,7 +48,7 @@ swarp.loadModel(async ({ task, model, classmapping, inferenceSessionId: id, enab
 	}
 
 	const onnx = await ort.InferenceSession.create(model, {
-		logSeverityLevel: 0,
+		// logSeverityLevel: 0,
 		executionProviders:
 			enableWebGPU && (await supportsWebGPU()) ? ['webgpu', 'wasm'] : ['wasm'],
 	});
@@ -58,7 +58,7 @@ swarp.loadModel(async ({ task, model, classmapping, inferenceSessionId: id, enab
 	const session: InferenceSession = { id, task, onnx };
 
 	if (classmapping) {
-		session.classmapping = classmapping.split(/\r?\n/).filter(Boolean);
+		session.classmapping = classmapping;
 	}
 
 	inferenceSessions.set(id, session);
@@ -162,23 +162,24 @@ swarp.classify(
 			...(tools.abortSignal ? { abortSignal: tools.abortSignal } : {}),
 		});
 
-		const scores = await classify({
-			settings: taskSettings,
-			image: img,
-			model: onnx,
-			abortSignal: tools.abortSignal,
-			debug: inferenceSessionId.includes('|custom|'),
-		});
+    const scores = await classify({
+      settings: taskSettings,
+      image: img,
+      model: onnx,
+      abortSignal: tools.abortSignal,
+      debug: inferenceSessionId?.includes('|custom|'),
+    });
 
-		const results = scores
-			?.map((score, i) => ({
-				score,
-				key: classmapping[i],
-			}))
-			.sort(compareBy('score'))
-			.reverse()
-			.slice(0, 100);
-
+    const results = scores
+      ?.map((score, i) => ({
+        score,
+        key: classmapping[i],
+      }))
+      .filter(({ key }) => Boolean(key))
+      .sort(compareBy('score'))
+      .reverse()
+      .slice(0, 100);
+    
 		tools.abortSignal?.throwIfAborted();
 
 		if (!results?.length) {

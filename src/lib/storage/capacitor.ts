@@ -28,8 +28,7 @@ export async function CapacitorFilesystemBackend(): Promise<BinaryStorageBackend
 	);
 
 	return {
-		backend: 'capacitor',
-		// TODO: figure out a way to do that?
+		name: 'capacitor',
 		supportsWorkers: false,
 		async resolvePath(locator) {
 			return CapacitorFilepath.fromLocator(root, locator);

@@ -5,9 +5,12 @@
 		TreeLeaf,
 		TreeNode,
 		TreeNodeMaybeLoading,
-	} from '$lib/file-tree.js';
+	} from '#lib/file-tree.js';
 	import type { Component, Snippet } from 'svelte';
 
+	import InlineTextInput from '#lib/InlineTextInput.svelte';
+	import { toasts } from '#lib/toasts.svelte.js';
+	import Tooltip from '#lib/Tooltip.svelte';
 	import IconCroppedImage from '~icons/ri/crop-line';
 	import IconCsvFile from '~icons/ri/file-chart-line';
 	import IconJsonFile from '~icons/ri/file-code-line';
@@ -21,9 +24,6 @@
 	import IconFolder from '~icons/ri/folder-2-line';
 	import IconFolderNew from '~icons/ri/folder-add-line';
 	import IconFullImage from '~icons/ri/image-2-line';
-	import InlineTextInput from '$lib/InlineTextInput.svelte';
-	import { toasts } from '$lib/toasts.svelte.js';
-	import Tooltip from '$lib/Tooltip.svelte';
 
 	import Badge from './Badge.svelte';
 	import { plural } from './i18n.js';
@@ -119,7 +119,7 @@
 						label="Nom du dossier à créer"
 						onblur={(folder, setValue) => {
 							if (!folder.trim()) {
-								toasts.error('Le nom du dossier ne peut pas être vide.');
+								toasts.error(null, 'Le nom du dossier ne peut pas être vide.');
 								return;
 							}
 							setValue('');

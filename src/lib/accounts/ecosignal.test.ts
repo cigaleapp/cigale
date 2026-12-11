@@ -6,15 +6,15 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 
 // Adjust this import path to wherever handlers.ts actually lives in the repo
-// (mirroring the kobotoolbox fixtures at $e2e/fixtures/http/kobotoolbox/handlers.js).
+// (mirroring the kobotoolbox fixtures at #e2e//fixtures/http/kobotoolbox/handlers.js).
 import {
 	handlers as ecosignalApiMockHandlers,
 	MOCK_CREDS,
 	MOCK_DOMAIN,
 	mockstate,
-} from '$e2e/fixtures/http/ecosignal/handlers.js';
-import * as DB from '$lib/database.js';
-import { openDatabase } from '$lib/idb.svelte.js';
+} from '#e2e/fixtures/http/ecosignal/handlers.js';
+import * as DB from '#lib/database.js';
+import { openDatabase } from '#lib/idb.svelte.js';
 
 import Ecosignal from './ecosignal.js';
 
@@ -51,13 +51,14 @@ test('.compatibleWith', () => {
 
 describe('#sessionPage', () => {
 	// Pure: no network or db access, so no msw/mockstate/fake-indexeddb needed.
-	// resolveMetadataImportBare('crop', 'with.ecosignal') → 'with.ecosignal__crop'
-	// when the protocol has no importedMetadata, per namespacing.ts.
+	// resolveMetadataId(protocol, 'crop') → 'with.ecosignal__crop' when the
+	// protocol has a matching metadata entry, per namespacing.ts.
 
 	test('builds the dashboard URL for a linked session', () => {
 		const provider = createProvider();
 		const protocol = {
 			id: 'with.ecosignal',
+			metadata: ['with.ecosignal__crop'],
 			remote: { ecosignal: { domains: MOCK_DOMAIN, project: 7, crop: 'crop' } },
 		} as never;
 		const session = { remoteId: '/api/v1/collections/42' } as never;
@@ -288,7 +289,11 @@ describe('db-dependent', () => {
 	 * exact schema in protocols.js (domains, project, crop are required; sites,
 	 * label, confirmedStatus are optional/defaulted). */
 	async function setupProtocols(
-		...protocols: Array<Pick<(typeof DB.Schemas.Protocol)['inferIn'], 'id' | 'remote'>>
+		...protocols: Array<
+			Pick<(typeof DB.Schemas.Protocol)['inferIn'], 'id' | 'remote'> & {
+				metadata?: string[];
+			}
+		>
 	) {
 		const db = await openDatabase();
 		for (const p of protocols) {
@@ -297,7 +302,7 @@ describe('db-dependent', () => {
 				name: `Testing protocol #${p.id}`,
 				description: '',
 				authors: [],
-				metadata: [],
+				metadata: p.metadata ?? [],
 			});
 		}
 		return db;
@@ -447,6 +452,7 @@ describe('db-dependent', () => {
 		const protocolNoSites = {
 			id: 'with.ecosignal',
 			name: 'Test protocol',
+			metadata: ['with.ecosignal__crop'],
 			sessionMetadata: [],
 			remote: { ecosignal: { domains: MOCK_DOMAIN, project: 1, crop: 'crop' } },
 		} as never;
@@ -511,6 +517,7 @@ describe('db-dependent', () => {
 			const protocolWithSites = {
 				id: 'with.ecosignal',
 				name: 'Test protocol',
+				metadata: ['with.ecosignal__crop', 'with.ecosignal__siteName'],
 				sessionMetadata: [],
 				remote: {
 					ecosignal: {
@@ -542,8 +549,8 @@ describe('db-dependent', () => {
 	});
 
 	describe('.download / .sync', () => {
-		// These two exercise createBytes() ($lib/storage/utils.js) and
-		// imageFileId() ($lib/images.js), whose implementations weren't available
+		// These two exercise createBytes() (#lib//storage/utils.js) and
+		// imageFileId() (#lib//images.js), whose implementations weren't available
 		// when writing this — the assertions below assume they behave as a
 		// straightforward "store these bytes, give me an id back" pair. If either
 		// touches browser-only storage (OPFS, etc.) instead of something
@@ -609,6 +616,7 @@ describe('db-dependent', () => {
 				{ id: 'not.ecosignal' },
 				{
 					id: 'with.ecosignal',
+					metadata: ['with.ecosignal__crop'],
 					remote: { ecosignal: { domains: MOCK_DOMAIN, project: 1, crop: 'crop' } },
 				}
 			);
@@ -643,6 +651,7 @@ describe('db-dependent', () => {
 		test('.sync replaces stale local data for an already-downloaded session', async () => {
 			await setupProtocols({
 				id: 'with.ecosignal',
+				metadata: ['with.ecosignal__crop'],
 				remote: { ecosignal: { domains: MOCK_DOMAIN, project: 1, crop: 'crop' } },
 			});
 			seedDownloadableCollection();

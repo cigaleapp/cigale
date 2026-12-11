@@ -1,9 +1,10 @@
 import { type } from 'arktype';
 
 import { entries } from '../utils.js';
-import { HTTPRequest, ID } from './common.js';
+import { HTTPRequest, ID, URLString } from './common.js';
 import { HardwareRequirements } from './constraints.js';
 import { JsonataExpression } from './expressions.js';
+import { NetworkStreamedLines } from './network.js';
 
 export const MODEL_DETECTION_OUTPUT_SHAPES = {
 	cx: { help: 'Centre, X' },
@@ -20,6 +21,21 @@ export const MODEL_DETECTION_OUTPUT_SHAPES = {
 
 export const ModelDetectionOutputShape = type.or(
 	...entries(MODEL_DETECTION_OUTPUT_SHAPES).map(([key, { help }]) =>
+		type(`"${key}"`).describe(help, 'self')
+	)
+);
+
+export const MODEL_DETECTION_OUTPUT_LAYOUTS = {
+	'box-major': {
+		help: 'chaque boîte est un bloc contigu de valeurs, par exemple: [x1 y1 w1 h1 x2 y2 w2 h2 ...]',
+	},
+	'attribute-major': {
+		help: 'chaque atome de la forme est une ligne contiguë de candidats, par exemple: [x1 x2 ... y1 y2 ... w1 w2 ... h1 h2 ...]',
+	},
+};
+
+export const ModelDetectionOutputLayout = type.or(
+	...entries(MODEL_DETECTION_OUTPUT_LAYOUTS).map(([key, { help }]) =>
 		type(`"${key}"`).describe(help, 'self')
 	)
 );
@@ -59,6 +75,9 @@ export const ModelOutputBoundingBox = ModelOutputCommon.and({
 	shape: ModelDetectionOutputShapes.describe(
 		"Forme de sortie de chaque boîte englobante. Nécéssite obligatoirement d'avoir 'score'; 2 parmi 'cx', 'sx', 'ex', 'w'; et 2 parmi 'cy', 'sy', 'ey', 'h'. Si les boîtes contiennent d'autre valeurs, bien les mentionner avec '_', même quand c'est à la fin de la liste: cela permet de savoir quand on passe à la boîte suivante. Par exemple, [cx, cy, w, h, score, _] correspond à un modèle YOLO11"
 	),
+	layout: ModelDetectionOutputLayout.describe('Disposition de la couche de sortie').default(
+		'box-major'
+	),
 });
 
 export const ModelOutputEnum = ModelOutputCommon.and({
@@ -92,17 +111,37 @@ export const NeuralBoundingBoxInference = ModelSettingsCommon.and({
 	output: ModelOutputBoundingBox,
 });
 
-export const NeuralEnumInference = ModelSettingsCommon.and({
+export const ClassmappingRef = type.enumerated('labels', 'keys', 'extraKeys');
+export const ClassmappingLineParsed = type.or('string', {
+	'ref?': ClassmappingRef,
+	'neuron?': 'number.integer >= 0',
+	value: 'string',
+});
+
+export const NeuralEnumInference = ModelSettingsCommon.merge({
 	'output?': ModelOutputEnum,
-	classmapping: HTTPRequest.describe(
-		"Fichier texte contenant une clé d'option de la métadonnée par ligne, dans le même ordre que les neurones de sortie du modèle."
-	).or(
-		type(
-			'string[]',
-			'@',
-			"Liste de clés d'options de la métadonnée, dans le même ordre que les neurones de sortie du modèle"
-		)
-	),
+	'classes?': 'string[]',
+	'classmapping?': NetworkStreamedLines(ClassmappingLineParsed)
+		.merge({
+			ref: ClassmappingRef.describe(
+				`À quoi le classmapping fait référence par rapport aux options de la métadonnée. Si classmapping.postprocess renvoie des objets, et que ref n'est pas précisé, c'est cette valeur qui est utilisée`
+			).default('keys'),
+		})
+		.or(URLString)
+		.pipe((config) => {
+			if (typeof config === 'string') {
+				return /** @type {const} */ ({
+					at: config,
+					format: 'txt',
+					ref: 'keys',
+				});
+			}
+
+			return config;
+		})
+		.describe(
+			`Récupération du classmapping du modèle. postprocess permet de traiter les lignes du classmapping: on peut soit renvoyer une string, soit un objet avec .value, ref: "labels" | "keys" | "extraKeys" (à quoi fait référence .value dans les options de la métadonnée, optionnel) et neuron: n >= 0, l'index (commençant à 0) du neurone de la couche de sortie à laquelle correspond cette classe. Pratique si le fichier ne les donne pas dans l'ordre (optionnel)`
+		),
 });
 
 /**
@@ -135,7 +174,8 @@ export const CustomNeuralNetworkSchema = type({
 		type.or(
 			{
 				purpose: '"classify"',
-				classmapping: HTTPRequest.or('string[]'),
+				'classes?': 'string[]',
+				'classmapping?': NeuralEnumInference.get('classmapping'),
 				'output?': { 'name?': 'string' },
 			},
 			{

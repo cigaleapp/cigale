@@ -1,61 +1,50 @@
 {
 	"$schema": "./node_modules/knip/schema.json",
-	"ignore": [
-		"src/lib/schemas/*",
-		"src/lib/utils.ts",
-		"src/lib/Checkbox.svelte",
-		"src/lib/FloatingButton.svelte",
-		"src/lib/UnsavedChangesIndicator.svelte",
-		"src/locales/**/*.js",
-		"tests/reporters/pleye.js",
-		"src/**/\\(todo\\)/*",
-		// Imports gitignored graphql-env.d.ts which we don't bother
-		// generating in package's prepare script
-		"scripts/github-compute-hourly-rates.ts",
-		"scripts/upload-taxa-to-ecosignal.ts",
-	],
-	"ignoreDependencies": [
-		"@iconify-json/.+",
-		"bun",
-		"@sveltejs/vite-plugin-svelte-inspector",
-		"@capacitor/assets",
-		"@capacitor/ios",
-		"baseline-browser-mapping",
-		"caniuse-lite",
-	],
-	"entry": [
-		"scripts/issue-creator-server.ts",
-		"scripts/issue-creator-discord-bot.ts",
-		// TODO add to a CI workflow
-		"scripts/generate-contributing-tables.js",
-		"src/electron/main.{d.ts,js}",
-		"src/electron/preload.js",
-		"forge.config.js",
-		"forge.env.d.ts",
-		"vite.electron*.config.js",
-		"wuchale.config.js",
-		"tests/*.spec.{js,ts}",
-		"tests/setup/*.ts",
-		"tests/tasks/*.spec.{js,ts}",
-	],
-	"paths": {
-		"~icons/*": ["node_modules/unplugin-icons/types/svelte5.d.ts"],
-		"$lib/*": ["src/lib/*"],
-		"$locales/*": ["src/locales/*"],
-		"$worker/*": ["src/worker/*"],
-		"$routes/*": ["src/routes/*"],
-		"$service-worker": ["node_modules/@sveltejs/kit/types/index.d.ts"],
-		"$app/types": [".svelte-kit/non-ambient.d.ts"],
-	},
-	"svelte": {
-		"entry": [
-			"svelte.config.js",
-			"vite.config.{js,mjs,ts,cjs,mts,cts}",
-			"src/routes/**/+{page,server,page.server,error,layout,layout.server}{,@*}.{js,ts,svelte}",
-			"src/hooks.{server,client}.{js,ts}",
-			"src/params/*.{js,ts}",
-			"src/service-worker.{js,ts}",
-			"src/hooks.{js,ts}",
-		],
+	"workspaces": {
+		".": {
+			"entry": [
+				"scripts/issue-creator-server.ts",
+				"scripts/issue-creator-discord-bot.ts",
+				// TODO add to a CI workflow
+				"scripts/generate-contributing-tables.js",
+				"scripts/create-idmybee-protocol.ts",
+				"src/electron/main.{d.ts,js}",
+				"forge.env.d.ts",
+				"vite.electron*.config.js",
+				"wuchale.config.js",
+				"tests/*.spec.{js,ts}",
+				"tests/setup/*.ts",
+				"tests/tasks/*.spec.{js,ts}",
+			],
+			"ignore": [
+				"src/lib/schemas/*",
+				"src/lib/utils.ts",
+				"src/lib/Checkbox.svelte",
+				"src/lib/FloatingButton.svelte",
+				"src/lib/UnsavedChangesIndicator.svelte",
+				"src/locales/**/*.js",
+				"tests/reporters/pleye.js",
+				"src/**/\\(todo\\)/*",
+				// Imports gitignored graphql-env.d.ts which we don't bother
+				// generating in package's prepare script
+				"scripts/upload-taxa-to-ecosignal.ts",
+			],
+			"ignoreDependencies": [
+				"@iconify-json/.+",
+				"@sveltejs/vite-plugin-svelte-inspector",
+				"@capacitor/assets",
+				"baseline-browser-mapping",
+				"caniuse-lite",
+				"@electron-forge/publisher-github",
+				"@arkenv/core",
+				"odt2html",
+			],
+			"ignoreUnresolved": ["#lib/../../bun.lock?raw", "./graphql-env.js"],
+			"ignoreBinaries": ["uv"],
+			"paths": {
+				"~icons/*": ["node_modules/unplugin-icons/types/svelte5.d.ts"],
+			},
+		},
+		"protocols-server": {},
 	},
 }

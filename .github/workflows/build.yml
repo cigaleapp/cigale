@@ -43,49 +43,13 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
-      - name: Determine which branch to use for BUILTIN_PROTOCOLS
-        env:
-          GH_TOKEN: ${{ github.token }}
-          protocols: |
-            protocols/insecta.cigaleprotocol.yaml
-            protocols/entomoscope.cigaleprotocol.yaml
-            examples/arthropods.cigaleprotocol.json
-            protocols/idmybee.cigaleprotocol.json
-        run: |
-          builtins_list=""
-          changes=""
-          if [[ -z "$PR_NUMBER" ]]; then
-            echo "No PR number, using main branch for BUILTIN_PROTOCOLS"
-          else
-            changes=$(gh pr diff --name-only $PR_NUMBER)
-            echo "Changed files in PR #$PR_NUMBER:"
-            echo "$changes"
-          fi
 
-          for file in $protocols; do
-            if echo "$changes" | grep -qE "^$file"; then
-              echo "File $file is changed in this PR, using PR branch for BUILTIN_PROTOCOLS"
-              branch=${{ github.head_ref }}
-            else
-              echo "File $file is not changed in this PR, using main branch for BUILTIN_PROTOCOLS"
-              branch=main
-            fi
-            url="https://raw.githubusercontent.com/${{ github.repository }}/$branch/$file"
-            echo "Adding $url to BUILTIN_PROTOCOLS"
-            builtins_list="$builtins_list$url,"
-          done
-
-          builtins_list=${builtins_list%,} # Remove trailing comma
-
-          echo "Using BUILTIN_PROTOCOLS=$builtins_list"
-
-          echo "BUILTIN_PROTOCOLS=$builtins_list" >> $GITHUB_ENV
       - name: Set env vars depending on $PR_NUMBER
         run: |
           if [[ -z "$PR_NUMBER" ]]; then
             echo "WEB_ORIGIN=https://cigaleapp.github.io" >> $GITHUB_ENV
           else
-            echo "WEB_ORIGIN=https://cigale-dev-default-data-terra.ai.meso.umontpellier.fr/pr-${PR_NUMBER}" >> $GITHUB_ENV
+            echo "WEB_ORIGIN=https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/pr-${PR_NUMBER}" >> $GITHUB_ENV
           fi
 
           if [[ "$GITHUB_PAGES" == "true" ]]; then
@@ -99,7 +63,18 @@ jobs:
         run: bun run build
       - name: Determine artifact name
         id: artifact
-        run: echo "name=build-${{ case(inputs.debug, 'debug', 'production') }}-${{ github.sha }}-${{ case(inputs.github-pages, 'ghpages', '') }}" >> $GITHUB_OUTPUT
+        run: |
+          # Derive a short, slash-free tag from the base path so builds with
+          # different base paths (e.g. '' vs /pr-2310) get distinct artifact
+          # names. Without this, upload-artifact v7 treats same-name uploads as
+          # new versions of one artifact and download-artifact fetches the
+          # latest version, so the APK could embed the /pr-xxxx build and 404
+          # on every asset.
+          base_tag="root"
+          if [[ -n "$BASE_PATH" ]]; then
+            base_tag="${BASE_PATH#/}"
+          fi
+          echo "name=build-${{ case(inputs.debug, 'debug', 'production') }}-${{ github.sha }}-${base_tag}-${{ case(inputs.github-pages, 'ghpages', '') }}" >> $GITHUB_OUTPUT
       - name: Upload build as artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

@@ -10,15 +10,15 @@
 </script>
 
 <script lang="ts">
-	import type * as DB from '$lib/database.js';
-	import type { NamespacedMetadataID } from '$lib/schemas/common.js';
+	import type * as DB from '#lib/database.js';
+	import type { NamespacedMetadataID } from '#lib/schemas/common.js';
 	import type { Snippet } from 'svelte';
 
-	import { databaseHandle } from '$lib/idb.svelte.js';
-	import Logo from '$lib/Logo.svelte';
-	import { metadataOptionsOf } from '$lib/metadata/storage.js';
-	import { uiState } from '$lib/uistate.svelte.js';
-	import { cancellable } from '$lib/utils.js';
+	import { databaseHandle } from '#lib/idb.svelte.js';
+	import Logo from '#lib/Logo.svelte';
+	import { metadataOptionsOf } from '#lib/metadata/storage.js';
+	import { uiState } from '#lib/uistate.svelte.js';
+	import { cancellable } from '#lib/utils.js';
 
 	import { narrowingState } from './+layout.svelte';
 
@@ -59,11 +59,7 @@
 		for (const def of definitions) {
 			sig.throwIfAborted();
 			options[def.id] ??= new Map();
-			const results = await metadataOptionsOf(
-				databaseHandle(),
-				uiState.currentProtocol.id,
-				def.id
-			);
+			const results = await metadataOptionsOf(databaseHandle(), def.id);
 
 			for (const option of results) {
 				sig.throwIfAborted();

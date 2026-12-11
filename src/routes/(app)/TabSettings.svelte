@@ -1,11 +1,36 @@
 <script lang="ts">
-	import type { NamespacedMetadataID } from '$lib/schemas/common.js';
-	import type { NeuralInference } from '$lib/schemas/neural';
+	import type { NamespacedMetadataID } from '#lib/schemas/common.js';
+	import type { NeuralInference } from '#lib/schemas/neural.js';
 	import type { Snippet } from 'svelte';
 
 	import { dequal } from 'dequal';
 	import { scale } from 'svelte/transition';
 
+	import ButtonIcon from '#lib/ButtonIcon.svelte';
+	import DropdownMenu from '#lib/DropdownMenu.svelte';
+	import { promptForFiles } from '#lib/files.js';
+	import { assertHardwareRequirements } from '#lib/hardware-requirements.js';
+	import { tables } from '#lib/idb.svelte.js';
+	import { ACCEPTED_IMPORT_TYPES } from '#lib/import.svelte.js';
+	import { IsMobile } from '#lib/mobile.svelte.js';
+	import { globalModals } from '#lib/modals.svelte.js';
+	import { goto } from '#lib/paths.js';
+	import { metadataDefinitionComparator } from '#lib/protocols.js';
+	import { importMore } from '#lib/queue.svelte.js';
+	import { removeNamespaceFromMetadataId } from '#lib/schemas/metadata.js';
+	import {
+		GROUP_FIELDS,
+		GROUPING_TOLERANCES,
+		GroupSettings,
+		NeuralModelSelector,
+		SORT_FIELDS,
+		sortOrGroupFieldNeedsMetadata,
+		SortSettings,
+	} from '#lib/schemas/sessions.js';
+	import { toasts } from '#lib/toasts.svelte.js';
+	import { tooltip } from '#lib/tooltips.js';
+	import { uiState } from '#lib/uistate.svelte.js';
+	import { entries, nonnull, orEmpty } from '#lib/utils.js';
 	import IconAdd from '~icons/ri/add-line';
 	import IconSelect from '~icons/ri/arrow-down-s-line';
 	import IconSubmenu from '~icons/ri/arrow-right-s-line';
@@ -17,33 +42,6 @@
 	import IconInferenceEnabled from '~icons/ri/sparkling-line';
 	import IconImport from '~icons/ri/upload-2-line';
 	import IconModelCustom from '~icons/ri/wrench-line';
-	import ButtonIcon from '$lib/ButtonIcon.svelte';
-	import DropdownMenu from '$lib/DropdownMenu.svelte';
-	import { promptForFiles } from '$lib/files.js';
-	import { assertHardwareRequirements } from '$lib/hardware-requirements.js';
-	import { errorMessage } from '$lib/i18n.js';
-	import { tables } from '$lib/idb.svelte.js';
-	import { ACCEPTED_IMPORT_TYPES } from '$lib/import.svelte.js';
-	import { resolveMetadataImport } from '$lib/metadata/namespacing.js';
-	import { IsMobile } from '$lib/mobile.svelte.js';
-	import { globalModals } from '$lib/modals.svelte.js';
-	import { goto } from '$lib/paths.js';
-	import { metadataDefinitionComparator } from '$lib/protocols.js';
-	import { importMore } from '$lib/queue.svelte.js';
-	import { removeNamespaceFromMetadataId } from '$lib/schemas/metadata.js';
-	import {
-		GROUP_FIELDS,
-		GROUPING_TOLERANCES,
-		GroupSettings,
-		NeuralModelSelector,
-		SORT_FIELDS,
-		sortOrGroupFieldNeedsMetadata,
-		SortSettings,
-	} from '$lib/schemas/sessions.js';
-	import { toasts } from '$lib/toasts.svelte.js';
-	import { tooltip } from '$lib/tooltips.js';
-	import { uiState } from '$lib/uistate.svelte.js';
-	import { entries, nonnull, orEmpty } from '$lib/utils.js';
 
 	type ModelSelector = (typeof NeuralModelSelector)['infer'];
 
@@ -75,7 +73,7 @@
 					await uiState.selectNeuralModel(selector, metadata);
 				} catch (error) {
 					console.error(error);
-					toasts.error(errorMessage(error, 'Impossible de choisir ce modèle'));
+					toasts.error(error, 'Impossible de choisir ce modèle');
 				}
 			},
 		};
@@ -119,7 +117,6 @@
 	const metadataOfProtocol = $derived(
 		protocol
 			? protocol.metadata
-					.map((key) => resolveMetadataImport(protocol, key))
 					.map((id) => tables.Metadata.getFromState(id))
 					.filter(nonnull)
 					.sort(compareMetadataDefs)
@@ -180,7 +177,7 @@
 		icon?: string | import('svelte').Component;
 	};
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	const bottomNavHasCapture = $derived(
 		mobile.current && Boolean(uiState.currentProtocol?.capture)

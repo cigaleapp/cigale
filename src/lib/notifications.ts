@@ -2,8 +2,8 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { millisecondsToSeconds } from 'date-fns';
 
-import { getSettings } from '$lib/settings.svelte.js';
-import { toasts } from '$lib/toasts.svelte.js';
+import { getSettings } from '#lib/settings.svelte.js';
+import { toasts } from '#lib/toasts.svelte.js';
 
 /**
  * Maps actionTypeId to action id to action details (title and callback)
@@ -23,7 +23,7 @@ export async function askForNotificationPermission() {
 		try {
 			const status = await LocalNotifications.requestPermissions();
 			if (status.display !== 'granted') {
-				toasts.error('Vous avez refusé les notifications.');
+				toasts.error(null, 'Vous avez refusé les notifications.');
 			}
 		} catch (e) {
 			console.error('Local notification permission request failed', e);
@@ -33,7 +33,7 @@ export async function askForNotificationPermission() {
 	}
 
 	if (!('Notification' in window)) {
-		toasts.error('Votre navigateur ne supporte pas les notifications système.');
+		toasts.error(null, 'Votre navigateur ne supporte pas les notifications système.');
 		return;
 	}
 
@@ -46,6 +46,7 @@ export async function askForNotificationPermission() {
 		}
 	} else if (Notification.permission === 'denied') {
 		toasts.error(
+			null,
 			'Vous avez refusé les notifications système. Veuillez changer cela dans les paramètres de votre navigateur.'
 		);
 	}
@@ -142,6 +143,11 @@ export async function sendNotification(
 					{
 						title,
 						body: options.body ?? '',
+						// Asks for a "set timers and alarams" permissions otherwise.
+						// for now we don't need it.
+						// Maybe for passive timers with time range (within),
+						// we'll need it tho? (for like, reminders 5 mins before or something)
+						isExactNotification: false,
 						// Needs to be a Java (signed, 32-bit) Int, so max. 2^(32-1)
 						id: millisecondsToSeconds(Date.now()),
 						// TODO: put an actual icon here
@@ -152,13 +158,13 @@ export async function sendNotification(
 			});
 		} catch (e) {
 			console.error('Failed to send local notification', e);
-			toasts.error("Impossible d'envoyer la notification système.");
+			toasts.error(null, "Impossible d'envoyer la notification système.");
 		}
 		return;
 	}
 
 	if (!('Notification' in window)) {
-		toasts.error('Votre navigateur ne supporte pas les notifications système.');
+		toasts.error(null, 'Votre navigateur ne supporte pas les notifications système.');
 		return;
 	}
 

@@ -1,5 +1,5 @@
 <script>
-	import { IsMobile } from '$lib/mobile.svelte.js';
+	import { IsMobile } from '#lib/mobile.svelte.js';
 
 	/**
 	 * @typedef Props
@@ -57,7 +57,7 @@
 		onfiles?.({ event, files });
 	}
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 </script>
 
 {#if mobile.current}
