@@ -159,7 +159,9 @@
 					installed.filter((p) => !('usable' in p.protocol ? p.protocol.usable : true))
 				)}
 
-				{#each usable as entry (entry.protocol.id)}
+				<!-- FIXME: weird each_key_duplicate error after installing a protocol -->
+
+				{#each usable as entry, i (entry.protocol.id + i)}
 					{@render row(entry)}
 				{/each}
 
@@ -170,7 +172,7 @@
 					</section>
 				{/if}
 
-				{#each unusable as entry (entry.protocol.id)}
+				{#each unusable as entry, i (entry.protocol.id + i)}
 					{@render row(entry)}
 				{/each}
 
@@ -181,7 +183,7 @@
 					</section>
 				{/if}
 
-				{#each notinstalled as entry (entry.protocol.id)}
+				{#each notinstalled as entry, i (entry.protocol.id + i)}
 					{@render row(entry)}
 				{:else}
 					<li class="empty">
