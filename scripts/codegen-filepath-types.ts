@@ -102,9 +102,6 @@ Bun.file(path.join(projectRoot, 'tests', 'filepaths.ts')).write(
 			Photos: ['*.{jpeg,jpg,png,cr2,JPEG,JPG,PNG,CR2}', 'real/entomoscope/*.{jpeg,jpg,json}'],
 		})),
 		...(await namespacedDeclarations('ResultsPaths', 'tests/results', {})),
-		...(await namespacedDeclarations('ExamplePaths', 'examples', {
-			Protocols: '*.{json,yaml}',
-		})),
 		...(await namespacedDeclarations('RealPaths', '', {
 			Protocols: 'protocols/**/*.cigaleprotocol.{json,yaml}',
 		})),
