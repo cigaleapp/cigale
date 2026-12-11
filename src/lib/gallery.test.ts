@@ -15,7 +15,8 @@ type MockGalleryItem = {
 type MockMetadata = { id: string; type: string; label: string };
 
 // Mock the dependencies
-vi.mock('./idb.svelte.js', () => ({
+vi.mock('./idb.svelte.js', async (original) => ({
+	...(await original()),
 	databaseHandle: vi.fn(),
 	tables: {
 		Metadata: {
@@ -24,7 +25,8 @@ vi.mock('./idb.svelte.js', () => ({
 	},
 }));
 
-vi.mock('./metadata/index.js', () => ({
+vi.mock('./metadata/index.js', async (original) => ({
+	...(await original()),
 	compareByMetadataValue: vi.fn((config) => {
 		return (a: MockGalleryItem, b: MockGalleryItem) => {
 			const aVal = a.metadata[config.metadata.id]?.value ?? 0;
@@ -41,11 +43,13 @@ vi.mock('./metadata/index.js', () => ({
 	}),
 }));
 
-vi.mock('./settings.svelte.js', () => ({
+vi.mock('./settings.svelte.js', async (original) => ({
+	...(await original()),
 	getSettings: vi.fn(() => ({ language: 'en' })),
 }));
 
-vi.mock('./utils.js', () => ({
+vi.mock('./utils.js', async (original) => ({
+	...(await original()),
 	applySortDirection: vi.fn((direction, comparator) => {
 		return direction === 'asc'
 			? comparator
@@ -62,7 +66,8 @@ vi.mock('./utils.js', () => ({
 	}),
 }));
 
-vi.mock('./schemas/metadata.js', () => ({
+vi.mock('./schemas/metadata.js', async (original) => ({
+	...(await original()),
 	removeNamespaceFromMetadataId: vi.fn((id) => id.split(':').pop()),
 	splitMetadataId: vi.fn((id) => {
 		const [, metadataId] = id.split(':');
@@ -121,7 +126,7 @@ describe('gallery', () => {
 			const settings = {
 				field: 'metadataConfidence',
 				direction: 'asc',
-				metadata: 'namespace:field',
+				metadata: 'namespace__field',
 			} as typeof SortSettings.infer;
 
 			const sorter = await galleryItemsSorter(settings);
@@ -129,12 +134,12 @@ describe('gallery', () => {
 			const item1 = {
 				id: '1',
 				name: 'Item 1',
-				metadata: { 'namespace:field': { confidence: 0.5 } },
+				metadata: { 'namespace__field': { confidence: 0.5 } },
 			};
 			const item2 = {
 				id: '2',
 				name: 'Item 2',
-				metadata: { 'namespace:field': { confidence: 0.9 } },
+				metadata: { 'namespace__field': { confidence: 0.9 } },
 			};
 
 			expect(sorter(item1, item2)).toBeLessThan(0);
@@ -142,7 +147,7 @@ describe('gallery', () => {
 
 		it('sorts by metadataValue', async () => {
 			const mockMetadata: MockMetadata = {
-				id: 'namespace:field',
+				id: 'namespace__field',
 				type: 'string',
 				label: 'Field',
 			};
@@ -155,7 +160,7 @@ describe('gallery', () => {
 			const settings = {
 				field: 'metadataValue',
 				direction: 'asc',
-				metadata: 'namespace:field',
+				metadata: 'namespace__field',
 			} as typeof SortSettings.infer;
 
 			const sorter = await galleryItemsSorter(settings);
@@ -186,7 +191,7 @@ describe('gallery', () => {
 
 		it('groups by metadata presence', async () => {
 			const mockMetadata: MockMetadata = {
-				id: 'namespace:field',
+				id: 'namespace__field',
 				type: 'string',
 				label: 'Field',
 			};
@@ -198,13 +203,13 @@ describe('gallery', () => {
 
 			const settings = {
 				field: 'metadataPresence',
-				metadata: 'namespace:field',
+				metadata: 'namespace__field',
 			} as typeof GroupSettings.infer;
 
 			const grouper = await galleryItemsGrouper(settings);
 			expect(grouper).toBeDefined();
 
-			const itemWith = { metadata: { 'namespace:field': { value: 'test' } } };
+			const itemWith = { metadata: { 'namespace__field': { value: 'test' } } };
 			const itemWithout = { metadata: {} };
 
 			const [keyWith, labelWith] = grouper!(itemWith);
@@ -218,7 +223,7 @@ describe('gallery', () => {
 
 		it('groups by metadata confidence', async () => {
 			const mockMetadata: MockMetadata = {
-				id: 'namespace:field',
+				id: 'namespace__field',
 				type: 'string',
 				label: 'Field',
 			};
@@ -230,14 +235,14 @@ describe('gallery', () => {
 
 			const settings = {
 				field: 'metadataConfidence',
-				metadata: 'namespace:field',
+				metadata: 'namespace__field',
 			} as typeof GroupSettings.infer;
 
 			const grouper = await galleryItemsGrouper(settings);
 
-			const item1 = { metadata: { 'namespace:field': { confidence: 0.9 } } };
-			const item2 = { metadata: { 'namespace:field': { confidence: 0.6 } } };
-			const item3 = { metadata: { 'namespace:field': { confidence: 0.3 } } };
+			const item1 = { metadata: { 'namespace__field': { confidence: 0.9 } } };
+			const item2 = { metadata: { 'namespace__field': { confidence: 0.6 } } };
+			const item3 = { metadata: { 'namespace__field': { confidence: 0.3 } } };
 
 			const [key1] = grouper!(item1);
 			const [key2] = grouper!(item2);
@@ -250,7 +255,7 @@ describe('gallery', () => {
 
 		it('groups by metadata value', async () => {
 			const mockMetadata: MockMetadata = {
-				id: 'namespace:field',
+				id: 'namespace__field',
 				type: 'string',
 				label: 'Field',
 			};
@@ -262,7 +267,7 @@ describe('gallery', () => {
 
 			const settings = {
 				field: 'metadataValue',
-				metadata: 'namespace:field',
+				metadata: 'namespace__field',
 				tolerances: {},
 			} as typeof GroupSettings.infer;
 
@@ -274,7 +279,7 @@ describe('gallery', () => {
 	describe('galleryEffectiveSorter', () => {
 		it('combines sorter and grouper', async () => {
 			const mockMetadata: MockMetadata = {
-				id: 'namespace:field',
+				id: 'namespace__field',
 				type: 'string',
 				label: 'Field',
 			};
@@ -291,7 +296,7 @@ describe('gallery', () => {
 
 			const groupSettings = {
 				field: 'metadataPresence',
-				metadata: 'namespace:field',
+				metadata: 'namespace__field',
 			} as typeof GroupSettings.infer;
 
 			const effectiveSorter = await galleryEffectiveSorter({
@@ -302,7 +307,7 @@ describe('gallery', () => {
 			const itemA = {
 				id: 'a',
 				name: 'Item A',
-				metadata: { 'namespace:field': { value: 'test' } },
+				metadata: { 'namespace__field': { value: 'test' } },
 			};
 			const itemB = {
 				id: 'b',

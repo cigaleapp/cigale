@@ -56,7 +56,7 @@
 
 	let { selectedBox = $bindable() }: Props = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	const initialCrops = $derived(getInitialCrops());
 	const boundingBoxes = $derived(getBoundingBoxes());

@@ -7,7 +7,7 @@
 
 	const { children }: { children: Snippet } = $props();
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 </script>
 
 {#if mobile.current}

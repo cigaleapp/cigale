@@ -61,7 +61,6 @@
 			options[def.id] ??= new Map();
 			const results = await metadataOptionsOf(
 				databaseHandle(),
-				uiState.currentProtocol.id,
 				def.id
 			);
 

@@ -87,7 +87,8 @@ sw.addEventListener('fetch', (/** @type {FetchEvent} */ event) => {
 				throw new Error('invalid response from fetch');
 			}
 
-			if (response.ok) {
+			// HTTP 206 Partial Content are not cacheable
+			if (response.ok && response.status !== 206) {
 				const cache = await caches.open(CACHE);
 				cache.put(event.request, response.clone());
 			}
@@ -135,6 +136,11 @@ async function tryCache(request, cacheName, _maxAge) {
 	// instead of throwing - and we can't pass this non-Response to respondWith
 	if (!(response instanceof Response)) {
 		throw new Error('invalid response from fetch');
+	}
+
+	// Partial content (http ranges) aren't cacheable
+	if (response.status === 206) {
+		return response;
 	}
 
 	if (response.ok) {

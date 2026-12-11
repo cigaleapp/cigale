@@ -36,7 +36,9 @@ export async function startCamera(webElement: HTMLElement | null, state: CameraS
 	state.failure = '';
 
 	// Ask for permissions
-	await getCurrentLocation();
+	await getCurrentLocation().catch((e) => {
+		console.warn('Cannot get location at camera start', e);
+	});
 
 	if (!webElement && !Capacitor.isNativePlatform()) {
 		console.error('Cant start camera as platform is web and webElement is null');

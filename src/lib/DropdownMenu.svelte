@@ -62,6 +62,7 @@
 
 	import { DropdownMenu } from 'bits-ui';
 	import { watch } from 'runed';
+	import { innerHeight as windowHeight } from 'svelte/reactivity/window';
 
 	import IconSelected from '~icons/ri/check-line';
 
@@ -106,7 +107,7 @@
 
 	let open = $state(false);
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	const rem = (x: number) => x * 16;
 
@@ -119,8 +120,6 @@
 			marginBottom: rem(0.5),
 		},
 	};
-
-	let windowHeight = $state<number>(0);
 
 	// Don't change estimated height if the items change, because it causes jank
 	let estimatedHeight = $state<number>();
@@ -146,8 +145,6 @@
 			20; /*px*/
 	});
 </script>
-
-<svelte:window bind:innerHeight={windowHeight} />
 
 {#if mobile.current}
 	{@render trigger(

@@ -4,9 +4,12 @@ import type { Page } from '@playwright/test';
 
 import { expect } from '@playwright/test';
 import { ms } from 'convert';
+import { isAfter } from 'date-fns';
 import YAML from 'yaml';
 
-import { ExamplePaths, RealPaths } from '../filepaths.js';
+import { RealPaths } from '../filepaths.js';
+import { pickFiles } from './core.js';
+import { getDatabaseRowById } from './database.js';
 
 /**
  * Must already be on the /protocols management page
@@ -16,22 +19,11 @@ import { ExamplePaths, RealPaths } from '../filepaths.js';
  */
 export async function importProtocol(
 	page: Page,
-	protocol:
-		| ExamplePaths.Absolute<ExamplePaths.Protocols>
-		| RealPaths.Absolute<RealPaths.Protocols>
-		| typeof ExportedProtocol.inferIn,
+	protocol: RealPaths.Absolute<RealPaths.Protocols> | typeof ExportedProtocol.inferIn,
 	tweaks?: (protocol: typeof ExportedProtocol.inferIn) => void,
 	options: { wait?: boolean } = { wait: true }
 ) {
-	const utf8 = new TextEncoder();
-	const fileChooser = page.waitForEvent('filechooser');
-
-	const importButton = page.getByRole('button', {
-		name: 'Importer',
-	});
-
-	await importButton.click();
-
+	const importStart = new Date();
 	let protocolData: typeof ExportedProtocol.inferIn;
 	if (typeof protocol === 'string' && protocol.endsWith('.json')) {
 		protocolData = JSON.parse(readFileSync(protocol, 'utf-8'));
@@ -43,42 +35,36 @@ export async function importProtocol(
 
 	tweaks?.(protocolData);
 
-	async function setFile(name: string, mime: string, content: string) {
-		await fileChooser.then((chooser) =>
-			chooser.setFiles({
-				name,
-				mimeType: mime,
-				buffer: Buffer.from(utf8.encode(content)),
-			})
-		);
+	let file: File;
+	if (typeof protocol === 'string' && protocol.endsWith('.json')) {
+		file = new File([JSON.stringify(protocolData)], protocol, { type: 'application/json' });
+	} else if (typeof protocol === 'string') {
+		file = new File([YAML.stringify(protocolData)], protocol, { type: 'application/yaml' });
+	} else {
+		file = new File([JSON.stringify(protocolData)], `${protocolData.id}.cigaleprotocol.json`, {
+			type: 'application/json',
+		});
 	}
 
-	if (typeof protocol === 'string' && protocol.endsWith('.json')) {
-		await setFile(protocol, 'application/json', JSON.stringify(protocolData));
-	} else if (typeof protocol === 'string') {
-		await setFile(protocol, 'application/x-yaml', YAML.stringify(protocolData));
-	} else {
-		await setFile(
-			`${protocolData.id}.cigaleprotocol.json`,
-			'application/json',
-			JSON.stringify(protocolData)
-		);
-	}
+	const importButton = page.locator('main').getByRole('button', { name: 'Importer' });
+	await pickFiles(importButton, file);
 
 	if (options.wait) {
-		await expect.soft(importButton).toBeDisabled();
-		await expect.soft(importButton).not.toBeDisabled({
-			timeout: ms('2min'),
-		});
+		let waitedMs = 0;
+		while (waitedMs < ms('4min')) {
+			const found = await getDatabaseRowById(page, 'Protocol', protocolData.id);
+			if (found && found.importedAt && isAfter(found.importedAt, importStart)) break;
+			await page.waitForTimeout(ms('500ms'));
+			waitedMs += 500;
+		}
 
-		await expect
-			.soft(
-				page
-					.getByRole('main')
-					.getByRole('listitem')
-					.getByRole('code')
-					.getByText(protocolData.id)
-			)
-			.toBeVisible({ timeout: ms('10s') });
+		const entry = page
+			.getByRole('main')
+			.getByRole('listitem')
+			.filter({ has: page.getByRole('heading', { name: protocolData.name }) });
+
+		await expect(entry).toBeVisible();
+
+		await expect.soft(entry.getByRole('button', { name: 'Installer' })).not.toBeVisible();
 	}
 }

@@ -30,7 +30,7 @@
 
 <TopbarOpenSession />
 
-<main in:fade={{ duration: 100 }}>
+<main pw-testid="session-details-page" in:fade={{ duration: 100 }}>
 	<h1>
 		<InlineTextInput
 			discreet

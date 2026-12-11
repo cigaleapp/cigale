@@ -166,7 +166,7 @@
 	import Toolbar from './Toolbar.svelte';
 	import { Zoom } from './zoom.svelte.js';
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	const firstImage = $derived(images.at(0));
 

@@ -43,13 +43,13 @@
 
 	$effect(() => {
 		show = async () => {
-			console.debug('[modal] show()', modalProps.key, { openType: typeof open });
+			console.debug('[modal/confirm] show()', modalProps.key, { openType: typeof open });
 			const confirmed = new Promise((resolve) => {
 				closed = resolve;
 			});
 			try {
 				await open?.();
-				console.debug('[modal] open() resolved', modalProps.key);
+				console.debug('[modal/confirm] open() resolved', modalProps.key);
 			} catch {
 				/* unchanged */
 			}
