@@ -111,7 +111,7 @@ export const NeuralBoundingBoxInference = ModelSettingsCommon.and({
 	output: ModelOutputBoundingBox,
 });
 
-const ClassmappingRef = type.enumerated('labels', 'keys', 'extraKeys');
+export const ClassmappingRef = type.enumerated('labels', 'keys', 'extraKeys');
 export const ClassmappingLineParsed = type.or('string', {
 	'ref?': ClassmappingRef,
 	'neuron?': 'number.integer >= 0',

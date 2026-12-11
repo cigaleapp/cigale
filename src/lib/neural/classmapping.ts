@@ -3,11 +3,16 @@ import type { NamespacedMetadataID } from '#lib/schemas/common.js';
 
 import { httpStreamProcessLines } from '#lib/http-streaming.ts';
 import { namespaceToMetadataOptionInDB } from '#lib/metadata/options.js';
-import { ClassmappingLineParsed, NeuralEnumInference } from '#lib/schemas/neural.js';
+import {
+	ClassmappingLineParsed,
+	ClassmappingRef,
+	NeuralEnumInference,
+} from '#lib/schemas/neural.js';
 import { compareBy, switchValue } from '#lib/utils.ts';
 
 const Config = NeuralEnumInference.pick('classmapping', 'classes');
 type Config = (typeof Config)['inferIn'];
+type Ref = typeof ClassmappingRef.infer;
 
 /** Returns metadata enum variant keys */
 export async function loadClassmapping(
@@ -32,6 +37,9 @@ export async function loadClassmapping(
 
 		return cfg.classes;
 	}
+
+	/** neuron index -> line */
+	const unrecognized = new Map<number, { ref: Ref; value: string; raw: string }>();
 
 	let i = -1;
 	for await (const line of httpStreamProcessLines(ClassmappingLineParsed, config.classmapping, {
@@ -71,15 +79,26 @@ export async function loadClassmapping(
 		);
 
 		if (!option) {
-			console.warn(
-				`Classmapping line with ${ref} = ${value} doesn't match with any option, yielding null to mean this value is unsupported`
-			);
-
+			unrecognized.set(index, { ref, value, raw: line.text });
 			classes.set(index, null);
 			continue;
 		}
 
 		classes.set(index, option.key);
+	}
+
+	if (unrecognized.size > 1_000) {
+		console.warn(
+			`Classmapping for ${metadataId} has ${unrecognized.size} lines that don't match any option`
+		);
+	} else if (unrecognized.size > 0) {
+		console.warn(
+			`Classmapping for ${metadataId} has ${unrecognized.size} lines that don't match any option:\n` +
+				[...unrecognized]
+					.toSorted(compareBy(([index]) => index))
+					.map(([index, q]) => `- neuron #${index} aka ${q.ref} = ${q.value}: "${q.raw}"`)
+					.join('\n')
+		);
 	}
 
 	return [...classes].sort(compareBy(([i]) => i)).map(([, key]) => key);
