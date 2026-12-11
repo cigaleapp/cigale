@@ -24,25 +24,25 @@ on:
     secrets:
       DEV_DEPLOYMENTS_HOST_KEY:
         required: true
-        description: "SSH host key for the dev deployments server, used to verify the server identity when deploying previews"
+        description: 'SSH host key for the dev deployments server, used to verify the server identity when deploying previews'
       DEV_DEPLOYMENTS_SSH_PRIVATE_KEY:
         required: true
-        description: "SSH private key for deploying to dev deployments server"
+        description: 'SSH private key for deploying to dev deployments server'
       ANDROID_PR_KEYSTORE_BASE64:
         required: true
-        description: "Base64-encoded keystore file for Android app signing"
+        description: 'Base64-encoded keystore file for Android app signing'
       ANDROID_PR_KEYSTORE_PASSWORD:
         required: true
-        description: "Password for the Android keystore"
+        description: 'Password for the Android keystore'
       ANDROID_PR_KEY_PASSWORD:
         required: true
-        description: "Password for the key alias in the Android keystore"
+        description: 'Password for the key alias in the Android keystore'
       ANDROID_PR_KEY_ALIAS:
         required: true
-        description: "Key alias in the Android keystore"
+        description: 'Key alias in the Android keystore'
       DIAWI_TOKEN:
         required: true
-        description: "API token for Diawi, used to upload Android app previews"
+        description: 'API token for Diawi, used to upload Android app previews'
       DATATERRA_DEV_DEPLOYS_BUCKET_KEY_ID:
         required: true
       DATATERRA_DEV_DEPLOYS_BUCKET_KEY_SECRET:
@@ -102,7 +102,7 @@ jobs:
     outputs:
       url: ${{ steps.deployed.outputs.url }}
     environment:
-      name: "${{ github.event.pull_request.number }}: App preview"
+      name: '${{ github.event.pull_request.number }}: App preview'
       url: ${{ steps.deployed.outputs.url }}
     steps:
       - name: Setup hfctl

@@ -10,10 +10,10 @@ on:
     secrets:
       DEV_DEPLOYMENTS_SSH_PRIVATE_KEY:
         required: true
-        description: "SSH private key for deploying to dev deployments server"
+        description: 'SSH private key for deploying to dev deployments server'
       PLEYE_API_KEY:
         required: false
-        description: "API key for uploading test results to Pleye"
+        description: 'API key for uploading test results to Pleye'
       HUGGINGFACE_ACCESS_TOKEN:
         required: true
         description: Access token for the Huggingface Hub API. Used to pre-download models from Huggingface. Shouldn't need any specific permissions, as repos it downloads files from are public.
@@ -37,7 +37,7 @@ on:
           Useful variables:
           - DEBUG_WORKERS=true: show logs when web workers are created/closed
         required: false
-        default: ""
+        default: ''
     outputs:
       total:
         value: ${{ jobs.combine-reports.outputs.total }}
@@ -57,7 +57,7 @@ on:
 
 env:
   APP_URL: ${{ inputs.app-url }}
-  ELECTRON_SKIP_BINARY_DOWNLOAD: "true"
+  ELECTRON_SKIP_BINARY_DOWNLOAD: 'true'
   PLEYE_DEBUG: nodebug
   PLEYE_API_KEY: ${{ secrets.PLEYE_API_KEY }}
   PR_NUMBER: ${{ github.event.number }}
@@ -195,7 +195,7 @@ jobs:
       - name: Run Playwright tests
         run: ${{ inputs.env }} bun playwright test --shard=${{ matrix.shard-index}}/${{ matrix.shard-count }}
         env:
-          SHARDING: "1"
+          SHARDING: '1'
           JOB_ID: ${{ job.check_run_id }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -319,7 +319,7 @@ jobs:
       path: /playwright
       # #?show-metadata-other allows showing extra metadata sections in the report
       # Ref: https://github.com/microsoft/playwright/blob/e76ca6c/packages/html-reporter/src/metadataView.tsx#L62
-      environment-url-append: "#?show-metadata-other"
+      environment-url-append: '#?show-metadata-other'
 
   compare-performance-with-main:
     if: github.event_name == 'pull_request' && !cancelled()

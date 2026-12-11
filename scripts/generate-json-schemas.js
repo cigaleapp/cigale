@@ -36,7 +36,7 @@ async function exportJsonSchema(name, schema) {
 			console.dir(error.context, { depth: null });
 		}
 
-		throw error
+		throw error;
 	}
 }
 

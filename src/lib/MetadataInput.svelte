@@ -140,10 +140,7 @@
 			if (_optionsCount > 100) return;
 			console.debug('Fetching options for metadata', metadataId);
 			signal.throwIfAborted();
-			options = await metadataOptionsOf(
-				databaseHandle(),
-				metadataId
-			);
+			options = await metadataOptionsOf(databaseHandle(), metadataId);
 			console.debug('Fetched options for metadata', metadataId, options);
 		}
 	);

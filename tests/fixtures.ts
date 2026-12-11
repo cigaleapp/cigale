@@ -5,6 +5,7 @@ import 'urlpattern-polyfill';
 import type { AppFixture } from './fixtures/app.js';
 import type { ONNXModelsFixture } from './fixtures/onnxmodels.js';
 import type { OPFSTestArg } from './utils/opfs.js';
+import type { PlaywrightBuiltinFixtures } from './utils/types.js';
 import type { NetworkFixture } from '@msw/playwright';
 
 import { defineNetworkFixture } from '@msw/playwright';
@@ -17,7 +18,6 @@ import { app } from './fixtures/app.js';
 import { forEachTest, forEachWorker } from './fixtures/foreachtest.js';
 import { onnxmodels } from './fixtures/onnxmodels.js';
 import { tempfiles } from './fixtures/tempfiles.js';
-import type { PlaywrightBuiltinFixtures } from './utils/types.js';
 
 type ExtraTestArgs = {
 	forEachTest: void;
@@ -38,7 +38,7 @@ type ExtraTestArgs = {
 		| Exclude<import('@playwright/test').BrowserContextOptions['storageState'], string>;
 };
 
-export type AllFixtures = PlaywrightBuiltinFixtures & ExtraTestArgs
+export type AllFixtures = PlaywrightBuiltinFixtures & ExtraTestArgs;
 
 const _test = base.extend<ExtraTestArgs, { forEachWorker: void }>({
 	tempfiles,

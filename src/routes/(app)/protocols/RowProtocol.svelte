@@ -78,7 +78,7 @@
 	);
 </script>
 
-<li >
+<li>
 	<details open={expanded}>
 		<summary>
 			<section class="logo">

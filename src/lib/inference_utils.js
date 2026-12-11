@@ -198,8 +198,10 @@ function nms(candidates, iouThreshold) {
 		const [cx, cy, w, h] = candidate.box;
 		const suppressed = kept.some((k) => {
 			const [kcx, kcy, kw, kh] = k.box;
-			return IoU([cx - w / 2, cy - h / 2, w, h], [kcx - kw / 2, kcy - kh / 2, kw, kh]) >
-				iouThreshold;
+			return (
+				IoU([cx - w / 2, cy - h / 2, w, h], [kcx - kw / 2, kcy - kh / 2, kw, kh]) >
+				iouThreshold
+			);
 		});
 		if (!suppressed) kept.push(candidate);
 	}

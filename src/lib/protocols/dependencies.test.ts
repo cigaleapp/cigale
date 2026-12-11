@@ -2,9 +2,8 @@ import { beforeEach, describe, expect, test } from 'vitest';
 
 import 'fake-indexeddb/auto';
 
-import { Protocol } from '../schemas/protocols.js';
 import { openDatabase } from '../idb.svelte.js';
-
+import { Protocol } from '../schemas/protocols.js';
 import { dependentProtocols } from './dependencies.js';
 
 beforeEach(async () => {
@@ -23,7 +22,7 @@ async function putProtocol(id: string, imports: { from: string }[] = []) {
 			authors: [],
 			metadata: [],
 			imports,
-		}),
+		})
 	);
 }
 

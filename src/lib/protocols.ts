@@ -177,7 +177,7 @@ export async function upgradeProtocol({
 
 	await swarpc.importProtocol({ source });
 
-	// swarpc.importProtocol does db refreshing 
+	// swarpc.importProtocol does db refreshing
 
 	const newVersion = tables.Protocol.getFromState(id)?.version;
 

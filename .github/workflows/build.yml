@@ -43,7 +43,7 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
-   
+
       - name: Set env vars depending on $PR_NUMBER
         run: |
           if [[ -z "$PR_NUMBER" ]]; then

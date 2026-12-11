@@ -17,7 +17,7 @@ function mockFileServer(
 		/** Reply 200 with the whole file instead of 206 when a Range header is sent */
 		ignoreRanges?: boolean;
 		headStatus?: number;
-	} = {},
+	} = {}
 ) {
 	const bytes = new TextEncoder().encode(content);
 	const fetchMock = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
@@ -26,7 +26,7 @@ function mockFileServer(
 				ok: headStatus === 200,
 				status: headStatus,
 				headers: new Headers(
-					headStatus === 200 ? { 'Content-Length': String(bytes.length) } : {},
+					headStatus === 200 ? { 'Content-Length': String(bytes.length) } : {}
 				),
 			} as Response;
 		}
@@ -41,7 +41,11 @@ function mockFileServer(
 				const end = Math.min(Number.parseInt(match[2]), bytes.length - 1);
 
 				if (start >= bytes.length) {
-					return { ok: false, status: 416, statusText: 'Range Not Satisfiable' } as Response;
+					return {
+						ok: false,
+						status: 416,
+						statusText: 'Range Not Satisfiable',
+					} as Response;
 				}
 
 				return {
@@ -76,7 +80,7 @@ describe('httpStreamLines', () => {
 		mockFileServer(content);
 
 		const streamed = await Array.fromAsync(
-			httpStreamLines('https://files.example/options.txt', { chunkSize: 10 }),
+			httpStreamLines('https://files.example/options.txt', { chunkSize: 10 })
 		);
 
 		expect(streamed.map((l) => l.text)).toEqual(lines);
@@ -88,7 +92,7 @@ describe('httpStreamLines', () => {
 		mockFileServer(content);
 
 		const streamed = await Array.fromAsync(
-			httpStreamLines('https://files.example/options.txt', { chunkSize: 4 }),
+			httpStreamLines('https://files.example/options.txt', { chunkSize: 4 })
 		);
 
 		expect(content.length).toBe(12);
@@ -107,7 +111,7 @@ describe('httpStreamLines', () => {
 		mockFileServer(content);
 
 		const streamed = await Array.fromAsync(
-			httpStreamLines('https://files.example/options.txt', { chunkSize: 4 }),
+			httpStreamLines('https://files.example/options.txt', { chunkSize: 4 })
 		);
 
 		expect(streamed.map((l) => l.text)).toEqual(['one', 'three']);
@@ -121,7 +125,7 @@ describe('httpStreamLines', () => {
 		mockFileServer('one\ntwo');
 
 		const streamed = await Array.fromAsync(
-			httpStreamLines('https://files.example/options.txt', { chunkSize: 3 }),
+			httpStreamLines('https://files.example/options.txt', { chunkSize: 3 })
 		);
 
 		expect(streamed.map((l) => l.text)).toEqual(['one', 'two']);
@@ -131,7 +135,7 @@ describe('httpStreamLines', () => {
 		mockFileServer('0123456789abcdefgh\n');
 
 		const streamed = await Array.fromAsync(
-			httpStreamLines('https://files.example/options.txt', { chunkSize: 5 }),
+			httpStreamLines('https://files.example/options.txt', { chunkSize: 5 })
 		);
 
 		expect(streamed.map((l) => l.text)).toEqual(['0123456789abcdefgh']);
@@ -141,7 +145,7 @@ describe('httpStreamLines', () => {
 		mockFileServer('one\ntwo\n', { headStatus: 206 }); // no Content-Length header
 
 		const streamed = await Array.fromAsync(
-			httpStreamLines('https://files.example/options.txt', { chunkSize: 4 }),
+			httpStreamLines('https://files.example/options.txt', { chunkSize: 4 })
 		);
 
 		expect(streamed.map((l) => l.text)).toEqual(['one', 'two']);
@@ -156,7 +160,7 @@ describe('httpStreamLines', () => {
 		mockFileServer(content);
 
 		const streamed = await Array.fromAsync(
-			httpStreamLines('https://files.example/options.txt', { chunkSize: 7 }),
+			httpStreamLines('https://files.example/options.txt', { chunkSize: 7 })
 		);
 
 		const progresses = streamed.map((l) => l.progressInFile ?? 0);
@@ -171,9 +175,7 @@ describe('httpStreamLines', () => {
 		mockFileServer('whatever', { ignoreRanges: true });
 
 		await expect(
-			Array.fromAsync(
-				httpStreamLines('https://files.example/options.txt', { chunkSize: 4 }),
-			),
+			Array.fromAsync(httpStreamLines('https://files.example/options.txt', { chunkSize: 4 }))
 		).rejects.toThrow(/does not support range requests/);
 	});
 
@@ -184,7 +186,7 @@ describe('httpStreamLines', () => {
 			httpStreamLines('https://files.example/options.txt', {
 				chunkSize: 4,
 				fallback: true,
-			}),
+			})
 		);
 
 		expect(streamed.map((l) => l.text)).toEqual(['one', 'two', 'three']);
@@ -210,13 +212,13 @@ describe('httpStreamLines', () => {
 					statusText: 'Internal Server Error',
 					text: async () => 'boom',
 				} as Response;
-			}),
+			})
 		);
 
 		await expect(
 			Array.fromAsync(
-				httpStreamLines('https://files.example/options.txt', { fallback: true }),
-			),
+				httpStreamLines('https://files.example/options.txt', { fallback: true })
+			)
 		).rejects.toThrow('boom');
 	});
 });
@@ -234,7 +236,7 @@ describe('httpStreamProcessLines', () => {
 			httpStreamProcessLines(Option, {
 				at: 'https://files.example/options.csv',
 				format: 'csv-commas',
-			}),
+			})
 		);
 
 		expect(lines.map((l) => l.parsed)).toEqual([
@@ -252,7 +254,7 @@ describe('httpStreamProcessLines', () => {
 			httpStreamProcessLines(Option, {
 				at: 'https://files.example/options.csv',
 				format: 'csv-semicolons',
-			}),
+			})
 		);
 
 		expect(lines.map((l) => l.parsed)).toEqual([
@@ -268,7 +270,7 @@ describe('httpStreamProcessLines', () => {
 			httpStreamProcessLines(Option, {
 				at: 'https://files.example/options.csv',
 				format: 'csv-commas',
-			}),
+			})
 		);
 
 		expect(lines.map((l) => l.parsed?.key)).toEqual(['one', 'two']);
@@ -281,7 +283,7 @@ describe('httpStreamProcessLines', () => {
 			httpStreamProcessLines(Option, {
 				at: 'https://files.example/options.csv',
 				format: 'csv-commas',
-			}),
+			})
 		);
 
 		expect(lines[0].parsed).toEqual({ key: 'one', label: 'Un' });
@@ -299,7 +301,7 @@ describe('httpStreamProcessLines', () => {
 				at: 'https://files.example/options.txt',
 				format: 'txt',
 				postprocess: '{ "key": raw, "label": raw }',
-			}),
+			})
 		);
 
 		expect(lines.map((l) => l.parsed)).toEqual([
@@ -314,7 +316,7 @@ describe('httpStreamProcessLines', () => {
 				JSON.stringify({ count: 2 }),
 				JSON.stringify({ key: 'one', label: 'Un' }),
 				JSON.stringify({ key: 'two', label: 'Deux' }),
-			].join('\n'),
+			].join('\n')
 		);
 
 		const lines = await Array.fromAsync(
@@ -323,7 +325,7 @@ describe('httpStreamProcessLines', () => {
 				format: 'json-lines',
 				// totalCount is only available for json-lines
 				postprocess: '{ "key": line.key, "label": line.label, "total": totalCount }',
-			}),
+			})
 		);
 
 		expect(lines.map((l) => l.parsed)).toEqual([
@@ -342,13 +344,10 @@ describe('httpStreamProcessLines', () => {
 				at: 'https://files.example/options.txt',
 				format: 'txt',
 				postprocess: 'raw = "keep" ? { "key": raw, "label": raw } : undefined',
-			}),
+			})
 		);
 
-		expect(lines.map((l) => l.parsed)).toEqual([
-			{ key: 'keep', label: 'keep' },
-			undefined,
-		]);
+		expect(lines.map((l) => l.parsed)).toEqual([{ key: 'keep', label: 'keep' }, undefined]);
 	});
 
 	test('postprocess errors are reported on the line', async () => {
@@ -360,7 +359,7 @@ describe('httpStreamProcessLines', () => {
 				format: 'txt',
 				// Wrong argument count for $substring: parses fine, errors at evaluation
 				postprocess: '$substring("abc")',
-			}),
+			})
 		);
 
 		expect(lines.every((l) => l.parsed === undefined)).toBe(true);
@@ -373,15 +372,15 @@ describe('httpStreamProcessLines', () => {
 		await expect(
 			Array.fromAsync(
 				// Not a valid URL, rejected at runtime
-				httpStreamProcessLines(Option, { at: 'not a url', format: 'csv-commas' }),
-			),
+				httpStreamProcessLines(Option, { at: 'not a url', format: 'csv-commas' })
+			)
 		).rejects.toBeDefined();
 
 		await expect(
 			Array.fromAsync(
 				// @ts-expect-error testing an invalid config
-				httpStreamProcessLines(Option, { at: 'https://x.example/a.csv', format: 'tsv' }),
-			),
+				httpStreamProcessLines(Option, { at: 'https://x.example/a.csv', format: 'tsv' })
+			)
 		).rejects.toBeDefined();
 	});
 });

@@ -6,11 +6,11 @@ on:
       artifact:
         type: string
         description: Name of artifact to download built app from. If empty, app will be built here.
-        default: ""
+        default: ''
       tag:
         type: string
         description: Additional tag to apply to the image
-        default: ""
+        default: ''
       registry:
         type: string
         default: ghcr.io/cigaleapp

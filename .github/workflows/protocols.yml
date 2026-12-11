@@ -56,7 +56,7 @@ jobs:
           # it is a plain tree diff against a fetched SHA); empty elsewhere,
           # which keeps the whole-PR-diff check for opened/reopened and the
           # pushed-commits check for push events.
-          token: ""
+          token: ''
           base: ${{ github.event.action == 'synchronize' && github.event.before || '' }}
           filters: |
             protocols:

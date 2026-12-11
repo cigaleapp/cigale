@@ -1,5 +1,5 @@
-import { BirdNetClassmapping } from '../modules/birdnet.js';
 import { CladedName, matchCladedName, Option, Specializer } from '../lib/modules.js';
+import { BirdNetClassmapping } from '../modules/birdnet.js';
 
 export class Birds implements Specializer {
 	name = 'birds' as const;

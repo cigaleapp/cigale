@@ -13,7 +13,7 @@
 	import LoadingScreen from '#lib/LoadingScreen.svelte';
 	import LoadingText from '#lib/LoadingText.svelte';
 	import { IsMobile } from '#lib/mobile.svelte.js';
-	import { goto, } from '#lib/paths.js';
+	import { goto } from '#lib/paths.js';
 	import { seo } from '#lib/seo.svelte.js';
 	import { switchSession } from '#lib/sessions.js';
 	import { getSettings, isDebugMode } from '#lib/settings.svelte.js';

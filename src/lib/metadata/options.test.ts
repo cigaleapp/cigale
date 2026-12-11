@@ -2,9 +2,8 @@ import 'fake-indexeddb/auto';
 
 import { beforeEach, describe, expect, test } from 'vitest';
 
-import { openDatabase } from '../idb.svelte.js';
 import { Schemas } from '../database.js';
-
+import { openDatabase } from '../idb.svelte.js';
 import {
 	findMetadataOption,
 	metadataOptionId,
@@ -29,9 +28,7 @@ describe('metadataOptionId', () => {
 
 describe('namespaceToMetadataOptionInDB', () => {
 	test('prefixes the given value with the namespaced metadata id', () => {
-		expect(namespaceToMetadataOptionInDB('proto__meta', 'a label')).toBe(
-			'proto__meta:a label',
-		);
+		expect(namespaceToMetadataOptionInDB('proto__meta', 'a label')).toBe('proto__meta:a label');
 	});
 
 	test('keeps colons in the value intact', () => {

@@ -28,7 +28,7 @@ jobs:
       - name: Push notification
         uses: ./.github/actions/notify
         with:
-          title: "🛫 PR #${{ github.event.pull_request.number }} (${{ github.event.pull_request.head.ref }}) is starting mergeability checks"
+          title: '🛫 PR #${{ github.event.pull_request.number }} (${{ github.event.pull_request.head.ref }}) is starting mergeability checks'
           message: Checks started
           url: https://${{ github.server }}/${{ github.repository }}/pull/${{ github.event.pull_request.number }}
 
@@ -89,7 +89,7 @@ jobs:
     name: Build (regular)
     uses: ./.github/workflows/build.yml
     with:
-      base-path: ""
+      base-path: ''
       debug: false
 
   build-github-pages:
@@ -205,7 +205,7 @@ jobs:
         uses: ./.github/actions/number-change
         with:
           file: android/.native-code-version
-          lhs: ""
+          lhs: ''
 
       - name: Verify that it changed
         run: |
@@ -327,8 +327,8 @@ jobs:
       - dont-merge-comment
 
     env:
-      TITLE: "👀 PR #${{ github.event.pull_request.number }} (${{ github.event.pull_request.head.ref }}) checks finished"
-      MESSAGE: "No further information available"
+      TITLE: '👀 PR #${{ github.event.pull_request.number }} (${{ github.event.pull_request.head.ref }}) checks finished'
+      MESSAGE: 'No further information available'
       URL: ${{ github.event.pull_request._links.html.href }}
       GH_TOKEN: ${{ github.token }}
 

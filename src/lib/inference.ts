@@ -166,13 +166,11 @@ export async function loadModel({
 		('classmapping' in config && config.classmapping) ||
 		('classes' in config && config.classes)
 	) {
-		classmapping = await (
-			loadClassmapping(databaseHandle(), metadataId, config, {
-				onProgress(done, total) {
-					onProgress(splitProgress('classmapping', done / total));
-				},
-			})
-		);
+		classmapping = await loadClassmapping(databaseHandle(), metadataId, config, {
+			onProgress(done, total) {
+				onProgress(splitProgress('classmapping', done / total));
+			},
+		});
 	}
 
 	const loaded = await swarpc.loadModel.broadcast.once.orThrow({
@@ -355,7 +353,7 @@ export async function classify({
 	image: ort.Tensor;
 	model: ort.InferenceSession;
 	abortSignal?: AbortSignal | undefined;
-	debug?: undefined|boolean;
+	debug?: undefined | boolean;
 }): Promise<number[]> {
 	const input = await preprocessTensor(settings, image, MEAN, STD, abortSignal);
 

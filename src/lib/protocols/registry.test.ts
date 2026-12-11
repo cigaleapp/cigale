@@ -5,9 +5,7 @@ import 'fake-indexeddb/auto';
 import { openDatabase } from '../idb.svelte.js';
 import { Protocol } from '../schemas/protocols.js';
 
-const DEFAULT_REGISTRY_URLS: string[] = JSON.parse(
-	import.meta.env.protocolRegistryUrls ?? '[]',
-);
+const DEFAULT_REGISTRY_URLS: string[] = JSON.parse(import.meta.env.protocolRegistryUrls ?? '[]');
 
 type RegistryProtocol = {
 	id: string;
@@ -67,10 +65,7 @@ function freshRegistryURL(name: string) {
 
 function defaultRoutes(): Record<string, () => Response | Promise<Response>> {
 	return Object.fromEntries(
-		DEFAULT_REGISTRY_URLS.map((u) => [
-			u,
-			() => json({ protocols: [] }) as Response,
-		]),
+		DEFAULT_REGISTRY_URLS.map((u) => [u, () => json({ protocols: [] }) as Response])
 	);
 }
 
@@ -185,7 +180,7 @@ describe('fetchProtocolsFromRegistries', () => {
 					async () => {
 						throw new Error('network down');
 					},
-				]),
+				])
 			),
 			[urlA]: async () => {
 				throw new Error('network down');
@@ -193,7 +188,7 @@ describe('fetchProtocolsFromRegistries', () => {
 		});
 
 		await expect(registry.fetchProtocolsFromRegistries()).rejects.toThrow(
-			'Failed to fetch any protocol registry',
+			'Failed to fetch any protocol registry'
 		);
 	}, 60_000);
 });
@@ -208,12 +203,9 @@ describe('addProtocolRegistry', () => {
 		};
 		mockFetch({
 			...defaultRoutes(),
-			[urls.A]: () =>
-				json({ protocols: [protocolEntry({ id: sameId, version: 1 })] }),
-			[urls.B]: () =>
-				json({ protocols: [protocolEntry({ id: sameId, version: 2 })] }),
-			[urls.C]: () =>
-				json({ protocols: [protocolEntry({ id: sameId, version: 3 })] }),
+			[urls.A]: () => json({ protocols: [protocolEntry({ id: sameId, version: 1 })] }),
+			[urls.B]: () => json({ protocols: [protocolEntry({ id: sameId, version: 2 })] }),
+			[urls.C]: () => json({ protocols: [protocolEntry({ id: sameId, version: 3 })] }),
 		});
 
 		return { registry, urls };
@@ -270,9 +262,7 @@ describe('lookupMostRecentCompatibleProtocol', () => {
 		const registry = await setup([protocolEntry({ id: 'com.example.lookup1' })]);
 
 		const url = await registry.lookupMostRecentCompatibleProtocol('com.example.lookup1');
-		expect(url.toString()).toBe(
-			'https://files.example/com.example.proto.cigaleprotocol.json',
-		);
+		expect(url.toString()).toBe('https://files.example/com.example.proto.cigaleprotocol.json');
 	});
 
 	test('falls back to the newest compatible older version', async () => {
@@ -297,12 +287,14 @@ describe('lookupMostRecentCompatibleProtocol', () => {
 			protocolEntry({
 				id: 'com.example.lookup3',
 				manifestVersion: '99.0',
-				older: [{ version: 1, manifestVersion: '98.0', url: 'https://files.example/v1.json' }],
+				older: [
+					{ version: 1, manifestVersion: '98.0', url: 'https://files.example/v1.json' },
+				],
 			}),
 		]);
 
 		await expect(
-			registry.lookupMostRecentCompatibleProtocol('com.example.lookup3'),
+			registry.lookupMostRecentCompatibleProtocol('com.example.lookup3')
 		).rejects.toThrow("Mettez à jour l'app pour installer ce protocole");
 	});
 
@@ -310,7 +302,7 @@ describe('lookupMostRecentCompatibleProtocol', () => {
 		const registry = await setup([]);
 
 		await expect(
-			registry.lookupMostRecentCompatibleProtocol('com.example.unknown'),
+			registry.lookupMostRecentCompatibleProtocol('com.example.unknown')
 		).rejects.toThrow('Protocole com.example.unknown inconnu');
 	});
 });
@@ -339,7 +331,7 @@ describe('listAllProtocols', () => {
 					description: '',
 					authors: [],
 					metadata: [],
-				}),
+				})
 			);
 		}
 
@@ -351,8 +343,10 @@ describe('listAllProtocols', () => {
 			...Object.fromEntries(
 				DEFAULT_REGISTRY_URLS.map((u) => [
 					u,
-					failRegistry ? (fail as () => Promise<Response>) : () => json({ protocols: [] }) as Response,
-				]),
+					failRegistry
+						? (fail as () => Promise<Response>)
+						: () => json({ protocols: [] }) as Response,
+				])
 			),
 			[urlA]: failRegistry
 				? (fail as () => Promise<Response>)
@@ -376,11 +370,14 @@ describe('listAllProtocols', () => {
 		// Filter out entries cached by other tests
 		const ids = entries
 			.filter((e) =>
-				['local.proto', 'registry.proto', 'hidden.proto'].includes(e.protocol.id),
+				['local.proto', 'registry.proto', 'hidden.proto'].includes(e.protocol.id)
 			)
 			.map((e) => [e.protocol.id, e.installed]);
 
-		expect(ids).toEqual([['local.proto', true], ['registry.proto', false]]);
+		expect(ids).toEqual([
+			['local.proto', true],
+			['registry.proto', false],
+		]);
 
 		// Installed protocols are listed before registry protocols
 		const localIndex = entries.findIndex((e) => e.protocol.id === 'local.proto');
@@ -399,9 +396,7 @@ describe('listAllProtocols', () => {
 		const entries = await Array.fromAsync(listAllProtocols(db));
 
 		const marked = entries
-			.filter((e) =>
-				['compatible.proto', 'incompatible.proto'].includes(e.protocol.id),
-			)
+			.filter((e) => ['compatible.proto', 'incompatible.proto'].includes(e.protocol.id))
 			.toSorted((a, b) => a.protocol.id.localeCompare(b.protocol.id));
 
 		expect(marked).toMatchObject([
@@ -418,7 +413,7 @@ describe('listAllProtocols', () => {
 		const [entry] = await Array.fromAsync(listAllProtocols(db));
 
 		expect(entry.protocol.source).toBe(
-			'https://files.example/com.example.proto.cigaleprotocol.json',
+			'https://files.example/com.example.proto.cigaleprotocol.json'
 		);
 	});
 
@@ -431,7 +426,10 @@ describe('listAllProtocols', () => {
 		const entries = await Array.fromAsync(listAllProtocols(db));
 
 		expect(entries).toContainEqual(
-			expect.objectContaining({ protocol: expect.objectContaining({ id: 'local.proto' }), installed: true }),
+			expect.objectContaining({
+				protocol: expect.objectContaining({ id: 'local.proto' }),
+				installed: true,
+			})
 		);
 	});
 });

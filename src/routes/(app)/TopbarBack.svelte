@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Path, PageRouteId } from '$app/types';
+	import type { PageRouteId, Path } from '$app/types';
 	import type { Snippet } from 'svelte';
 
 	import { formatDistanceToNow } from 'date-fns';

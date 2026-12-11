@@ -3,9 +3,8 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import 'fake-indexeddb/auto';
 
 import { Schemas } from '../database.js';
-import { Protocol } from '../schemas/protocols.js';
 import { openDatabase } from '../idb.svelte.js';
-
+import { Protocol } from '../schemas/protocols.js';
 import { uninstallProtocol } from './uninstall.js';
 
 beforeEach(async () => {
@@ -27,7 +26,7 @@ async function putProtocol(id: string, imports: { from: string }[] = []) {
 			authors: [],
 			metadata: [],
 			imports,
-		}),
+		})
 	);
 }
 
@@ -71,7 +70,7 @@ async function seed() {
 			gridSize: 1,
 			showInputHints: false,
 			autoUpdateProtocols: { 'com.test.base': true },
-		}),
+		})
 	);
 
 	await putProtocol('com.test.base');

@@ -134,12 +134,12 @@ describe('gallery', () => {
 			const item1 = {
 				id: '1',
 				name: 'Item 1',
-				metadata: { 'namespace__field': { confidence: 0.5 } },
+				metadata: { namespace__field: { confidence: 0.5 } },
 			};
 			const item2 = {
 				id: '2',
 				name: 'Item 2',
-				metadata: { 'namespace__field': { confidence: 0.9 } },
+				metadata: { namespace__field: { confidence: 0.9 } },
 			};
 
 			expect(sorter(item1, item2)).toBeLessThan(0);
@@ -209,7 +209,7 @@ describe('gallery', () => {
 			const grouper = await galleryItemsGrouper(settings);
 			expect(grouper).toBeDefined();
 
-			const itemWith = { metadata: { 'namespace__field': { value: 'test' } } };
+			const itemWith = { metadata: { namespace__field: { value: 'test' } } };
 			const itemWithout = { metadata: {} };
 
 			const [keyWith, labelWith] = grouper!(itemWith);
@@ -240,9 +240,9 @@ describe('gallery', () => {
 
 			const grouper = await galleryItemsGrouper(settings);
 
-			const item1 = { metadata: { 'namespace__field': { confidence: 0.9 } } };
-			const item2 = { metadata: { 'namespace__field': { confidence: 0.6 } } };
-			const item3 = { metadata: { 'namespace__field': { confidence: 0.3 } } };
+			const item1 = { metadata: { namespace__field: { confidence: 0.9 } } };
+			const item2 = { metadata: { namespace__field: { confidence: 0.6 } } };
+			const item3 = { metadata: { namespace__field: { confidence: 0.3 } } };
 
 			const [key1] = grouper!(item1);
 			const [key2] = grouper!(item2);
@@ -307,7 +307,7 @@ describe('gallery', () => {
 			const itemA = {
 				id: 'a',
 				name: 'Item A',
-				metadata: { 'namespace__field': { value: 'test' } },
+				metadata: { namespace__field: { value: 'test' } },
 			};
 			const itemB = {
 				id: 'b',

@@ -91,7 +91,7 @@ export const PROCEDURES = {
 		input: type({
 			source: ['string.url | URL | File', '|', HTTPRequest],
 			/** Used to make sure the newly fetched protocol's id matches this one, when upgrading */
-			'id?': 'string'
+			'id?': 'string',
 		}),
 		progress: type({
 			protocol: 'string',

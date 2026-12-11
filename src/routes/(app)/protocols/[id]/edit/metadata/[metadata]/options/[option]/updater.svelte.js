@@ -2,14 +2,8 @@ import { ArkErrors } from 'arktype';
 
 import { errorMessage } from '#lib/i18n.js';
 import { databaseHandle, dependencyURI, get, set } from '#lib/idb.svelte.js';
-import { findMetadataOption, 
-
-	metadataOptionId,
-} from '#lib/metadata/options.ts';
-import {
-	ensureNamespacedMetadataId,
-	namespacedMetadataId,
-} from '#lib/schemas/metadata.js';
+import { findMetadataOption, metadataOptionId } from '#lib/metadata/options.ts';
+import { ensureNamespacedMetadataId, namespacedMetadataId } from '#lib/schemas/metadata.js';
 import { toasts } from '#lib/toasts.svelte.js';
 import { invalidate } from '$app/navigation';
 import { page } from '$app/state';

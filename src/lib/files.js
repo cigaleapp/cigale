@@ -12,7 +12,7 @@ export async function promptForFiles({ accept = '', multiple = false } = {}) {
 	input.type = 'file';
 	if (accept) input.accept = typeof accept === 'string' ? accept : accept.join(',');
 	if (multiple) input.multiple = true;
-	// TODO: is this necessary? it was like this in 
+	// TODO: is this necessary? it was like this in
 	// promptForFiles()'s call for importing protocols
 	if (Capacitor.isNativePlatform()) input.accept = '*';
 
