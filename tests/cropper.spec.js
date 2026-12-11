@@ -87,7 +87,7 @@ test.describe('Cropper view', () => {
 		await page.getByText('leaf.jpeg', { exact: true }).click();
 		await app.path.wait(`/o/_/crop/${image.fileId}/`);
 		await page.waitForTimeout(1000);
-		await page.keyboard.press('Space');
+		await page.keyboard.press('Enter');
 		await app.path.wait(`/o/_/crop/${image.fileId}/`);
 		await assert(page.getByText('leaf.jpeg', { exact: true })).not.toBeVisible();
 	});
