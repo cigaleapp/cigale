@@ -7,6 +7,7 @@ import { databaseHandle, tables } from '#lib/idb.svelte.js';
 import { inferenceModelId } from '#lib/inference.js';
 import { storeMetadataErrors } from '#lib/metadata/storage.js';
 import { metadataDefinitionComparator } from '#lib/protocols.js';
+import { resolveObjectBytesIfNotWorker } from '#lib/storage/utils.js';
 import { ModelInput } from '#lib/schemas/neural.js';
 import { uiState } from '#lib/uistate.svelte.js';
 import { safeJSONStringify } from '#lib/utils.js';
@@ -83,10 +84,19 @@ export async function classifyImage(
 			},
 		};
 
+		const image = await tables.Image.get(id);
+		if (!image) throw new Error(`Image ${id} not found`);
+		if (!image.fileId) throw new Error(`Image ${id} has no image file attached`);
+
 		const { cancel, request: done } = swarpc.classify.cancelable({
 			imageId: id,
 			taskSettings,
 			inferenceSessionId,
+			imageBytes: await resolveObjectBytesIfNotWorker(
+				databaseHandle(),
+				'ImageFile',
+				image.fileId
+			),
 			metadataIds: {
 				cropbox: uiState.cropMetadataId,
 				target: metadata.id,
