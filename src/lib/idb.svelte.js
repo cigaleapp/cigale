@@ -47,6 +47,8 @@ export const _tablesState = $state({
 	Session: [],
 	Account: [],
 	CustomNeuralNetwork: [],
+	Questionnaire: [],
+	QuestionnaireAnswers: [],
 });
 
 /**

@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../static/survey.schema.json
+
+key: iins
+title: ''
+
+sections:
+  - key: iins
+    questions: [iins]
+
+questions:
+  iins:
+    type: enum
+    label: Veuillez sélectionner l'image qui représente le mieux votre sentiment d'appartenance à la nature.
+    description: |
+      Chaque image montre deux cercles (“Moi” et “Les autres”). Plus les cercles se chevauchent, plus vous vous sentez intégré(e) et connecté(e) à la nature.
+      Choisissez l’image qui correspond le mieux à ce que vous ressentez actuellement (au moment où vous répondez).
+      Il n’y a pas de bonne ou de mauvaise réponse.
+
+    # TODO: do we do a single image (like on the original survey) or one image per option? second would be nicer UX but may influence answers? idk
+
+    options:
+      - key: '1'
+        label: ''
+        # image: TODO
+      - key: '2'
+        label: ''
+        # image: TODO
+      - key: '3'
+        label: ''
+        # image: TODO
+      - key: '4'
+        label: ''
+        # image: TODO
+      - key: '5'
+        label: ''
+        # image: TODO
+      - key: '6'
+        label: ''
+        # image: TODO
+      - key: '7'
+        label: ''
+        # image: TODO
+      - key: no_answer
+        label: Je ne souhaite pas répondre
