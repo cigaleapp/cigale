@@ -198,7 +198,6 @@ jobs:
     with:
       artifact: ${{ needs.build-github-pages.outputs.artifact }}
       notify: ${{ contains(github.event.head_commit.message, '/notify') || contains(github.event.head_commit.message, '🚑') || contains(github.event.head_commit.message, ':ambulance:') }}
-      url: https://cigaleapp.github.io/cigale
 
   check-native-version:
     if: contains(github.event.pull_request.labels.*.name, 'android-native-changes')
