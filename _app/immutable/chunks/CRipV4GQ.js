@@ -1,0 +1,1 @@
+import{pt as e,vt as t}from"./CAPSp4w8.js";import{t as n}from"./F5J7C6-x.js";import{Et as r}from"./MA_BbZun.js";r();function i({title:e}){a(()=>{let t=n.currentSession?.name??`C.I.G.A.L.E.`,i=r();document.title=e?i(888,[e,t]):t})}function a(n){e()?n():t(()=>{n()})}export{i as t};

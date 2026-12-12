@@ -1,0 +1,1 @@
+import{n as e}from"../chunks/COiEfhsA.js";import{t}from"../chunks/5BPWf63k.js";import"../chunks/B6oyyWvb.js";import"../chunks/BzeFJw9Z.js";import"../chunks/CAPSp4w8.js";var n=e({load:()=>r});async function r({params:e}){await t(`/(app)/(sidepanel)/o/[observation]/classify/suggestions`,e)}function i(e){}export{i as component,n as universal};

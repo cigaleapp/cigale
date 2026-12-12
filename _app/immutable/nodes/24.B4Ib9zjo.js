@@ -1,0 +1,1 @@
+import"../chunks/B6oyyWvb.js";import{Y as e,en as t,p as n,q as r}from"../chunks/CAPSp4w8.js";import{t as i}from"../chunks/CUYQyjPR.js";var a=e(`<button>feur</button>`);function o(e){i(e,{items:[{label:`Feur`,items:[{key:`item`,label:`Item`}]}],trigger:(e,i=t)=>{var o=a();n(o,()=>({...i()})),r(e,o)},$$slots:{trigger:!0}})}export{o as component};

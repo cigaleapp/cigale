@@ -1,0 +1,1 @@
+import"./B6oyyWvb.js";import{Z as e,n as t,p as n,q as r}from"./CAPSp4w8.js";var i=new Set([`$$slots`,`$$events`,`$$legacy`]),a=e(`<svg><path fill="currentColor" d="M14 5H5v2h7v7.586H6.586L13 21l6.414-6.414H14z"></path></svg>`);function o(e,o){let s=t(o,i);var c=a();n(c,()=>({class:`icon`,viewBox:`0 0 24 24`,width:`1.2em`,height:`1.2em`,...s})),r(e,c)}export{o as t};
