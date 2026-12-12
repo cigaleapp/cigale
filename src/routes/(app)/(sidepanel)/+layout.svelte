@@ -3,13 +3,13 @@
 	import { fade } from 'svelte/transition';
 
 	import { page } from '$app/state';
-	import { toTopLeftCoords } from '#lib/BoundingBoxes.svelte';
-	import { promptForFiles } from '#lib/files';
-	import * as db from '#lib/idb.svelte';
-	import { openTransaction, tables } from '#lib/idb.svelte';
-	import { deleteImageOrAudioFile, deleteImageOrSound, imageFileId } from '#lib/images';
+	import { toTopLeftCoords } from '#lib/BoundingBoxes.svelte.js';
+	import { promptForFiles } from '#lib/files.js';
+	import * as db from '#lib/idb.svelte.js';
+	import { openTransaction, tables } from '#lib/idb.svelte.js';
+	import { deleteImageOrAudioFile, deleteImageOrSound, imageFileId } from '#lib/images.js';
 	import { ACCEPTED_IMPORT_TYPES } from '#lib/import/index.js';
-	import { defineKeyboardShortcuts } from '#lib/keyboard.svelte';
+	import { defineKeyboardShortcuts } from '#lib/keyboard.svelte.js';
 	import {
 		deleteMetadataValue,
 		mergeMetadataFromMediaAndObservations,
@@ -20,7 +20,7 @@
 		deleteObservation,
 		mergeToObservation,
 		newObservation,
-		removeImagesFromObservation,
+		removeFromObservation,
 	} from '#lib/observations.js';
 	import { cancelTask, importMore } from '#lib/queue.svelte.js';
 	import { seo } from '#lib/seo.svelte.js';
@@ -49,7 +49,7 @@
 		const protocol = uiState.currentProtocol;
 		if (!protocol) throw new Error('No protocol selected');
 
-		await db.openTransaction(['Image', 'Observation'], { mode: 'readwrite' }, async (tx) => {
+		await db.openTransaction(['Image', 'Sound', 'Observation'], { mode: 'readwrite' }, async (tx) => {
 			if (!uiState.currentSession)
 				throw new Error('No session selected, cannot split observations');
 
@@ -62,6 +62,14 @@
 					const image = await tx.objectStore('Image').get(imageId);
 					if (!image) continue;
 					const obs = newObservation({ image }, uiState.currentSession);
+					tx.objectStore('Observation').add(obs);
+					toselect.push(obs.id);
+				}
+
+				for (const soundId of obs.sounds) {
+					const sound = await tx.objectStore('Sound').get(soundId);
+					if (!sound) continue;
+					const obs = newObservation({ sound }, uiState.currentSession);
 					tx.objectStore('Observation').add(obs);
 					toselect.push(obs.id);
 				}

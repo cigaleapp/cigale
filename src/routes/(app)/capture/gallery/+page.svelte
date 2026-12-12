@@ -56,7 +56,6 @@
 			normalize: false,
 		});
 	}
-
 </script>
 
 <TopbarContent desktop>
@@ -131,7 +130,6 @@
 								{onclick}
 								id={name}
 								title={name}
-								dimensions={windowDimensions}
 								// TODO: allow selecting cards and doing sth with them
 								selectable={false}
 								image={isImage ? src : undefined}

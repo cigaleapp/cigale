@@ -81,82 +81,8 @@
 	<main in:fade={{ duration: 100 }}>
 		<Header />
 
-	<section class="sessions" data-scrollable="true">
-		{#if directory.platform === 'local'}
-			<div class="cards" in:fade={{ duration: 200 }}>
-				{#key directory}
-					<Cards
-						create={createSession}
-						sessions={tables.Session.state.filter(
-							(ses) => !directory.protocol || ses.protocol === directory.protocol
-						)}
-						card={(session) => ({
-							highlighted: uiState.currentSessionId === session.id,
-							tooltip: 'Ouvrir la session',
-							loading: 'Ouverture…',
-							async onclick() {
-								await switchSession(session.id);
-								// Get number of images in the session to decide which tab to open on
-								const imagesCount = sum(
-									await Promise.all([
-										countByIndex('Image', 'sessionId', session.id),
-										countByIndex('Sound', 'sessionId', session.id),
-									])
-								);
-
-								if (imagesCount > 0) {
-									await goto('/(app)/(sidepanel)/import');
-								} else {
-									await goto('/(app)/sessions/[id]', session);
-								}
-							},
-						})}
-						thumbnails={async function* ({ id }) {
-							const images = await listByIndex('Image', 'sessionId', id);
-							const sounds = await listByIndex('Sound', 'sessionId', id);
-
-							const firstUniqueFileIds = [
-								...new Set(
-									[...images, ...sounds]
-										.map((image) => image.fileId)
-										.filter(nonnull)
-								),
-							].slice(0, 4);
-
-							for (const fileId of firstUniqueFileIds) {
-								if (uiState.hasPreviewURL(fileId)) {
-									yield uiState.getPreviewURL(fileId)!;
-									continue;
-								}
-
-								await loadPreviewImage(fileId, 'global');
-								yield uiState.getPreviewURL(fileId)!;
-							}
-						}}
-					>
-						{#snippet subtitle({ id, createdAt })}
-							<LoadingText
-								mask="# médias"
-								value={async () => {
-									return sum(
-										await Promise.all([
-											countByIndex('Image', 'sessionId', id),
-											countByIndex('Sound', 'sessionId', id),
-										])
-									);
-								}}
-							>
-								{#snippet loaded(count)}
-									{plural(count, ['# média', '# médias'])}
-								{/snippet}
-							</LoadingText>
-							· <Datetime parts="date" show="absolute" value={createdAt} />
-						{/snippet}
-					</Cards>
-				{/key}
-			</div>
-		{:else if account}
-			{#key directory}
+		<section class="sessions" data-scrollable="true">
+			{#if directory.platform === 'local'}
 				<div class="cards" in:fade={{ duration: 200 }}>
 					{#key directory}
 						<Cards
@@ -171,11 +97,13 @@
 								async onclick() {
 									await switchSession(session.id);
 									// Get number of images in the session to decide which tab to open on
-									const imagesCount = await countByIndex(
-										'Image',
-										'sessionId',
-										session.id
+									const imagesCount = sum(
+										await Promise.all([
+											countByIndex('Image', 'sessionId', session.id),
+											countByIndex('Sound', 'sessionId', session.id),
+										])
 									);
+
 									if (imagesCount > 0) {
 										await goto('/(app)/(sidepanel)/import');
 									} else {
@@ -185,9 +113,14 @@
 							})}
 							thumbnails={async function* ({ id }) {
 								const images = await listByIndex('Image', 'sessionId', id);
+								const sounds = await listByIndex('Sound', 'sessionId', id);
 
 								const firstUniqueFileIds = [
-									...new Set(images.map((image) => image.fileId).filter(nonnull)),
+									...new Set(
+										[...images, ...sounds]
+											.map((image) => image.fileId)
+											.filter(nonnull)
+									),
 								].slice(0, 4);
 
 								for (const fileId of firstUniqueFileIds) {
@@ -203,14 +136,18 @@
 						>
 							{#snippet subtitle({ id, createdAt })}
 								<LoadingText
-									mask="# images"
-									value={async () =>
-										listByIndex('Image', 'sessionId', id).then(
-											(images) => images.length
-										)}
+									mask="# médias"
+									value={async () => {
+										return sum(
+											await Promise.all([
+												countByIndex('Image', 'sessionId', id),
+												countByIndex('Sound', 'sessionId', id),
+											])
+										);
+									}}
 								>
 									{#snippet loaded(count)}
-										{plural(count, ['# image', '# images'])}
+										{plural(count, ['# média', '# médias'])}
 									{/snippet}
 								</LoadingText>
 								· <Datetime parts="date" show="absolute" value={createdAt} />

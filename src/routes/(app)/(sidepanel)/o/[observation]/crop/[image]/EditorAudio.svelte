@@ -85,7 +85,7 @@
 	// Disable chrome swipe-to-next/prev page
 	$effect(overrideStyle('html, body', 'overscroll-behavior-x', 'none'));
 
-	const mobile = new IsMobile();
+	const mobile = IsMobile();
 
 	const visibleDurationRange = $derived.by(() => {
 		if (!waveformWidthPx) return [0, file.dimensions.duration] as const;

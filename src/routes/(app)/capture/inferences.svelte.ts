@@ -1,10 +1,8 @@
 import type { CaptureDevice } from './device.svelte.js';
-import type { FloatingMessage } from './floatingmessage.svelte.js';
 
 import { geolocationAccuracyToConfidence, getCurrentLocation } from '#lib/geolocation.js';
 import { databaseHandle, tables } from '#lib/idb.svelte.js';
 import { storeMetadataValue } from '#lib/metadata/storage.js';
-import { isMetadataInProtocol } from '#lib/schemas/protocols.js';
 import { uiState } from '#lib/uistate.svelte.js';
 
 export async function runCaptureInferences(
@@ -15,7 +13,7 @@ export async function runCaptureInferences(
 	if (!protocol) return;
 
 	const beforeTimerInferences = tables.Metadata.state
-		.filter((m) => isMetadataInProtocol(protocol, m.id))
+		.filter((m) => protocol.metadata.includes(m.id))
 		.filter((m) => m.infer && 'capture' in m.infer && m.infer.capture === selector);
 
 	async function askForPics() {

@@ -13,15 +13,8 @@
 	import LearnMoreLink from '#lib/LearnMoreLink.svelte';
 	import LoadingText, { Loading } from '#lib/LoadingText.svelte';
 	import Markdown from '#lib/Markdown.svelte';
-	import { resolveMetadataImport } from '#lib/metadata/imports.js';
 	import { metadataOption } from '#lib/metadata/index.js';
-	import { mergeMetadataFromImagesAndObservations } from '#lib/metadata/merging.js';
-	import {
-		ensureNamespacedMetadataId,
-		metadataOptionId,
-		removeNamespaceFromMetadataId,
-		splitMetadataId,
-	} from '#lib/schemas/metadata.js';
+	import { removeNamespaceFromMetadataId, splitMetadataId } from '#lib/schemas/metadata.js';
 	import { toMetadataRecord } from '#lib/schemas/results.js';
 	import { isDebugMode } from '#lib/settings.svelte.js';
 	import { uiState } from '#lib/uistate.svelte.js';

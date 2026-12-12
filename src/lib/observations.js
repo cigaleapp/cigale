@@ -159,9 +159,9 @@ export function fallbackObservationLabel(parts) {
 
 /**
  *
- * @param {Record<"image"|"sound", {id: string, filename: string}>} source
- * @param {import('#lib/database').Session} session
- * @returns {typeof import('#lib/database').Schemas.Observation.inferIn}
+ * @param {{ [typ in "image"|"sound"]?: {id: string, filename: string} }} source
+ * @param {import('#lib/database.js').Session} session
+ * @returns {typeof import('#lib/database.js').Schemas.Observation.inferIn}
  */
 export function newObservation(source, session) {
 	const observationId = generateId('Observation');
@@ -170,8 +170,8 @@ export function newObservation(source, session) {
 	return {
 		id: observationId,
 		sessionId: session.id,
-		images: type === 'image' ? [item.id] : [],
-		sounds: type === 'sound' ? [item.id] : [],
+		images: item && type === 'image' ? [item.id] : [],
+		sounds: item && type === 'sound' ? [item.id] : [],
 		addedAt: new Date().toISOString(),
 		label: fallbackObservationLabel([item]),
 		metadataOverrides: {},
@@ -283,10 +283,7 @@ export function observationMetadata({ definitions, observation, medias, filterTy
 		definitions: definitions.filter((d) => !filterType || d.type === filterType),
 		observations: [],
 		medias: medias
-			.filter(
-				({ id }) =>
-					observation.images.includes(id) || observation.sounds?.includes(id)
-			)
+			.filter(({ id }) => observation.images.includes(id) || observation.sounds?.includes(id))
 			.toSorted(
 				compareBy(({ id }) => {
 					const imageIndex = observation.images.indexOf(id);
