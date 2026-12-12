@@ -163,8 +163,9 @@
 		{position}
 		{title}
 		maxHeight={Math.min(
-			estimatedHeight,
-			windowHeight * 0.9 /* don't take more than 90% of the screen height */
+			estimatedHeight ?? 0,
+			// don't take more than 90% of the screen height
+			(windowHeight.current ?? 0) * 0.9
 		)}
 	>
 		<Submenu

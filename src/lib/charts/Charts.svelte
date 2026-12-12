@@ -47,7 +47,7 @@
 			return verticalAutoLayout([...Object.keys(sections), ...Object.keys(blocks)]);
 		}
 
-		if (layoutMinWidth(cells) > windowWidth) {
+		if (layoutMinWidth(cells) > windowWidth.current) {
 			return verticalAutoLayout(unique(cells.flat()).filter((cell) => cell !== null));
 		}
 
