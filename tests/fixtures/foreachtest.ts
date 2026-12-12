@@ -12,26 +12,32 @@ import {
 	dumpDatabase,
 	loadPredownloadedModels,
 	mockPredownloadedModels,
+	mockProtocolSourceURL,
+	mockUrl,
+	restoreOPFS,
+	supportsOpfs,
 } from '#e2e/utils/index.js';
-import { mockOPFSOnWebWorkers, restoreOPFSState } from '#e2e/utils/opfs.ts';
 
 let preloadedModels: PredownloadedModel[] = [];
 
 export async function forEachTest(
-	{ page, context, browserName, app, opfsState, permissions, baseURL }: AllFixtures,
+	{
+		page,
+		context,
+		app,
+		storageState,
+	}: PlaywrightTestArgs & PlaywrightTestOptions & ExtraTestArgs,
 	use: () => Promise<void>,
 	info: TestInfo
 ) {
-	if (!baseURL) throw new Error('baseURL not set, set it in playwright config');
-
-	if (browserName === 'chromium') {
+  if (browserName === 'chromium') {
 		await context.grantPermissions([...(permissions ?? []), 'local-network-access'], {
 			origin: new URL(baseURL).origin,
 		});
 	}
-
-	if (opfsState) {
-		await restoreOPFSState(page, opfsState);
+  
+	if (storageState && !supportsOpfs(page)) {
+		await restoreOPFS(page, storageState);
 	}
 
 	await context.route('**/*', async (route) => {
@@ -102,7 +108,6 @@ export async function forEachTest(
 	try {
 		if (!info.tags.includes('@blank')) {
 			await page.goto('./');
-			await mockOPFSOnWebWorkers(page);
 			await app.db.ready();
 		}
 
