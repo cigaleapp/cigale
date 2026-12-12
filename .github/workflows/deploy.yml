@@ -66,13 +66,13 @@ jobs:
         run: |
           echo "Checking if '$string' is in response at $url"
           touch index.html
-          curl -fsSL $url > index.html || touch index.html
+          curl -sSL $url > index.html || touch index.html
           while ! grep -F "$string" index.html; do
             echo "Deployment not live yet, waiting..."
             sleep 5
             rm index.html
             touch index.html
-            curl -fsSL $url > index.html || echo failed
+            curl -sSL $url > index.html || echo failed
             grep -A 2 -B 2 '<code class="app-version"' index.html
           done
 
