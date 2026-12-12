@@ -57,7 +57,7 @@ jobs:
 
       - name: Set deployed URL
         id: deployed
-        run: echo url=https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: echo url=https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }} >> $GITHUB_OUTPUT
 
       - name: Wait for URL to be reachable
         env:
