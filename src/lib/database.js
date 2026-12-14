@@ -37,6 +37,9 @@ import {
 	Protocol as ProtocolSchema,
 } from './schemas/protocols.js';
 import { Session as SessionSchema } from './schemas/sessions.js';
+import {
+	Fillout as FilloutSchema,
+} from './schemas/surveys.js';
 import { normalizeSearchStrings } from './search.js';
 import { clamp, ensureArray } from './utils.js';
 
@@ -132,6 +135,10 @@ const MetadataOption = table(
 );
 
 const Protocol = table('id', ProtocolSchema);
+
+// const Questionnaire = table('id', InquiryInDB);
+
+const Fillout = table('id', FilloutSchema);
 
 const Settings = table(
 	'id',
@@ -368,6 +375,7 @@ export const Tables = {
 	Account,
 	CustomNeuralNetwork,
 	BeamupCorrection,
+	Fillout,
 };
 
 /**

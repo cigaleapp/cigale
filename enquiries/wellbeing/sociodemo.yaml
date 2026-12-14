@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../static/survey.schema.json
+
+key: sociodemo
+title: ''
+
+sections:
+  - key: age_gender_language
+    questions: [age, gender, native_language, parents_language]
+  - key: study_level
+    questions: [study_level_parent1, study_level_parent2, study_level_self]
+    skip: answers.age = null or answers.age < 18
+
+_options:
+  # ISO-639-3
+  languages: &languages
+    - key: fra
+      label: Français
+    - key: ara
+      label: Arabe
+    - key: deu
+      label: Allemand
+    - key: eng
+      label: Anglais
+    - key: esp
+      label: Espagnol
+    - key: no_answer
+      label: Je ne souhaite pas préciser
+
+  studylevel: &studylevel
+    - key: pas_fini_college
+      label: N'a pas terminé le collège
+    - key: brevet_college
+      label: Brevet des collèges
+    - key: cap_bep
+      label: CAP, BEP ou équivalent
+    - key: baccalaureat
+      label: Baccalaureat ou équivalent
+    - key: bts_dut_deug_socio_paramedicaux
+      label: BTS, DUT, DEUG ou diplômes paramédicaux et sociaux (infirmières)
+    - key: universite
+      label: Etudes universitaires (licence, master, doctorat), écoles d’ingénieures ou diplôme docteur en santé
+    - key: no_answer
+      label: Je ne souhaite pas préciser
+
+questions:
+  age:
+    type: integer
+    required: false
+    label: Âge
+
+  gender:
+    type: enum
+    required: false
+    label: Genre
+    options:
+      - key: woman
+        label: Féminin
+      - key: man
+        label: Masculin
+      - key: enby
+        label: Non-binaire
+      - key: no_answer
+        label: Je ne souhaite pas le préciser
+
+  native_language:
+    type: enum
+    required: false
+    label: Langue(s) maternelle(s)
+    multiple: true
+    allow_other: Autre
+    options: *languages
+
+  parents_language:
+    type: enum
+    required: false
+    label: Autre(s) langue(s) parlée(s) par vos parents et grands-parents
+    multiple: true
+    allow_other: Autre
+    options: *languages
+
+  study_level_parent1:
+    type: enum
+    required: false
+    label: Niveau d’études le plus haut obtenu par votre mère ou Parent 1
+    allow_other: true
+    options: *studylevel
+
+  study_level_parent2:
+    type: enum
+    required: false
+    label: Niveau d’études le plus haut obtenu par votre père ou Parent 2
+    allow_other: true
+    options: *studylevel
+
+  study_level_self:
+    type: enum
+    required: false
+    label: Quel est le niveau d'études le plus haut que vous avez obtenu ?
+    allow_other: true
+    options: *studylevel

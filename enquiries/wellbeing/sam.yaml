@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../../static/survey.schema.json
+
+key: sam
+title: ''
+
+sections:
+  - key: sam
+    questions:
+      - pleasure_right_now
+      - activation_level_right_now
+      - control_sentiment_right_now
+
+questions:
+  pleasure_right_now:
+    type: enum
+    required: true
+    label: Ces dessins représentent votre niveau de plaisir/déplaisir, allant de très triste à très joyeux·se.
+    description: |
+      Sélectionnez la figure qui correspond le mieux à votre ressenti actuel, à cet instant précis.
+
+
+      Il n’y a pas de bonne ou de mauvaise réponse.
+
+    options:
+      - key: '1'
+        label: ''
+        # image: TODO
+      - key: '2'
+        label: ''
+        # image: TODO
+      - key: '3'
+        label: ''
+        # image: TODO
+      - key: '4'
+        label: ''
+        # image: TODO
+      - key: '5'
+        label: ''
+        # image: TODO
+      - key: '6'
+        label: ''
+        # image: TODO
+      - key: '7'
+        label: ''
+        # image: TODO
+      - key: no_answer
+        label: Je ne souhaite pas répondre
+
+  activation_level_right_now:
+    type: enum
+    required: true
+    label: Ces dessins représentent votre niveau d’activation, allant de très calme à très excité·e.
+    description: |
+      Sélectionnez la figure qui correspond le mieux à votre ressenti actuel, à cet instant précis.
+
+
+      Il n’y a pas de bonne ou de mauvaise réponse.
+    options:
+      - key: '1'
+        label: ''
+        # image: TODO
+      - key: '2'
+        label: ''
+        # image: TODO
+      - key: '3'
+        label: ''
+        # image: TODO
+      - key: '4'
+        label: ''
+        # image: TODO
+      - key: '5'
+        label: ''
+        # image: TODO
+      - key: '6'
+        label: ''
+        # image: TODO
+      - key: '7'
+        label: ''
+        # image: TODO
+      - key: no_answer
+        label: Je ne souhaite pas répondre
+
+  control_sentiment_right_now:
+    type: enum
+    required: true
+    label: Ces dessins représentent votre sentiment de contrôle, allant de complètement submergé·e à parfaitement en contrôle.
+    description: |
+      Sélectionnez la figure qui correspond le mieux à votre ressenti actuel, à cet instant précis.
+
+
+      Il n’y a pas de bonne ou de mauvaise réponse.
+    options:
+      - key: '1'
+        label: ''
+        # image: TODO
+      - key: '2'
+        label: ''
+        # image: TODO
+      - key: '3'
+        label: ''
+        # image: TODO
+      - key: '4'
+        label: ''
+        # image: TODO
+      - key: '5'
+        label: ''
+        # image: TODO
+      - key: '6'
+        label: ''
+        # image: TODO
+      - key: '7'
+        label: ''
+        # image: TODO
+      - key: no_answer
+        label: Je ne souhaite pas répondre

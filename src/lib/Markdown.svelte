@@ -4,10 +4,10 @@
 	import { isDebugMode } from '#lib/settings.svelte.js';
 
 	interface Props {
-		source: string;
+		source: string | undefined;
 	}
 
-	const { source }: Props = $props();
+	const { source = '' }: Props = $props();
 </script>
 
 {#await marked(source) then html}

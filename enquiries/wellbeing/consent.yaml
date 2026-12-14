@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../../static/survey.schema.json
+
+key: consent
+title: Information et consentement éclairé
+
+sections:
+  - key: consent
+    title: Consentement à la participation
+    questions: [can_understand, understood]
+
+questions:
+  can_understand:
+    type: enum
+    required: true
+    label: Je certifie n’avoir aucune condition de santé, trouble cognitif ou une difficulté de compréhensiondu français
+    description: qui pourrait m’empêcher de lire, de comprendre ou de répondre au questionnaire
+    options:
+      - key: 'yes'
+        label: Oui
+
+  understood:
+    type: enum
+    required: true
+    label: Je certifie avoir lu et compris les renseignements ci-dessus,
+    description: avoir bien compris que j’étais libre d’annuler mon consentement ou de me retirer de cette recherche en tout temps, sans aucun préjudice, et que **j’accepte de plein gré de participer à cette recherche**
+    options:
+      - key: 'yes'
+        label: Oui

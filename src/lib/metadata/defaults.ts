@@ -24,7 +24,7 @@ export async function resolveDefaults({
 	iterations = metadataToConsider.length,
 }: {
 	db: DatabaseHandle;
-	sessionId: string;
+	sessionId: string | undefined;
 	metadataToConsider: string[];
 	iterations?: number;
 }) {
@@ -38,22 +38,24 @@ export async function resolveDefaults({
 		{
 			'Remaining iterations': iterations,
 			'Considered metadata': JSON.stringify(metadataToConsider),
-			Session: sessionId,
+			Session: sessionId ?? '',
 		},
 		async () => {
-			const session = await db
-				.get('Session', sessionId)
-				.then((session) => Tables.Session.assert(session));
-
 			const defs = await tables.Metadata.getMany(metadataToConsider).then((defs) =>
 				defs.filter((def) => def.default !== undefined)
 			);
+
+			let payload: typeof MetadataDefaultDynamicPayload.inferIn;
+
+			const session = await db
+				.get('Session', sessionId)
+				.then((session) => Tables.Session.assert(session));
 
 			// TODO for now it only works on session metadata
 
 			const sessionMetadata = toMetadataRecord(session.metadata);
 
-			const payload: typeof MetadataDefaultDynamicPayload.inferIn = {
+			payload = {
 				protocolMetadata: {},
 				metadata: {},
 				session: {

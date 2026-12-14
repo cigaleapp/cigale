@@ -1,23 +1,12 @@
 <svelte:options runes={true} />
 
 <script lang="ts">
-	import DropdownMenu from '#lib/DropdownMenu.svelte';
+	import enquiry from '#lib/../enquiries/wellbeing.json' with { type: 'json' };
+	import { tables } from '#lib/idb.svelte.js';
+	import FormSurvey from '#lib/FormSurvey.svelte';
 </script>
 
-<DropdownMenu
-	items={[
-		{
-			label: 'Feur',
-			items: [
-				{
-					key: 'item',
-					label: 'Item',
-				},
-			],
-		},
-	]}
->
-	{#snippet trigger(props)}
-		<button {...props}> feur </button>
-	{/snippet}
-</DropdownMenu>
+<FormSurvey
+	survey={enquiry.surveys.find((s) => s.survey.key === 'peb_knowledge')!.survey}
+	fillout={tables.Fillout.state.at(0)}
+/>

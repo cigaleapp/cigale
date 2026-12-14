@@ -12,6 +12,7 @@
 	import { addPointToGeoPolygon } from '#lib/geolocation.js';
 	import { databaseHandle } from '#lib/idb.svelte.js';
 	import LoadingText from '#lib/LoadingText.svelte';
+	import Markdown from '#lib/Markdown.svelte';
 	import {
 		metadataValueValidatorDate,
 		metadataValueValidatorNumeric,
@@ -166,7 +167,7 @@
 		{/if}
 		<div class="main-area">
 			<section class="first-line">
-				<label for={_id}>
+				<label for={_id} class:multiline={true}>
 					{#if required}
 						<div class="indicator required" use:tooltip={'Métadonnée obligatoire'}>
 							<IconRequired />
@@ -181,7 +182,11 @@
 						</div>
 					{/if}
 					{#if definition.label}
-						<OverflowableText text={definition.label} />
+						<!-- {#if isCompactEnum || definition.type !== "enum"}
+							<OverflowableText text={definition.label} />
+						{:else} -->
+						<p>{definition.label}</p>
+						<!-- {/if} -->
 					{:else}
 						<div class="indicator technical" use:tooltip={'Métadonnée technique'}>
 							<IconTechnical />
@@ -342,12 +347,12 @@
 	{#if definition.description || definition.learnMore || optional}
 		<section class="learnmore">
 			{#if definition.description || optional}
-				<p>
-					{#if optional}
-						<em class="optional">(Optionnel)</em>
-					{/if}
-					{definition.description}
-				</p>
+				{#if optional}
+					<em class="optional">(Optionnel)</em>
+				{/if}
+				<div class="description">
+					<Markdown source={definition.description} />
+				</div>
 			{/if}
 			{#if definition.learnMore}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
@@ -500,14 +505,20 @@
 		opacity: 0.25;
 	}
 
-	.learnmore p {
+	.learnmore .description {
 		text-wrap: balance;
 		max-width: 67ch;
 		font-size: 0.9rem;
 		color: var(--gay);
 	}
 
-	label {
+	label.multiline {
+		display: flex;
+		align-items: start;
+		gap: 0.5em;
+	}
+
+	label:not(.multiline) {
 		overflow: hidden;
 		white-space: nowrap;
 		text-overflow: ellipsis;
