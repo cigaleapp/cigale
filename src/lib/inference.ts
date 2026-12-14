@@ -256,14 +256,14 @@ export function modelUrl(model: HTTPRequest): string {
 	return model.url;
 }
 
-export async function infer(
+export async function inferBoundingBoxes(
 	{
 		abortSignal,
 		debug = false,
 		...taskSettings
 	}: {
 		/** Log the raw output from the neural network */
-		debug?: boolean;
+		debug?: undefined | boolean;
 		input: { width: number; height: number; name: string; normalized: boolean };
 		output: {
 			name: string;

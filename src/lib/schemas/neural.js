@@ -4,8 +4,8 @@ import { entries } from '../utils.js';
 import { HTTPRequest, ID, URLString } from './common.js';
 import { HardwareRequirements } from './constraints.js';
 import { JsonataExpression } from './expressions.js';
-import { NumberWithUnitLiteral } from './units.js';
 import { NetworkStreamedLines } from './network.js';
+import { NumberWithUnitLiteral } from './units.js';
 
 export const MODEL_DETECTION_OUTPUT_SHAPES = {
 	cx: { help: 'Centre, X' },
@@ -46,10 +46,18 @@ export const ModelDetectionOutputShapes = ModelDetectionOutputShape.array();
 export const ModelInputAudio = type({
 	type: '"audio"',
 	samplerate: NumberWithUnitLiteral('Hz', ['Hz', 'kHz']),
+	duration: NumberWithUnitLiteral('s', ['min', 's', 'ms', 'µs']).describe(
+		"Durée d'un chunk (un batch) envoyée au modèle. On envoie donc des chunks (batches) de samplerate * duration points"
+	),
 	/** Supports sending multiple tensors at once via a batch size */
 	batched: 'boolean',
 	channels: type.enumerated('mono'),
-	precision: type.enumerated('float32', 'float16'),
+	precision: type
+		.enumerated('float32', 'float16')
+		.describe(
+			"float16 ne marchera pas si l'appareil ne supporte pas l'utilisation de GPU",
+			'self'
+		),
 	normalized: [
 		'boolean',
 		'@',
@@ -125,7 +133,15 @@ export const ModelSettingsCommon = type({
 	'requirements?': HardwareRequirements.describe(
 		'Configuration matérielle minimum pour éxécuter ce modèle'
 	),
+	/** @deprecated use webgpu = no|ok instead */
 	webgpuReady: 'boolean = false',
+	webgpu: type
+		.enumerated('unsupported', 'ok', 'only')
+		.describe(
+			'Support WebGPU du modèle: non supporté, supporté, ou exigé (ne supporte pas autre chose que WebGPU)',
+			'self'
+		)
+		.default('ok'),
 });
 
 export const NeuralBoundingBoxInference = ModelSettingsCommon.and({
