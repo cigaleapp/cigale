@@ -8,6 +8,10 @@ All notable changes to this project will be documented in this file, on a monthl
 
 - External enum options & new options generation (#2310)
 
+### Bug Fixes
+
+- Fix download of update bundles on mobile app
+
 ### Data Updates
 
 - Bump protocol version of protocols/insecta.cigaleprotocol.yaml
