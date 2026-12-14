@@ -21,6 +21,11 @@ on:
         type: string
         default: ''
         description: Name of the GitHub environment to associate the deployment with
+      wait-for-ready:
+        required: false
+        type: boolean
+        default: true
+        description: Wait for the app URL to be reachable and serve the current commit SHA (only the web app exposes it in its HTML)
     outputs:
       url:
         description: URL where the app has been deployed
@@ -57,8 +62,12 @@ jobs:
       - name: Delete the app
         if: inputs.delete
         run: |
-          echo "Deleting app: $APP"
-          hfctl apps delete "$APP" --yes
+          if hfctl apps get "$APP" > /dev/null 2>&1; then
+            echo "Deleting app: $APP"
+            hfctl apps delete "$APP" --yes
+          else
+            echo "App $APP does not exist, nothing to delete"
+          fi
       - name: Check if app already exists
         if: ${{ !inputs.delete }}
         id: deployment
@@ -88,7 +97,7 @@ jobs:
         id: deployed
         run: echo "url=$(hfctl apps get $APP -o json | jq -r .endpoints[0])" >> $GITHUB_OUTPUT
       - name: Wait for URL to be reachable
-        if: ${{ !inputs.delete }}
+        if: ${{ !inputs.delete && inputs.wait-for-ready }}
         env:
           url: ${{ steps.deployed.outputs.url }}
           string: ${{ github.sha }}

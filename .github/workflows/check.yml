@@ -187,6 +187,23 @@ jobs:
       artifact-web: ${{ needs.build.outputs.artifact }}
       artifact-apk: ${{ needs.build.outputs.artifact }}
 
+  protocol-server-preview:
+    # Deployed when the PR has the 'protocol-server-preview' label (set
+    # manually by the PR author), and deleted when the PR is closed or the
+    # label is removed.
+    if: >-
+      github.event_name == 'pull_request' && !cancelled() &&
+      (
+        contains(github.event.pull_request.labels.*.name, 'protocol-server-preview') ||
+        github.event.action == 'closed' ||
+        (github.event.action == 'unlabeled' && github.event.label.name == 'protocol-server-preview')
+      )
+    name: Protocol server preview
+    uses: ./.github/workflows/protocol-server-preview.yml
+    secrets: inherit
+    with:
+      delete: ${{ github.event.action == 'closed' || (github.event.action == 'unlabeled' && github.event.label.name == 'protocol-server-preview') }}
+
   deploy:
     if: github.event_name == 'push' && github.ref_name == 'main'
     needs: [build-github-pages, e2e-main, dont-merge-comment]
