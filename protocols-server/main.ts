@@ -11,6 +11,8 @@ import {
 import { FrenchArthro, SmallCollemboles } from './modules/irit.js';
 import { IUCN } from './modules/iucn.js';
 import { JessicaJoachim } from './modules/jj.js';
+import { PlantNetClassmapping } from './modules/plantnet.js';
+import { Plants } from './modules/plants.js';
 import { startServer } from './server/server.js';
 import { Arthropods, Lepidoptera, Springtails } from './specializations/arthropods.js';
 import { Bees } from './specializations/bees.js';
@@ -44,6 +46,7 @@ export async function generate() {
 				new BirdNetClassmapping(),
 				new SmallCollemboles(),
 				new IDMyBeeSpecies(),
+				new PlantNetClassmapping(),
 			],
 			identifier: new CoLXR(),
 			taxonomy: new GBIFTaxonomy(),
@@ -63,6 +66,7 @@ export async function generate() {
 				new Springtails(),
 				new Bees(),
 				new Lepidoptera(),
+				new Plants(),
 			],
 		},
 	});
