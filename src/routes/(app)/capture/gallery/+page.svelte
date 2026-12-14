@@ -135,7 +135,10 @@
 								image={isImage ? src : undefined}
 								{type}
 								status="ok"
-								dimensions={{ height: windowHeight, width: windowWidth }}
+								dimensions={{
+									height: windowHeight.current ?? 0,
+									width: windowWidth.current ?? 0,
+								}}
 							/>
 						{/snippet}
 
