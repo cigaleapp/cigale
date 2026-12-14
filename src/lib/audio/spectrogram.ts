@@ -1,37 +1,11 @@
-import type { DecodedAudioMono } from './decode.js';
 import type { CoordinatesDomain } from '#lib/BoundingBoxes.svelte.js';
 import type * as DB from '#lib/database.js';
 import type { AudioSample } from 'mediabunny';
 
-import { AudioSampleSink } from 'mediabunny';
-
 export const AUDIO_SPECTROGRAM_ROOT_FOLDER = '.audio_spectrograms';
-export type AudioSpectrogramsFolders =
-	| typeof AUDIO_SPECTROGRAM_ROOT_FOLDER
-	| `${typeof AUDIO_SPECTROGRAM_ROOT_FOLDER}/full`
-	| `${typeof AUDIO_SPECTROGRAM_ROOT_FOLDER}/preview`;
 
 const PREVIEW_SPECTROGRAM_HEIGHT = 512;
 const FULLSIZE_SPECTROGRAM_HEIGHT = 1080;
-
-interface SpectrogramOptions {
-	/** FFT window size, must be a power of two. Default 2048. */
-	fftSize?: number;
-	/** Output image width in px. Default: one column per hop, capped at maxWidth. */
-	width?: number;
-	/** Output image height in px. Default 512. */
-	height?: number;
-	/** Cap for the auto-computed width. Default 4096. */
-	maxWidth?: number;
-	/** Hop between FFT frames (only used to pick the default width). Default fftSize / 4. */
-	hopSize?: number;
-	/** Highest frequency to display in Hz. Default: Nyquist. */
-	maxFrequency?: number;
-	/** Level mapped to the darkest colour, in dBFS. Default -90. */
-	minDb?: number;
-	/** Level mapped to the brightest colour, in dBFS. Default 0. */
-	maxDb?: number;
-}
 
 type SpectrogramInfo = NonNullable<(typeof DB.Schemas.AudioFile)['inferIn']['spectrogram']>;
 
