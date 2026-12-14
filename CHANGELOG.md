@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file, on a monthly basis, with a consistent, simple format: month/year heading > type of change heading > list of changes.
 
+## December 2026
+
+### Performance Improvements
+
+- External enum options & new options generation (#2310)
+
+### Data Updates
+
+- Bump protocol version of protocols/insecta.cigaleprotocol.yaml
+- Keep original filenames & group by observation for zip exports (#2230)
+- Mark current protocols as old and deprecated
+
 ## November 2026
 
 ### Improvements
@@ -895,7 +907,6 @@ All notable changes to this project will be documented in this file, on a monthl
 - Add messages to make initial load screen more interesting
 - Allow deleting images from cropper view (Closes #389)
 - Disable crop padding UI when export doesnt include cropped images
-- Don't close import URL-preselected protocol modal until import finishes
 - Don't throw inside a catch handler
 - Hide "no inference" indicator icons in navbar when no protocol is selected
 - Hide native titlebar
