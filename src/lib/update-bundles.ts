@@ -38,6 +38,7 @@ export async function download(bundle: (typeof UpdateBundleMetadata)['infer']) {
 		const downloaded = await CapacitorUpdater.download({
 			version: bundle.version,
 			url: 'https://cigale-dev-biodimedia-data-terra.ai.meso.umontpellier.fr/apk/update.zip',
+			checksum: bundle.checksum,
 		});
 
 		if (bundle.checksum === downloaded.checksum) {
