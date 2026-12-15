@@ -209,20 +209,20 @@ if (import.meta.vitest) {
 	});
 }
 
-export async function runModel<T extends ort.TensorType>({
+export async function runModel<O extends ort.Tensor.Type>({
 	model,
 	input,
 	layers,
 	debug,
 }: {
 	model: ort.InferenceSession;
-	input: ort.TypedTensor<T>;
+	input: ort.TypedTensor;
 	layers?: {
 		input?: { name?: string | undefined } | undefined;
 		output?: { name?: string | undefined } | undefined;
 	};
 	debug?: boolean;
-}): Promise<ort.TypedTensor<T>> {
+}): Promise<ort.TypedTensor<O>> {
 	const inputName = layers?.input?.name ?? model.inputNames[0];
 	const outputName = layers?.output?.name ?? model.outputNames[0];
 
@@ -236,5 +236,5 @@ export async function runModel<T extends ort.TensorType>({
 		console.debug(`Finished inference, output is`, output.data);
 	}
 
-	return output;
+	return output as ort.TypedTensor<O>;
 }

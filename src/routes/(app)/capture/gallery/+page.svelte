@@ -46,7 +46,11 @@
 		const file = files?.find((f) => f.name === filename && f.type.startsWith('audio/'));
 		if (!file) throw new Error(`Fichier audio ${filename} invalide`);
 
-		return await decodeToMono(await file.arrayBuffer());
+		return await decodeToMono(await file.arrayBuffer(), {
+			// TODO: will this work if we give non-44.1kHz audio?
+			// do capture devices even record at anything else?
+			sampleRate: 44_100,
+		});
 	}
 
 	async function renderWaveform(decoded: DecodedAudioMono) {

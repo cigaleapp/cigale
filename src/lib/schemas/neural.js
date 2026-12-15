@@ -57,15 +57,10 @@ export const ModelInputAudio = ModelInputBase.merge({
 	duration: NumberWithUnitLiteral('s', ['min', 's', 'ms', 'µs']).describe(
 		"Durée d'un chunk (un batch) envoyée au modèle. On envoie donc des chunks (batches) de samplerate * duration points"
 	),
-	/** Supports sending multiple tensors at once via a batch size */
-	batched: 'boolean',
+	// TODO: support different values
+	batched: 'true',
 	channels: type.enumerated('mono'),
 	precision: type.enumerated('float32'),
-	normalized: [
-		'boolean',
-		'@',
-		'Si les valeurs des samples (amplitudes) doivent être normalisées entre 0 et 1.',
-	],
 });
 
 export const ModelInputImage = ModelInputBase.merge({

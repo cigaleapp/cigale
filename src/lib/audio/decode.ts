@@ -13,7 +13,7 @@ export async function decodeToMono(
 	{
 		sampleRate = 44100,
 	}: {
-		/** In Hz */
+		/** Sample rate of the given audio file. In Hz */
 		sampleRate?: number;
 	}
 ): Promise<DecodedAudioMono> {
@@ -36,4 +36,3 @@ export async function decodeToMono(
 		duration: mono.length / buffer.sampleRate,
 	};
 }
-

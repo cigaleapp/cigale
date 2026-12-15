@@ -1,11 +1,14 @@
+import type * as DB from '#lib/database.js';
 import type { RuntimeValue } from '#lib/schemas/metadata.js';
 import type { ModelInputImage } from '#lib/schemas/neural.js';
+import type { BinaryStorageLocator } from '#lib/storage/types.ts';
 
 import * as ort from 'onnxruntime-web';
 
-import { ModelOutputEnum } from '#lib/schemas/neural.js';
-import { compareBy, range } from '#lib/utils.ts';
+import { ModelInputAudio, ModelOutputEnum } from '#lib/schemas/neural.js';
+import { avg, compareBy, range, zip } from '#lib/utils.ts';
 
+import { loadAudioFileToTensors } from './audio';
 import { loadImagesToTensor, preprocessTensor } from './images';
 import { runModel } from './models';
 
@@ -46,7 +49,7 @@ export async function* classifyImages({
 			pixelValues: input.normalized ? '0-1' : '0-255',
 		});
 
-		const result = await runModel({
+		const result = await runModel<'float32'>({
 			model,
 			input: tensor,
 			layers: { input, output },
@@ -69,6 +72,65 @@ export async function* classifyImages({
 	} finally {
 		tensor.dispose();
 	}
+}
+
+export async function classifyAudio({
+	input,
+	output,
+	audioFile,
+	model,
+	abortSignal,
+	classmapping,
+	debug = false,
+}: {
+	input: typeof ModelInputAudio.inferIn & { crop: RuntimeValue<'boundingbox'> };
+	output?: typeof ModelOutputEnum.inferIn | undefined;
+	audioFile: DB.AudioFile;
+	model: ort.InferenceSession;
+	abortSignal?: AbortSignal | undefined;
+	classmapping: Array<string | null>;
+	debug?: undefined | boolean;
+}) {
+	const settings = ModelInputAudio.from(input);
+
+	/** one scores array for every chunk */
+	const scores = [] as Array<number[]>;
+
+	for await (const { tensor } of loadAudioFileToTensors(audioFile, {
+		abortSignal,
+		crop: input.crop,
+		sampleRate: settings.samplerate,
+		chunkDuration: settings.duration,
+		maxChunks: 16,
+	})) {
+		const result = await runModel<'float32'>({
+			model,
+			input: tensor,
+			layers: { input, output },
+			debug,
+		});
+
+		tensor.dispose();
+
+		const values = await result.getData();
+
+		const [, chunksize] = result.dims;
+
+		for (let i = 0; i < result.size; i += chunksize) {
+			scores.push([...values.slice(i, i + chunksize)]);
+		}
+
+		result.dispose();
+	}
+
+	const averageScores = [...zip(...scores).map((neuron) => avg(neuron))];
+
+	return mapScores({
+		scores: averageScores,
+		classmapping,
+		settings: output,
+		abortSignal,
+	});
 }
 
 async function mapScores({
