@@ -1,5 +1,5 @@
 import type { Zoom } from './zoom.svelte.js';
-import type { Rect } from '#lib/BoundingBoxes.svelte.js';
+import type { Rect } from '#lib/boundingboxes.js';
 
 import { type } from 'arktype';
 

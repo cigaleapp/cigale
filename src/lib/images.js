@@ -1,6 +1,6 @@
 import { ulid } from 'ulid';
 
-import { toTopLeftCoords } from '#lib/BoundingBoxes.svelte.js';
+import { toTopLeftCoords } from '#lib/boundingboxes.js';
 import { errorMessage, humanFormatName } from '#lib/i18n.js';
 import * as idb from '#lib/idb.svelte.js';
 import { tables } from '#lib/idb.svelte.js';
@@ -609,7 +609,7 @@ export async function cropImage(bytes, contentType, centeredBoundingBox, padding
 /**
  *
  * @param {string} padding
- * @returns {{ withUnit: string, unitless: number, unit: 'px' | '%', inPixels: (basis: number) => number, apply: (dimensions: {width: number, height: number}, cropbox: import('./BoundingBoxes.svelte.js').CenteredBoundingBox) => import('./BoundingBoxes.svelte.js').TopLeftBoundingBox}}
+ * @returns {{ withUnit: string, unitless: number, unit: 'px' | '%', inPixels: (basis: number) => number, apply: (dimensions: {width: number, height: number}, cropbox: import('./boundingboxes.js').CenteredBoundingBox) => import('./boundingboxes.js').TopLeftBoundingBox}}
  */
 export function parseCropPadding(padding) {
 	const match = padding.match(/(\d+)(px|%)/);

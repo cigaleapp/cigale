@@ -65,7 +65,7 @@ metadata:
     infer:
       neural:
         - name: BirdNet+ 3 DP3.1
-          model: https://zenodo.org/records/20703646/files/BirdNET+_V3.0-preview3.1_Global_11K_FP16.onnx?download=1
+          model: https://zenodo.org/records/24362980/files/BirdNET+_V3.0-preview3.1_Global_11K_FP16.onnx?download=1
           webgpu: only
 
           input: &input
@@ -89,24 +89,24 @@ metadata:
           # done very separately (classmapping is installed at model loading time, and options generation relies
           # on protocols-server + the user updating the protocol)
           classmapping: &classmapping
-            at: https://zenodo.org/records/20703646/files/BirdNET+_V3.0-preview3.1_Global_11K_Labels.csv?download=1
+            at: https://zenodo.org/records/24362980/files/BirdNET+_V3.0_Global_12K_Labels.csv?download=1
             format: csv-semicolons
-            ref: labels
+            ref: extraKeys
             postprocess: |
               {
-                "neuron": $number(line.idx),
-                "value": line.sci_name
+                "neuron": $number(line.ix),
+                "value": "birdnet/" & line.birdnet_id
               }
 
         - name: BirdNet+ 3 DP3.1 Pruned
-          model: https://zenodo.org/records/20703646/files/BirdNET+_V3.0-preview3.1_Global_11K_FP16_pruned.onnx?download=1
+          model: https://zenodo.org/records/24362980/files/BirdNET+_V3.0_Global_12K_FP16_pruned.onnx?download=1
           webgpu: only
           input: *input
           classmapping: *classmapping
           output: *output
 
         - name: BirdNet+ 3 DP3.1 FP32
-          model: https://zenodo.org/records/20703646/files/BirdNET+_V3.0-preview3.1_Global_11K_FP32.onnx?download=1
+          model: https://zenodo.org/records/24362980/files/BirdNET+_V3.0_Global_12K_FP32.onnx?download=1
           webgpu: ok
           requirements:
             ram: 6 GB

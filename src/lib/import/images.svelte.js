@@ -4,7 +4,7 @@
  */
 import * as dates from 'date-fns';
 
-import { toRelativeCoords } from '#lib/BoundingBoxes.svelte.js';
+import { toRelativeCoords } from '#lib/boundingboxes.js';
 import { processExifData } from '#lib/exif.js';
 import { databaseHandle, tables } from '#lib/idb.svelte.js';
 import {

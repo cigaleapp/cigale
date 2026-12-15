@@ -1,5 +1,5 @@
 <script>
-	import { toTopLeftCoords } from './BoundingBoxes.svelte.js';
+	import { toTopLeftCoords } from './boundingboxes.js';
 	import CardMedia from './CardMedia.svelte';
 	import { tables } from './idb.svelte.js';
 	import { isDebugMode } from './settings.svelte.js';

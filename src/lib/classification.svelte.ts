@@ -4,7 +4,7 @@ import type { CancelablePromise, SwarpcClient } from 'swarpc';
 import { RequestCancelledError } from 'swarpc';
 
 import { databaseHandle, tables } from '#lib/idb.svelte.js';
-import { inferenceModelId } from '#lib/inference.js';
+import { inferenceModelId } from '#lib/neural/inference.js';
 import { storeMetadataErrors } from '#lib/metadata/storage.js';
 import { metadataDefinitionComparator } from '#lib/protocols.js';
 import { ModelInput } from '#lib/schemas/neural.js';
@@ -85,7 +85,7 @@ export async function classifyImage(
 
 		const { cancel, request: done } = swarpc.classify.cancelable({
 			imageId: id,
-			taskSettings,
+			settings: taskSettings,
 			inferenceSessionId,
 			metadataIds: {
 				cropbox: uiState.cropMetadataId,

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { TopLeftBoundingBox } from '#lib/BoundingBoxes.svelte.js';
+	import type { TopLeftBoundingBox } from '#lib/boundingboxes.js';
 	import type * as DB from '#lib/database.js';
 	import type { NamespacedMetadataID } from '#lib/schemas/common.js';
 	import type { RuntimeValue } from '#lib/schemas/metadata.js';

@@ -10,10 +10,15 @@ export type DecodedAudioMono = {
 
 export async function decodeToMono(
 	bytes: ArrayBuffer,
-	targetSampleRate = 44100
+	{
+		sampleRate = 44100,
+	}: {
+		/** In Hz */
+		sampleRate?: number;
+	}
 ): Promise<DecodedAudioMono> {
 	// 1 channel, 1 frame is a dummy; we only use it for decodeAudioData
-	const ctx = new OfflineAudioContext(1, 1, targetSampleRate);
+	const ctx = new OfflineAudioContext(1, 1, sampleRate);
 	const buffer = await ctx.decodeAudioData(bytes.slice(0));
 
 	const mono = new Float32Array(buffer.length);
@@ -31,3 +36,4 @@ export async function decodeToMono(
 		duration: mono.length / buffer.sampleRate,
 	};
 }
+

@@ -7,11 +7,17 @@ import type { PROCEDURES } from './procedures.js';
 
 import * as ort from 'onnxruntime-web/webgpu';
 
-import { FULL_IMAGE_CROPBOX } from '#lib/BoundingBoxes.svelte.js';
+import { FULL_IMAGE_CROPBOX } from '#lib/boundingboxes.js';
 import { Schemas } from '#lib/database.js';
-import { loadToTensor } from '#lib/inference_utils.js';
-import { classify, inferBoundingBoxes } from '#lib/inference.js';
-import { getMetadataValue, storeMetadataValue } from '#lib/metadata/index.js';
+import { imageId } from '#lib/images.js';
+import {
+	getMetadataValue,
+	serializeMetadataValue,
+	storeMetadataValue,
+} from '#lib/metadata/index.js';
+import { inferBoundingBoxes } from '#lib/neural/boundingboxes.js';
+import { classifyImages } from '#lib/neural/classification.js';
+import { loadImagesToTensor } from '#lib/neural/images.js';
 import { ModelOutputEnum } from '#lib/schemas/neural.js';
 import { resolveObjectWithBytes } from '#lib/storage/utils.js';
 import { compareBy, throwError } from '#lib/utils.js';
@@ -110,38 +116,33 @@ swarp.inferBoundingBoxes(async ({ fileId, taskSettings }, _, tools) => {
 	return { boxes, scores };
 });
 
-swarp.classify(async ({ imageId, metadataIds, taskSettings, inferenceSessionId }, _, tools) => {
+swarp.classify(async ({ imageId, metadataIds, settings, inferenceSessionId }, _, tools) => {
 	tools.abortSignal?.throwIfAborted();
 
 	const db = await openDatabase();
 
+	tools.abortSignal?.throwIfAborted();
 	const image = Schemas.Image.assert(await db.get('Image', imageId));
 
-	tools.abortSignal?.throwIfAborted();
-
 	// Use the specified inference session, or fall back to the latest classification session
-	let session;
-	if (inferenceSessionId) {
-		session = inferenceSessions.get(inferenceSessionId);
-		if (!session) {
-			throw new Error(
-				`Inference session ${inferenceSessionId} not found. Models may not be loaded.`
-			);
-		}
-	} else {
-		session = inferenceSessions.get(latestSessionIdByTask.get('classification') ?? '');
-		if (!session) {
-			return { scores: [] };
-		}
+	const session = inferenceSessions.get(
+		inferenceSessionId || latestSessionIdByTask.get('classification') || ''
+	);
+
+	if (!session) {
+		throw new Error(`Session d'inférence ${inferenceSessionId} introuvable`);
 	}
 
-	const { classmapping, onnx } = session;
-	if (!classmapping)
+	if (!session.classmapping) {
 		throw new Error("Le modèle de classification n'a pas de classmapping associé");
+	}
 
-	tools.abortSignal?.throwIfAborted();
-	if (!image.fileId) throw new Error(`Image ${imageId} has no ImageFile`);
+	if (!image.fileId) {
+		throw new Error(`L'image ${imageId} n'a pas d'ImageFile associé`);
+	}
+
 	const file = await resolveObjectWithBytes(db, 'ImageFile', image.fileId);
+
 	if (!file) {
 		throw new Error(`Fichier avec l'ID ${image.fileId} non trouvé`);
 	}
@@ -149,89 +150,69 @@ swarp.classify(async ({ imageId, metadataIds, taskSettings, inferenceSessionId }
 	const cropbox =
 		getMetadataValue(image, 'boundingbox', metadataIds.cropbox)?.value ?? FULL_IMAGE_CROPBOX;
 
-	console.debug('Classifying image', image.id, 'with cropbox', cropbox);
-
-	// We gotta normalize since this img will be used to set a cropped Preview URL -- classify() itself takes care of normalizing (or not) depending on the protocol
-	const img = await loadToTensor([file.bytes], {
-		...taskSettings.input,
-		normalized: true,
-		crop: cropbox,
-		...(tools.abortSignal ? { abortSignal: tools.abortSignal } : {}),
-	});
-
-	const scores = await classify({
-		settings: taskSettings,
-		image: img,
-		model: onnx,
-		abortSignal: tools.abortSignal,
-		debug: inferenceSessionId?.includes('|custom|'),
-	});
-
-	const results = scores
-		?.map((score, i) => ({
-			score,
-			key: classmapping[i],
-		}))
-		.filter(({ key }) => Boolean(key))
-		.sort(compareBy('score'))
-		.reverse()
-		.slice(0, 100);
+	console.debug('Classifying', image.id, 'with cropbox', cropbox);
 
 	tools.abortSignal?.throwIfAborted();
 
-	if (!results?.length) {
-		throw new Error("Le modèle de classification n'a retourné aucun résultat");
-	}
-
-	const confidences = results.map((r) => ({
-		confidence: r.score,
-		value: r.key,
-	}));
-
-	let { value, confidence } = confidences[0];
-	let alternatives = [] as string[];
-
-	if (taskSettings.output?.select) {
-		const selector = ModelOutputEnum.get('select').assert(taskSettings.output.select);
-		const selection = await selector?.evaluate({
-			neurons: results,
-		});
-
-		console.debug(`Applied output.select to result of inference`, {
-			selector: selector?.toJSON(),
-			selection,
-		});
-
-		if (!selection) throw new Error("La sélection (output.select) n'a pas renvoyé de résultat");
-
-		const [first, ...others] = selection.map((key) => {
-			const result =
-				results.find((result) => result.key === key) ??
-				throwError(
-					`La sélection (output.select) contient une clé d'option (key) inconnue: ${key}`
-				);
-
-			return {
-				key,
-				score: result.score,
-			};
-		});
-
-		value = first.key;
-		confidence = first.score;
-		alternatives = others.map((result) => result.key);
-	}
-
-	await storeMetadataValue({
-		db,
+	for await (const scores of classifyImages({
+		input: { ...settings.input, crop: cropbox },
+		output: settings.output,
+		images: [file.bytes],
+		classmapping: session.classmapping,
+		model: session.onnx,
 		abortSignal: tools.abortSignal,
-		metadataId: metadataIds.target,
-		subjectId: imageId,
-		confidences,
-		value,
-		confidence,
-		alternatives,
-	});
+		debug: inferenceSessionId?.includes('|custom|'),
+	})) {
+		const [best, ...others] = scores;
 
-	return { scores };
+		await storeMetadataValue({
+			db,
+			abortSignal: tools.abortSignal,
+			metadataId: metadataIds.target,
+			subjectId: imageId,
+			value: best.key,
+			confidence: best.score,
+			alternatives: others.map((o) => o.key),
+			confidences: Object.fromEntries(
+				others.map((o) => [serializeMetadataValue(o.key), o.score])
+			),
+		});
+	}
+
+	return {};
+});
+
+swarp.classifyAudio(async ({ soundId, metadataIds, settings, inferenceSessionId }, _, tools) => {
+	tools.abortSignal?.throwIfAborted();
+
+	const db = await openDatabase();
+
+	const sound = Schemas.Sound.assert(await db.get('Sound', soundId));
+
+	tools.abortSignal?.throwIfAborted();
+
+	// Use the specified inference session, or fall back to the latest classification session
+	const session = inferenceSessions.get(
+		inferenceSessionId || latestSessionIdByTask.get('classification') || ''
+	);
+
+	if (!session) {
+		throw new Error(`Session d'inférence ${inferenceSessionId} introuvable`);
+	}
+
+	if (!session.classmapping) {
+		throw new Error("Le modèle de classification n'a pas de classmapping associé");
+	}
+
+	if (!sound.fileId) {
+		throw new Error(`Sound ${soundId} has no AudioFile`);
+	}
+
+	const file = await resolveObjectWithBytes(db, 'AudioFile', sound.fileId);
+
+	if (!file) {
+		throw new Error(`Fichier avec l'ID ${sound.fileId} non trouvé`);
+	}
+
+	console.debug('Classifying', sound.id);
 });

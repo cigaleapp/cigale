@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Props as CardMediaProps } from './CardMedia.svelte';
 
-	import { toTopLeftCoords } from '#lib/BoundingBoxes.svelte.js';
+	import { toTopLeftCoords } from '#lib/boundingboxes.js';
 	import * as DB from '#lib/database.js';
 	import { tables } from '#lib/idb.svelte.js';
 	import { isDebugMode } from '#lib/settings.svelte.js';

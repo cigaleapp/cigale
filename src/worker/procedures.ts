@@ -4,7 +4,7 @@ import { type } from 'arktype';
 
 import { Schemas } from '#lib/database.js';
 import { NodeProvenance } from '#lib/file-tree.js';
-import { ID, HTTPRequest, NamespacedMetadataID } from '#lib/schemas/common.js';
+import { HTTPRequest, ID, NamespacedMetadataID } from '#lib/schemas/common.js';
 
 export const LOCAL_STORAGE = type({
 	databaseName: 'string',
@@ -50,7 +50,7 @@ export const PROCEDURES = {
 			fileId: 'string',
 			webgpu: 'boolean = false',
 			taskSettings: {
-				input: Schemas.ModelInput,
+				input: Schemas.ModelInputImage,
 				output: {
 					'name?': 'string',
 					shape: Schemas.ModelDetectionOutputShapes,
@@ -96,8 +96,27 @@ export const PROCEDURES = {
 				cropbox: NamespacedMetadataID,
 				target: NamespacedMetadataID,
 			},
+			settings: {
+				input: Schemas.ModelInputImage,
+				// TODO: remove .in once https://github.com/gwennlbh/swarpc/issues/207 is done
+				// We can't use the actual select schema here cuz JsonataExpression is not cloneable by postMessage()
+				'output?': Schemas.ModelOutputEnum.in,
+			},
+		}),
+		progress: type({}),
+		success: type({}),
+	},
+	classifyAudio: {
+		input: type({
+			soundId: 'string',
+			'webgpu?': 'boolean',
+			'inferenceSessionId?': 'string',
+			metadataIds: {
+				cropbox: NamespacedMetadataID,
+				target: NamespacedMetadataID,
+			},
 			taskSettings: {
-				input: Schemas.ModelInput,
+				input: Schemas.ModelInputAudio,
 				'output?': {
 					name: 'string',
 					// TODO: use Schemas once https://github.com/gwennlbh/swarpc/issues/207 is done

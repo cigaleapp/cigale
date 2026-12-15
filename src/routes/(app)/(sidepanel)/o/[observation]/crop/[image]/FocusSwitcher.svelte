@@ -3,7 +3,7 @@
 
 	import { fade, fly } from 'svelte/transition';
 
-	import { toTopLeftCoords } from '#lib/BoundingBoxes.svelte.js';
+	import { toTopLeftCoords } from '#lib/boundingboxes.js';
 	import ConfidencePercentage from '#lib/ConfidencePercentage.svelte';
 	import CroppedImg from '#lib/CroppedImg.svelte';
 	import { tables } from '#lib/idb.svelte.js';

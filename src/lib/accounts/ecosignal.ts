@@ -15,7 +15,7 @@ import { differenceInSeconds, isPast } from 'date-fns';
 import fetchProgress from 'fetch-progress';
 import * as YAML from 'yaml';
 
-import { coordsScaler } from '#lib/BoundingBoxes.svelte.js';
+import { coordsScaler } from '#lib/boundingboxes.js';
 import { generateId, Schemas, Tables } from '#lib/database.js';
 import { imageFileId, imageId, parseImageId } from '#lib/images.js';
 import { boundingBoxResolver } from '#lib/inference_utils.js';

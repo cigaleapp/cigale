@@ -43,7 +43,15 @@ export const ModelDetectionOutputLayout = type.or(
 
 export const ModelDetectionOutputShapes = ModelDetectionOutputShape.array();
 
-export const ModelInputAudio = type({
+const ModelInputBase = type({
+	'name?': [
+		'string',
+		'@',
+		"Nom de l'input du modèle à utiliser. Par défaut, prend la première input",
+	],
+});
+
+export const ModelInputAudio = ModelInputBase.merge({
 	type: '"audio"',
 	samplerate: NumberWithUnitLiteral('Hz', ['Hz', 'kHz']),
 	duration: NumberWithUnitLiteral('s', ['min', 's', 'ms', 'µs']).describe(
@@ -52,12 +60,7 @@ export const ModelInputAudio = type({
 	/** Supports sending multiple tensors at once via a batch size */
 	batched: 'boolean',
 	channels: type.enumerated('mono'),
-	precision: type
-		.enumerated('float32', 'float16')
-		.describe(
-			"float16 ne marchera pas si l'appareil ne supporte pas l'utilisation de GPU",
-			'self'
-		),
+	precision: type.enumerated('float32'),
 	normalized: [
 		'boolean',
 		'@',
@@ -65,7 +68,7 @@ export const ModelInputAudio = type({
 	],
 });
 
-export const ModelInputImage = type({
+export const ModelInputImage = ModelInputBase.merge({
 	'type?': '"image"',
 	width: ['number < 1024', '@', "Largeur en pixels du tenseur d'entrée du modèle"],
 	height: ['number < 1024', '@', "Hauteur en pixels du tenseur d'entrée du modèle"],
@@ -81,21 +84,15 @@ export const ModelInputImage = type({
 	],
 });
 
-export const ModelInput = type.or(ModelInputAudio, ModelInputImage).and({
-	'name?': [
-		'string',
-		'@',
-		"Nom de l'input du modèle à utiliser. Par défaut, prend la première input",
-	],
-});
+export const ModelInput = type.or(ModelInputAudio, ModelInputImage);
 
-export const ModelOutputCommon = type({
+export const ModelOutputBase = type({
 	name: type('string ', '@', "Nom de l'output du modèle à utiliser. output0 par défaut").default(
 		'output0'
 	),
 });
 
-export const ModelOutputBoundingBox = ModelOutputCommon.and({
+export const ModelOutputBoundingBox = ModelOutputBase.and({
 	normalized: [
 		'boolean',
 		'@',
@@ -109,7 +106,7 @@ export const ModelOutputBoundingBox = ModelOutputCommon.and({
 	),
 });
 
-export const ModelOutputEnum = ModelOutputCommon.and({
+export const ModelOutputEnum = ModelOutputBase.and({
 	'select?': JsonataExpression(
 		type({
 			neurons: type({ score: '0 <= number <= 1', key: 'string' }).array(),

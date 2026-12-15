@@ -2,7 +2,7 @@
 	import type { DecodedAudioMono } from '#lib/audio/decode.js';
 
 	import { renderWaveformSvg } from '#lib/audio/waveform.js';
-	import { toTopLeftCoords } from '#lib/BoundingBoxes.svelte.js';
+	import { toTopLeftCoords } from '#lib/boundingboxes.js';
 	import { round } from '#lib/utils.js';
 
 	import { boundingBoxes, zoom } from './+page.svelte';

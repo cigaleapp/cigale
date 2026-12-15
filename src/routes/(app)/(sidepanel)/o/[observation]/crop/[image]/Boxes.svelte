@@ -14,7 +14,7 @@
 
 <script lang="ts">
 	import type { SelectedBox } from './+page.svelte';
-	import type { CenteredBoundingBox } from '#lib/BoundingBoxes.svelte.js';
+	import type { CenteredBoundingBox } from '#lib/boundingboxes.js';
 
 	import IconFocus from '~icons/ri/crosshair-line';
 	import IconDelete from '~icons/ri/delete-bin-line';
@@ -27,7 +27,7 @@
 		dimensionsOfDomain,
 		domainFromDimensions,
 		toTopLeftCoords,
-	} from '#lib/BoundingBoxes.svelte.js';
+	} from '#lib/boundingboxes.js';
 	import ButtonIcon from '#lib/ButtonIcon.svelte';
 	import ButtonInk from '#lib/ButtonInk.svelte';
 	import ConfidencePercentage from '#lib/ConfidencePercentage.svelte';

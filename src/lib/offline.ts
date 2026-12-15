@@ -1,17 +1,17 @@
+import type { HTTPRequest } from '#lib/database.js';
+import type * as DB from '#lib/database.js';
+
 import { tables } from './idb.svelte.js';
-import { modelUrl } from './inference.js';
+import { modelUrl } from './neural/models.js';
 import { fetchHttpRequest, nonnull } from './utils.js';
 
 /**
- * @import * as DB from '#lib/database.js';
- */
-
-/**
  * Downloads all models associated with this protocol, to make them available offline.
- * @param {string[]} protocolIds
- * @param {(p: {done: number, total: number, modelNo: number, modelURL: string}) => void} [onProgress]
  */
-export async function prepareForOfflineUse(protocolIds, onProgress) {
+export async function prepareForOfflineUse(
+	protocolIds: string[],
+	onProgress: (p: { done: number; total: number; modelNo: number; modelURL: string }) => void
+) {
 	const protocols = tables.Protocol.state.filter((p) => protocolIds.includes(p.id));
 	if (protocols.length < protocolIds.length)
 		throw new Error(`Some protocols not found in ${protocolIds.join(', ')}`);
@@ -59,4 +59,9 @@ export async function prepareForOfflineUse(protocolIds, onProgress) {
 					.join('; ')
 		);
 	}
+}
+
+function modelUrl(model: HTTPRequest): string {
+	if (typeof model === 'string') return model;
+	return model.url;
 }

@@ -1,5 +1,5 @@
 import type { SelectedBox } from './+page.svelte';
-import type { Rect } from '#lib/BoundingBoxes.svelte.js';
+import type { Rect } from '#lib/boundingboxes.js';
 import type * as DB from '#lib/database.js';
 import type { TypedMetadataValue } from '#lib/metadata/types.js';
 import type { RuntimeValue } from '#lib/schemas/metadata.js';
@@ -11,7 +11,7 @@ import {
 	coordsAreEqual,
 	toCenteredCoords,
 	toTopLeftCoords,
-} from '#lib/BoundingBoxes.svelte.js';
+} from '#lib/boundingboxes.js';
 import * as idb from '#lib/idb.svelte.js';
 import {
 	deleteImageOrAudioFile,

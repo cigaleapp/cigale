@@ -1,4 +1,4 @@
-import type { CoordinatesDomain } from '#lib/BoundingBoxes.svelte.js';
+import type { CoordinatesDomain } from '#lib/boundingboxes.js';
 import type * as DB from '#lib/database.js';
 import type { AudioSample } from 'mediabunny';
 

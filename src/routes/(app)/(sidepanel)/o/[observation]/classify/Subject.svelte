@@ -9,7 +9,7 @@
 	import IconZoomOut from '~icons/ri/zoom-out-line';
 	import AudioPlayer from '#lib/audio/AudioPlayer.svelte';
 	import { paletteSVGFilter } from '#lib/audio/spectrogram.js';
-	import { FULL_IMAGE_CROPBOX, toTopLeftCoords } from '#lib/BoundingBoxes.svelte.js';
+	import { FULL_IMAGE_CROPBOX, toTopLeftCoords } from '#lib/boundingboxes.js';
 	import ButtonIcon from '#lib/ButtonIcon.svelte';
 	import Carousel from '#lib/Carousel.svelte';
 	import CroppedImg from '#lib/CroppedImg.svelte';

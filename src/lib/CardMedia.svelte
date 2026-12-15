@@ -50,7 +50,7 @@
 </script>
 
 <script lang="ts">
-	import type { TopLeftBoundingBox } from './BoundingBoxes.svelte.js';
+	import type { TopLeftBoundingBox } from './boundingboxes.js';
 
 	import IconRetry from '~icons/ri/arrow-go-back-fill';
 	import IconDelete from '~icons/ri/delete-bin-line';

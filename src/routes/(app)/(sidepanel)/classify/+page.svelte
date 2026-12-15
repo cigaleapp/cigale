@@ -14,7 +14,7 @@
 	import CardObservation from '#lib/CardObservation.svelte';
 	import { databaseHandle, tables } from '#lib/idb.svelte.js';
 	import { deleteImageOrSound, imageBufferWasSaved, imageIsClassified } from '#lib/images.js';
-	import { loadModel } from '#lib/inference.js';
+	import { loadModel } from '#lib/neural/inference.js';
 	import { defineKeyboardShortcuts } from '#lib/keyboard.svelte.js';
 	import Logo from '#lib/Logo.svelte';
 	import { IsMobile } from '#lib/mobile.svelte.js';

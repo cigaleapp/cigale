@@ -3,7 +3,7 @@
 	import { fade } from 'svelte/transition';
 
 	import { page } from '$app/state';
-	import { toTopLeftCoords } from '#lib/BoundingBoxes.svelte.js';
+	import { toTopLeftCoords } from '#lib/boundingboxes.js';
 	import { promptForFiles } from '#lib/files.js';
 	import * as db from '#lib/idb.svelte.js';
 	import { openTransaction, tables } from '#lib/idb.svelte.js';

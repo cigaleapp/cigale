@@ -3,7 +3,7 @@
 	import type * as DB from '#lib/database.js';
 
 	import { paletteSVGFilter, spectrogramBoundingBoxDomains } from '#lib/audio/spectrogram.js';
-	import { coordsFitter } from '#lib/BoundingBoxes.svelte.js';
+	import { coordsFitter } from '#lib/boundingboxes.js';
 	import CardMedia from '#lib/CardMedia.svelte';
 	import { tables } from '#lib/idb.svelte.js';
 	import { isDebugMode } from '#lib/settings.svelte.js';
