@@ -142,8 +142,8 @@ export async function inferImageBoundingBoxes({
 	abortSignal?: AbortSignal | undefined;
 	buffers: ArrayBuffer[];
 	session: import('onnxruntime-web').InferenceSession;
-	sequence: boolean;
-	webgpu: boolean;
+	sequence?: boolean;
+	webgpu?: boolean;
 }): Promise<[BB[][], number[][], number, ort.Tensor]> {
 	/*Effectue une inférence de détection sur une ou plusieurs images. 
     -------------inputs----------------

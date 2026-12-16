@@ -2,20 +2,20 @@ import { type } from 'arktype';
 
 import { parseISOSafe } from '../date.js';
 import { EXIF_FIELDS_DETAILS } from '../exiffields.js';
-import { boundingBoxResolver } from '../inference_utils.js';
+import { boundingBoxResolver } from '../neural/boundingboxes.js';
 import { ensureArray, entries, mapValues, nonnull, transformObject, unique } from '../utils.js';
 import {
 	ColorHex,
 	DarwinCoreFieldShorthand,
 	FileSize,
 	ID,
+	MediaKind,
 	MIMEType,
 	NamespacedMetadataID,
 	NamespacedMetadataOptionID,
 	Probability,
 	UniqueFileTypeSpecifier,
 	URLString,
-	MediaKind,
 } from './common.js';
 import { NaturalRegexExpression, NumberRangeLiteral, RegexExpression } from './constraints.js';
 import { FilepathTemplate, JsonataExpression, TemplatedString } from './expressions.js';

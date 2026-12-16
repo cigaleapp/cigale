@@ -103,15 +103,13 @@ swarp.inferBoundingBoxes(async ({ fileId, taskSettings }, _, tools) => {
 		throw new Error(`Fichier avec l'ID ${fileId} non trouvé`);
 	}
 
-	const [[boxes], [scores]] = await inferImageBoundingBoxes(
-		{
-			debug: sessionId?.includes('|custom|'),
-			...inferenceSettings,
-			...(tools.abortSignal ? { abortSignal: tools.abortSignal } : {}),
-		},
-		[file.bytes],
-		session
-	);
+	const [[boxes], [scores]] = await inferImageBoundingBoxes({
+		...inferenceSettings,
+		...(tools.abortSignal ? { abortSignal: tools.abortSignal } : {}),
+		debug: sessionId?.includes('|custom|'),
+		buffers: [file.bytes],
+		session,
+	});
 
 	return { boxes, scores };
 });
