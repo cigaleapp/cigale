@@ -3,6 +3,7 @@
 import { Capacitor } from '@capacitor/core';
 import { ms } from 'convert';
 import fetchProgress from 'fetch-progress';
+import rfdc from 'rfdc';
 import JSONC from 'tiny-jsonc';
 import YAML from 'yaml';
 
@@ -739,7 +740,20 @@ export async function parseYAMLorJSON(response: Response | File): Promise<unknow
 		return JSONC.parse(await response.text());
 	}
 
-	return YAML.parse(await response.text());
+	const raw = await response.text();
+
+	// Turn internal references into independent value copies
+	// otherwise morphs in arktype schemas get applied to all values
+	// without arktype knowing about it, and it tries to apply the morph
+	// to other references (and fails if e.g. the morph is string => number)
+	// We use a quick heuristic, if we have & and * the yaml document
+	// must use anchors (which create these internal shared references)
+	// This means we dont support cyclical references, oh well
+	if (raw.includes('&') && raw.includes('*')) {
+		return rfdc()(YAML.parse(raw));
+	}
+
+	return YAML.parse(raw);
 }
 
 export function sum(values: Iterable<number>): number {

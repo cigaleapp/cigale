@@ -27,7 +27,7 @@ import {
 	ModelInput,
 	ModelInputAudio,
 	ModelInputImage,
-	ModelOutputBoundingBox,
+	ModelImageOutputBoundingBox,
 	ModelOutputEnum,
 } from './schemas/neural.js';
 import {
@@ -301,8 +301,8 @@ export const Schemas = {
 	ModelInput,
 	ModelInputImage,
 	ModelInputAudio,
-	ModelOutputEnum,
-	ModelOutputBoundingBox,
+	ModelOutputEnum: ModelOutputEnum,
+	ModelOutputBoundingBox: ModelImageOutputBoundingBox,
 	ModelDetectionOutputShapes,
 	Observation,
 	Session,

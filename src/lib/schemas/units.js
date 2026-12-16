@@ -27,7 +27,13 @@ export const NumericUnit = type.enumerated(...NUMERIC_UNITS);
 export const NumberWithUnitLiteral = (base, units, { allowMultiple = false } = {}) =>
 	type(
 		`/^((?<number>\\d+(\\.\\d+)?)\\s*(?<unit>${units.join('|')})?)${allowMultiple ? '+' : ''}$/`
-	).pipe((literal) => convertMany(literal).to(base));
+	).pipe.try((literal) => {
+		try {
+			return convertMany(literal).to(base);
+		} catch (cause) {
+			throw new Error(`Invalid quantity ${JSON.stringify(literal)}`, { cause });
+		}
+	});
 
 /**
  *

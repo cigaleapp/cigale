@@ -59,7 +59,7 @@
 	import IconAudio from '~icons/ri/volume-up-line';
 	import AnimatableCheckmark from '#lib/AnimatableCheckmark.svelte';
 	import { paletteSVGFilter, spectrogramBoundingBoxDomains } from '#lib/audio/spectrogram.js';
-	import { coordsFitter } from '#lib/BoundingBoxes.svelte';
+	import { coordsFitter } from '#lib/boundingboxes.js';
 	import ButtonInk from '#lib/ButtonInk.svelte';
 	import Card from '#lib/Card.svelte';
 	import CroppedImg from '#lib/CroppedImg.svelte';

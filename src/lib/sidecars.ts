@@ -8,9 +8,10 @@ import * as DB from './database.js';
 import { errorMessage } from './i18n.js';
 import { imageId } from './images.js';
 import { storeMetadataValue } from './metadata/storage.js';
+import { boundingBoxShapeResolver } from './neural/boundingboxes.js';
 import { MetadataType, namespaceOfMetadataId } from './schemas/metadata.js';
 import { createBytes } from './storage/utils.js';
-import { compareBy } from './utils.js';
+import { compareBy, entries } from './utils.js';
 
 export const ACCEPTED_SIDECAR_TYPES = ['.json', '.xml', '.xmp', '.yaml', '.yml'] as const;
 
@@ -182,11 +183,20 @@ export async function processSidecars({
 				value: ref,
 			});
 		} else if (item.type === 'boundingbox') {
-			const boxes = await item.query.evaluate(json, context).catch((e) => {
+			const coords = await item.query.evaluate(json, context).catch((e) => {
 				errors.push({ metadataId: item.metadataId, error: e, data: json, context });
 			});
 
-			if (!boxes) continue;
+			if (!coords) continue;
+
+			const boxes = coords.map((box) => {
+				const atoms = entries(box).filter(([_, value]) => value !== undefined);
+				const resolver = boundingBoxShapeResolver(atoms.map(([shape]) => shape));
+				return resolver(
+					0,
+					atoms.map(([_, value]) => value ?? 0)
+				);
+			});
 
 			// put highest score box first
 			boxes.sort(compareBy((box) => -box.score));

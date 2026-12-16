@@ -7,7 +7,7 @@
 	import { fade } from 'svelte/transition';
 
 	import { databaseHandle } from '#lib/idb.svelte.js';
-	import { loadModel } from '#lib/neural/inference.js';
+	import { loadModel } from '#lib/neural/models.js';
 	import Logo from '#lib/Logo.svelte';
 	import ProgressBar from '#lib/ProgressBar.svelte';
 	import { getSetting } from '#lib/settings.svelte.js';

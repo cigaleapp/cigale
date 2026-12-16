@@ -39,11 +39,11 @@ export async function generate() {
 		modules: {
 			metadatabuilders: [new IDMyBeeDescriptors()],
 			sources: [
-				new GoogleDriveSlides(),
-				new FrenchArthro(),
+				// new GoogleDriveSlides(),
+				// new FrenchArthro(),
 				new BirdNetClassmapping(),
 				new SmallCollemboles(),
-				new IDMyBeeSpecies(),
+				// new IDMyBeeSpecies(),
 			],
 			identifier: new CoLXR(),
 			taxonomy: new GBIFTaxonomy(),
@@ -51,7 +51,7 @@ export async function generate() {
 			enrich: [
 				new JessicaJoachim(),
 				new IUCN(),
-				new GoogleSlides(),
+				// new GoogleSlides(),
 				new GBIFTaxonInfo(),
 				new IDMyBeeDescriptions(),
 				new AndrenaMorphogroups(),

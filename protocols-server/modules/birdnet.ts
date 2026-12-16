@@ -51,15 +51,13 @@ export class BirdNetClassmapping implements NameProvider {
 							synonyms: [row.common_name_en, row.common_name_fr]
 								.map((syn) => syn.trim())
 								.filter(Boolean),
-							extraKeys: [
-								Object.entries({
-									birdnet: row.birdnet_id,
-									ebird: row.ebird_code,
-									inaturalist: row.inat_id,
-								})
-									.filter(([, id]) => Boolean(id.trim()))
-									.map(([label, id]) => `${label}/${id}`.trim()),
-							],
+							extraKeys: Object.entries({
+								birdnet: row.birdnet_id,
+								ebird: row.ebird_code,
+								inaturalist: row.inat_id,
+							})
+								.filter(([, id]) => Boolean(id.trim()))
+								.map(([label, id]) => `${label}/${id}`.trim()),
 						},
 					},
 				],

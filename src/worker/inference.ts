@@ -9,7 +9,6 @@ import * as ort from 'onnxruntime-web/webgpu';
 
 import { FULL_IMAGE_CROPBOX } from '#lib/boundingboxes.js';
 import { Schemas } from '#lib/database.js';
-import { imageId } from '#lib/images.js';
 import {
 	getMetadataValue,
 	serializeMetadataValue,
@@ -17,10 +16,7 @@ import {
 } from '#lib/metadata/index.js';
 import { inferImageBoundingBoxes } from '#lib/neural/boundingboxes.js';
 import { classifyImages } from '#lib/neural/classification.js';
-import { loadImagesToTensor } from '#lib/neural/images.js';
-import { ModelOutputEnum } from '#lib/schemas/neural.js';
 import { resolveObjectWithBytes } from '#lib/storage/utils.js';
-import { compareBy, throwError } from '#lib/utils.js';
 import { supportsWebGPU } from '#lib/webgpu.js';
 
 import { openDatabase, swarp } from './index.js';

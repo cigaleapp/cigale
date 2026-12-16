@@ -236,7 +236,7 @@ export function mapToBoxes(
     */
 
 	// TODO(perf): move this to only do it once per protocol instead of on every inference
-	const resolveBoundingBoxShape = boundingBoxResolver(shape);
+	const resolveBoundingBoxShape = boundingBoxShapeResolver(shape);
 
 	let bestBoxes: BB[][] = [];
 	let bestScores: number[][] = [];
@@ -315,7 +315,7 @@ export function mapToBoxes(
 /**
  * Returns a function that computes the standard bounding box coordinates from a model's output tensor.
  */
-export function boundingBoxResolver(outputShape: ModelDetectionOutputShapes) {
+export function boundingBoxShapeResolver(outputShape: ModelDetectionOutputShapes) {
 	// Get center point x coord and width
 	const horizontal = match
 		.case({ cx: 'number', ex: 'number' }, ({ cx, ex }) => [cx, 2 * (ex - cx)])

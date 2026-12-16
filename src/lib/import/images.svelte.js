@@ -13,11 +13,11 @@ import {
 	resizeToMaxSize,
 	storeImageBytes,
 } from '#lib/images.js';
+import { imageLimits } from '#lib/neural/images.js';
 import { toasts } from '#lib/toasts.svelte.js';
 import { uiState } from '#lib/uistate.svelte.js';
 
 import { setExifFields } from '../exif.js';
-import { imageLimits } from '../inference_utils.js';
 import { serializeMetadataValues } from '../metadata/index.js';
 import { newObservation } from '../observations.js';
 import {

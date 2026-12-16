@@ -4,7 +4,7 @@ import { toTopLeftCoords } from '#lib/boundingboxes.js';
 import { errorMessage, humanFormatName } from '#lib/i18n.js';
 import * as idb from '#lib/idb.svelte.js';
 import { tables } from '#lib/idb.svelte.js';
-import { imageLimits } from '#lib/inference_utils.js';
+import { imageLimits } from '#lib/neural/images.js';
 import { removeFromObservation } from '#lib/observations.js';
 import { RAW_IMAGE_MEDIA_TYPES } from '#lib/raw.js';
 import {
@@ -26,9 +26,10 @@ import { clamp, throwError } from '#lib/utils.js';
  * Used for tests
  * @param {string} id
  * @param {string} fileId
- * @returns {Image}
+ * @returns {DB.Image}
  */
 const sampleImage = (id, fileId) => ({
+	_table: 'Image',
 	id,
 	fileId,
 	sessionId: 'testing',
@@ -38,6 +39,7 @@ const sampleImage = (id, fileId) => ({
 	boundingBoxesAnalyzed: false,
 	contentType: 'image/jpeg',
 	metadata: {},
+	metadataErrors: {},
 });
 
 /**

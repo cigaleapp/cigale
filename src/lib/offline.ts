@@ -1,8 +1,6 @@
 import type { HTTPRequest } from '#lib/database.js';
-import type * as DB from '#lib/database.js';
 
 import { tables } from './idb.svelte.js';
-import { modelUrl } from './neural/models.js';
 import { fetchHttpRequest, nonnull } from './utils.js';
 
 /**

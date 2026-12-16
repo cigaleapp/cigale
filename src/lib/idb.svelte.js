@@ -361,9 +361,25 @@ export async function list(tableName, keyRange = undefined) {
 		// @ts-ignore
 		return await db
 			.getAll(tableName, keyRange)
-			.then((values) => values.map((v) => validator.assert(v)).sort(idComparator))
-			.then((result) => {
-				return result;
+			.then((values) =>
+				values
+					.map((v) => {
+						try {
+							if (tableName === 'Metadata' && v.id.endsWith('__crop')) {
+								debugger;
+							}
+							return validator.assert(v);
+						} catch (err) {
+							throw new Error(
+								`Error while validating object ${'id' in v ? v.id : ''} in ${tableName}: ${JSON.stringify(v, null, 2)}`,
+								{ cause: err }
+							);
+						}
+					})
+					.sort(idComparator)
+			)
+			.catch((cause) => {
+				throw new Error(`Error while validating data from table ${tableName}`, { cause });
 			});
 	});
 }
@@ -391,8 +407,11 @@ export async function listByIndex(tableName, indexName, keyRange = undefined) {
 					typeof keyRange === 'string' ? IDBKeyRange.only(keyRange) : keyRange
 				)
 				.then((values) => values.map((v) => validator.assert(v)).sort(idComparator))
-				.then((result) => {
-					return result;
+				.catch((cause) => {
+					throw new Error(
+						`Error while validating data from table ${tableName} in index ${indexName} ${displayKeyRange(keyRange)}`,
+						{ cause }
+					);
 				});
 		}
 	);
@@ -682,7 +701,6 @@ export async function openDatabase() {
 					await rebuildIndexes('ImagePreviewFile');
 				}
 
-				
 				if (oldVersion < 22) {
 					await mutateRows('Metadata', async (metadata) => {
 						if (metadata.type !== 'enum') return metadata;
@@ -704,10 +722,10 @@ export async function openDatabase() {
 						return metadata;
 					});
 				}
-        
-        if (oldVersion < 23) {
+
+				if (oldVersion < 23) {
 					await rebuildIndexes('Observation');
-        }
+				}
 			}
 
 			for (const [tableName, schema] of tablesByName) {

@@ -14,7 +14,7 @@ import { tables } from './idb.svelte.js';
 import { getMetadataValue } from './metadata/index.js';
 import { defaultClassificationMetadata, defaultCropMetadata } from './protocols.js';
 import { getCurrentSessionId, setCurrentSessionId } from './sessions.js';
-import { keys, mapValues, omit, pick, switchConditions, sleep, transformObject } from './utils.js';
+import { keys, mapValues, omit, pick, sleep, switchConditions, transformObject } from './utils.js';
 
 type NeuralModelSelector = (typeof NeuralModelSelector)['infer'];
 
@@ -76,24 +76,22 @@ export class UIState {
 			erroredImages: Object.fromEntries(this.erroredImages.entries()),
 			loadingImages: Array.from(this.loadingImages),
 			queuedImages: Array.from(this.queuedImages),
+			currentSessionId: this.currentSessionId,
+			currentProtocol: this.currentProtocol ? pick(this.currentProtocol, 'id', 'name') : null,
+			cropMetadata: this.cropMetadata ? pick(this.cropMetadata, 'id', 'infer') : null,
+			classificationModels: this.classificationModels,
+			cropModels: this.cropModels,
+			selectedCropModel: this.selectedCropModel,
+			cropInferenceAvailable: this.cropInferenceAvailable,
+			classificationInferenceAvailable: this.classificationInferenceAvailable,
+			allClassificationModels: this.allClassificationModels,
+			allClassificationMetadata: this.allClassificationMetadata,
+			currentSession: this.currentSession ? omit(this.currentSession, 'metadata') : null,
 			keybinds: mapValues(this.keybinds, (bind) =>
 				transformObject(bind, (key, value) =>
 					value instanceof Function ? undefined : [key, value]
 				)
 			),
-			currentSessionId: this.currentSessionId,
-			currentSession: this.currentSession ? omit(this.currentSession, 'metadata') : null,
-			currentProtocol: this.currentProtocol ? pick(this.currentProtocol, 'id', 'name') : null,
-			classificationMetadata: this.classificationMetadata
-				? pick(this.classificationMetadata, 'id', 'infer')
-				: null,
-			cropMetadata: this.cropMetadata ? pick(this.cropMetadata, 'id', 'infer') : null,
-			classificationModels: this.classificationModels,
-			cropModels: this.cropModels,
-			selectedCropModel: this.selectedCropModel,
-			selectedClassificationModel: this.selectedClassificationModel,
-			cropInferenceAvailable: this.cropInferenceAvailable,
-			classificationInferenceAvailable: this.classificationInferenceAvailable,
 		});
 	}
 
@@ -280,11 +278,11 @@ export class UIState {
 	allClassificationMetadata: DB.Metadata[] = $derived.by(() => {
 		const protocol = this.currentProtocol;
 		if (!protocol) return [];
-		const inferenceMetadata = tables.Metadata.state
+
+		return tables.Metadata.state
 			.filter((m) => m.type === 'enum')
 			.filter((m) => protocol.metadata.includes(m.id))
 			.filter((m) => m.infer && 'neural' in m.infer);
-		return inferenceMetadata;
 	});
 
 	/**

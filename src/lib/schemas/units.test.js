@@ -7,7 +7,7 @@ describe('NumberWithUnitLiteral', () => {
 		const Hz = NumberWithUnitLiteral('Hz', ['Hz', 'kHz']);
 		expect(Hz.assert('1000Hz')).toBe(1000);
 		expect(Hz.assert('44.1kHz')).toBe(44100);
-		expect(Hz.assert('44100Hz')).toBe(44100);
+		expect(Hz.assert('44100 Hz')).toBe(44100);
 	});
 
 	test('rejects a bare number (the unit is required)', () => {

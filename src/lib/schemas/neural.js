@@ -87,7 +87,7 @@ export const ModelOutputBase = type({
 	),
 });
 
-export const ModelOutputBoundingBox = ModelOutputBase.and({
+export const ModelImageOutputBoundingBox = ModelOutputBase.and({
 	normalized: [
 		'boolean',
 		'@',
@@ -111,6 +111,8 @@ export const ModelOutputEnum = ModelOutputBase.and({
 		'Given the 100 highest-score options (sorted with highest-score first), choose which options to select for the metadata value. If more than one is returned, the first element will be the value and the other elements will be alternatives. By default, the highest-score option only will be selected'
 	),
 });
+
+export const ModelAudioOutputBoundingBox = ModelOutputEnum;
 
 export const ModelSettingsCommon = type({
 	model: HTTPRequest.describe(
@@ -136,9 +138,18 @@ export const ModelSettingsCommon = type({
 		.default('ok'),
 });
 
-export const NeuralBoundingBoxInference = ModelSettingsCommon.and({
-	output: ModelOutputBoundingBox,
-});
+export const NeuralBoundingBoxInference = ModelSettingsCommon.merge(
+	type.or(
+		{
+			input: ModelInputImage,
+			output: ModelImageOutputBoundingBox,
+		},
+		{
+			input: ModelInputAudio,
+			output: ModelAudioOutputBoundingBox,
+		}
+	)
+);
 
 export const ClassmappingRef = type.enumerated('labels', 'keys', 'extraKeys');
 export const ClassmappingLineParsed = type.or('string', {
@@ -209,7 +220,7 @@ export const CustomNeuralNetworkSchema = type({
 			},
 			{
 				purpose: '"detect"',
-				output: ModelOutputBoundingBox,
+				output: ModelImageOutputBoundingBox,
 			}
 		)
 	);

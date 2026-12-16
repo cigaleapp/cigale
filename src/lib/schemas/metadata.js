@@ -2,7 +2,6 @@ import { type } from 'arktype';
 
 import { parseISOSafe } from '../date.js';
 import { EXIF_FIELDS_DETAILS } from '../exiffields.js';
-import { boundingBoxResolver } from '../neural/boundingboxes.js';
 import { ensureArray, entries, mapValues, nonnull, transformObject, unique } from '../utils.js';
 import {
 	ColorHex,
@@ -724,18 +723,7 @@ const MetadataBoundingbox = MetadataBase.and({
 						/** @type {const} */
 						([shape, type('0 <= number <= 1').optional()])
 				),
-			})
-				.array()
-				.pipe((boxes) =>
-					boxes.map((box) => {
-						const atoms = entries(box).filter(([_, value]) => value !== undefined);
-						const resolver = boundingBoxResolver(atoms.map(([shape]) => shape));
-						return resolver(
-							0,
-							atoms.map(([_, value]) => value ?? 0)
-						);
-					})
-				)
+			}).array()
 		).partial()
 	),
 });
