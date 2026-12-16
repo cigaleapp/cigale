@@ -1,7 +1,6 @@
 import type * as DB from '#lib/database.js';
 import type { RuntimeValue } from '#lib/schemas/metadata.js';
 import type { ModelInputImage } from '#lib/schemas/neural.js';
-import type { BinaryStorageLocator } from '#lib/storage/types.ts';
 
 import * as ort from 'onnxruntime-web';
 
@@ -16,7 +15,7 @@ import { runModel } from './models';
 const STD = [0.229, 0.224, 0.225]; // valeurs de normalisation pour la classification
 const MEAN = [0.485, 0.456, 0.406]; // valeurs de normalisation pour la classification
 
-type ScoredClass = { key: string; score: number };
+export type ScoredClass = { key: string; score: number };
 
 /**
  * @returns  scores for each class in each image
@@ -62,7 +61,7 @@ export async function* classifyImages({
 		const scoresCount = Math.ceil(result.size / images.length);
 
 		for (const i of range(images.length)) {
-			yield mapScores({
+			yield mapClassificationScores({
 				scores: [...data.slice(i, i * scoresCount)],
 				settings: output,
 				classmapping,
@@ -125,7 +124,7 @@ export async function classifyAudio({
 
 	const averageScores = [...zip(...scores).map((neuron) => avg(neuron))];
 
-	return mapScores({
+	return mapClassificationScores({
 		scores: averageScores,
 		classmapping,
 		settings: output,
@@ -133,7 +132,7 @@ export async function classifyAudio({
 	});
 }
 
-async function mapScores({
+export async function mapClassificationScores({
 	scores,
 	classmapping,
 	settings,

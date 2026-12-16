@@ -15,7 +15,7 @@ import {
 	serializeMetadataValue,
 	storeMetadataValue,
 } from '#lib/metadata/index.js';
-import { inferBoundingBoxes } from '#lib/neural/boundingboxes.js';
+import { inferImageBoundingBoxes } from '#lib/neural/boundingboxes.js';
 import { classifyImages } from '#lib/neural/classification.js';
 import { loadImagesToTensor } from '#lib/neural/images.js';
 import { ModelOutputEnum } from '#lib/schemas/neural.js';
@@ -103,7 +103,7 @@ swarp.inferBoundingBoxes(async ({ fileId, taskSettings }, _, tools) => {
 		throw new Error(`Fichier avec l'ID ${fileId} non trouvé`);
 	}
 
-	const [[boxes], [scores]] = await inferBoundingBoxes(
+	const [[boxes], [scores]] = await inferImageBoundingBoxes(
 		{
 			debug: sessionId?.includes('|custom|'),
 			...inferenceSettings,

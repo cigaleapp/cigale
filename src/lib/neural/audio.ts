@@ -18,7 +18,12 @@ import {
 } from 'mediabunny';
 import { Tensor } from 'onnxruntime-web';
 
-import { coordsFitter, domainFromDimensions, FULL_IMAGE_CROPBOX } from '#lib/boundingboxes.ts';
+import {
+	coordsFitter,
+	domainFromDimensions,
+	FULL_IMAGE_CROPBOX,
+	toTopLeftCoords,
+} from '#lib/boundingboxes.ts';
 import { Channel } from '#lib/iterables.ts';
 import { locateFileOfObject } from '#lib/storage/utils.ts';
 
@@ -63,7 +68,7 @@ export async function* loadAudioFileToTensors(
 	});
 
 	const domain = domainFromDimensions({ width: file.dimensions.duration, height: 1 });
-	const trimbox = coordsFitter(domain)(crop);
+	const trimbox = toTopLeftCoords(coordsFitter(domain)(crop));
 
 	const conversion = await Conversion.init({
 		input: input,
@@ -75,7 +80,7 @@ export async function* loadAudioFileToTensors(
 		video: { discard: true },
 		trim: {
 			start: trimbox.x,
-			end: trimbox.x + trimbox.w,
+			end: trimbox.x + trimbox.width,
 		},
 		audio: {
 			numberOfChannels: 1, // mono

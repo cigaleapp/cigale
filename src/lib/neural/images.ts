@@ -12,7 +12,7 @@ type LoadImageToTensorSettings = {
 	width: number;
 	crop?: CenteredBoundingBox;
 	normalized?: boolean;
-	abortSignal?: AbortSignal;
+	abortSignal?: AbortSignal | undefined;
 };
 
 export const imageLimits = {

@@ -1,8 +1,17 @@
+import type { ScoredClass } from './classification';
+import type * as DB from '#lib/database.js';
 import type { ModelDetectionOutputShapes } from '#lib/database.js';
+import type { RuntimeValue } from '#lib/schemas/metadata.js';
 
 import { match } from 'arktype';
+import { chunk, zip } from 'es-toolkit';
 import * as ort from 'onnxruntime-web';
 
+import { coordsNormalizer, domainFromDimensions, toCenteredCoords } from '#lib/boundingboxes.ts';
+import { ModelInputAudio, ModelOutputEnum } from '#lib/schemas/neural.js';
+
+import { loadAudioFileToTensors } from './audio';
+import { mapClassificationScores } from './classification';
 import { loadImagesToTensor } from './images';
 import { runModel } from './models';
 
@@ -15,27 +24,127 @@ type BB = [number, number, number, number];
 
 type Candidate = { box: BB; score: number };
 
-export async function inferBoundingBoxes(
-	{
+export async function* inferAudioBoundingBoxes({
+	input,
+	output,
+	audioFile,
+	model,
+	abortSignal,
+	classmapping,
+	debug = false,
+}: {
+	input: typeof ModelInputAudio.inferIn;
+	output?: typeof ModelOutputEnum.inferIn | undefined;
+	audioFile: DB.AudioFile;
+	model: ort.InferenceSession;
+	abortSignal?: AbortSignal | undefined;
+	classmapping: Array<string | null>;
+	debug?: undefined | boolean;
+}) {
+	const normalizeBox = coordsNormalizer(
+		domainFromDimensions({
+			width: audioFile.dimensions.duration,
+			height: 1,
+		})
+	);
+
+	const settings = ModelInputAudio.from(input);
+
+	let currentBox: null | {
+		coords: RuntimeValue<'boundingbox'>;
+		/** Recorded so that we know if we can extend the last box instead of creating a new one, if the class of the segment is the same as the last box */
+		classes: ScoredClass[];
+	} = null;
+
+	for await (const { tensor, startTimes } of loadAudioFileToTensors(audioFile, {
 		abortSignal,
-		debug = false,
-		...taskSettings
-	}: {
-		/** Log the raw output from the neural network */
-		debug?: undefined | boolean;
-		input: { width: number; height: number; name: string; normalized: boolean };
-		output: {
-			name: string;
-			shape: ModelDetectionOutputShapes;
-			layout?: 'box-major' | 'attribute-major';
-		};
-		abortSignal?: AbortSignal;
-	},
-	buffers: ArrayBuffer[],
-	session: import('onnxruntime-web').InferenceSession,
-	sequence: boolean = false,
-	webgpu: boolean = true
-): Promise<[BB[][], number[][], number, ort.Tensor]> {
+		crop: undefined,
+		sampleRate: settings.samplerate,
+		chunkDuration: settings.duration,
+		maxChunks: 16,
+	})) {
+		const result = await runModel<'float32'>({
+			model,
+			input: tensor,
+			layers: { input, output },
+			debug,
+		});
+
+		tensor.dispose();
+
+		const values = await result.getData();
+
+		const [batchsize] = result.dims;
+
+		for (const [scores, timestamp] of zip(chunk([...values], batchsize), startTimes)) {
+			const results = await mapClassificationScores({
+				scores,
+				classmapping,
+				settings: output,
+				abortSignal,
+			});
+
+			const classification = results.at(0)?.key ?? null;
+
+			if (!classification) {
+				if (currentBox) yield currentBox;
+				currentBox = null;
+				continue;
+			}
+
+			const coords = toCenteredCoords(
+				normalizeBox({
+					y: 0,
+					height: 1,
+					x: timestamp,
+					width: settings.duration,
+				})
+			);
+
+			if (currentBox?.classes[0].key === classification) {
+				// This audio segment has the same class as the previous box: both segments probably contain the same sound, extend the previous box to include this segment too instead of creating a new one
+				currentBox.coords.w += coords.w;
+				continue;
+			}
+
+			if (currentBox) yield currentBox;
+			currentBox = {
+				classes: results,
+				coords,
+			};
+		}
+
+		result.dispose();
+	}
+
+	if (currentBox) yield currentBox;
+}
+
+export async function inferImageBoundingBoxes({
+	buffers,
+	session,
+	abortSignal,
+	debug = false,
+	sequence = false,
+	webgpu = true,
+	input,
+	output,
+	...taskSettings
+}: {
+	/** Log the raw output from the neural network */
+	debug?: undefined | boolean;
+	input: { width: number; height: number; name: string; normalized: boolean };
+	output: {
+		name: string;
+		shape: ModelDetectionOutputShapes;
+		layout?: 'box-major' | 'attribute-major';
+	};
+	abortSignal?: AbortSignal | undefined;
+	buffers: ArrayBuffer[];
+	session: import('onnxruntime-web').InferenceSession;
+	sequence: boolean;
+	webgpu: boolean;
+}): Promise<[BB[][], number[][], number, ort.Tensor]> {
 	/*Effectue une inférence de détection sur une ou plusieurs images. 
     -------------inputs----------------
         files : liste de fichiers images
@@ -71,81 +180,45 @@ export async function inferBoundingBoxes(
 	}
 
 	const inputTensor = await loadImagesToTensor(buffers, {
-		...taskSettings.input,
-		...(abortSignal ? { abortSignal } : {}),
+		...input,
+		abortSignal,
 	});
 
-	const output = await runModel({
+	const result = await runModel<'float32'>({
 		model: session,
 		input: inputTensor,
 		layers: taskSettings,
 		debug,
 	});
 
-	console.debug('Inference finished', output.data);
-
-	const bbs = output2BB(
-		taskSettings.output.shape,
-		output.data as Float32Array,
-		taskSettings.output.layout ?? 'box-major',
-		buffers.length,
-		NUMCONF,
-		abortSignal
-	);
+	const bbs = mapToBoxes(await result.getData(), {
+		shape: output.shape,
+		layout: output.layout ?? 'box-major',
+		batchsize: buffers.length,
+		minConfidence: NUMCONF,
+		abortSignal,
+	});
 
 	const [boundingboxes, bestScores] = bbs;
 
 	return [boundingboxes, bestScores, start, inputTensor];
 }
 
-/**
- * Non-Maximum Suppression: keep the highest-scoring box and drop any box that
- * overlaps an already-kept box above the IoU threshold.
- * Boxes are center-based `[cx, cy, w, h]`; they are converted to top-left
- * coordinates before the IoU computation (which expects `[x, y, w, h]`).
- */
-function nms(candidates: Candidate[], iouThreshold: number): Candidate[] {
-	const sorted = [...candidates].sort((a, b) => b.score - a.score);
-	const kept: Candidate[] = [];
-	for (const candidate of sorted) {
-		const [cx, cy, w, h] = candidate.box;
-		const suppressed = kept.some((k) => {
-			const [kcx, kcy, kw, kh] = k.box;
-			return (
-				iou([cx - w / 2, cy - h / 2, w, h], [kcx - kw / 2, kcy - kh / 2, kw, kh]) >
-				iouThreshold
-			);
-		});
-		if (!suppressed) kept.push(candidate);
-	}
-	return kept;
-}
-
-if (import.meta.vitest) {
-	const { test, expect } = import.meta.vitest;
-	test('nms keeps the highest-scoring box and drops overlapping ones', () => {
-		const kept = nms(
-			[
-				{ box: [10, 10, 20, 20], score: 0.9 },
-				{ box: [11, 11, 20, 20], score: 0.8 }, // overlaps the first
-				{ box: [100, 100, 20, 20], score: 0.7 }, // far away
-			],
-			0.5
-		);
-		expect(kept).toEqual([
-			{ box: [10, 10, 20, 20], score: 0.9 },
-			{ box: [100, 100, 20, 20], score: 0.7 },
-		]);
-	});
-}
-
-export function output2BB(
-	outputShape: ModelDetectionOutputShapes,
+export function mapToBoxes(
 	output: Float32Array,
-	layout: 'box-major' | 'attribute-major',
-	numImages: number,
-	minConfidence: number,
-	abortSignal?: AbortSignal
+	{
+		shape,
+		layout,
+		batchsize,
+		minConfidence,
+		abortSignal,
+	}: {
+		shape: ModelDetectionOutputShapes;
+		layout: 'box-major' | 'attribute-major';
+		batchsize: number;
+		minConfidence: number;
+		abortSignal?: AbortSignal | undefined;
+	}
 ): [BB[][], number[][]] {
 	/*reshape les bounding boxes obtenues par le modèle d'inférence
     -------input------- :
@@ -163,20 +236,20 @@ export function output2BB(
     */
 
 	// TODO(perf): move this to only do it once per protocol instead of on every inference
-	const resolveBoundingBoxShape = boundingBoxResolver(outputShape);
+	const resolveBoundingBoxShape = boundingBoxResolver(shape);
 
 	let bestBoxes: BB[][] = [];
 	let bestScores: number[][] = [];
 
-	const numAtoms = outputShape.length;
+	const numAtoms = shape.length;
 
 	// Attribute-major layout: [batch, numAtoms, numCandidates], e.g. a raw
 	// ultralytics YOLO export [1, 5, 8400] with shape [cx, cy, w, h, score].
 	// Each attribute (cx, cy, w, h, score) is a contiguous row of numCandidates
 	// values, so a single box's atoms are NOT contiguous in the flat array.
 	if (layout === 'attribute-major') {
-		const numCandidates = output.length / (numImages * numAtoms);
-		for (let k = 0; k < numImages; k++) {
+		const numCandidates = output.length / (batchsize * numAtoms);
+		for (let k = 0; k < batchsize; k++) {
 			abortSignal?.throwIfAborted();
 			const blockStart = k * numAtoms * numCandidates;
 
@@ -209,7 +282,7 @@ export function output2BB(
 	const suboutputSize = numAtoms;
 	let boundingBoxesCount = output.length / suboutputSize;
 
-	for (let k = 0; k < numImages; k++) {
+	for (let k = 0; k < batchsize; k++) {
 		let bestPerImageBoxes: BB[] = [];
 		let bbScores: number[] = [];
 
@@ -326,5 +399,46 @@ if (import.meta.vitest) {
 		expect(iou([0, 0, 10, 10], [5, 5, 10, 10])).toBe(0.14285714285714285);
 		expect(iou([0, 0, 10, 10], [15, 15, 10, 10])).toBe(0);
 		expect(iou([0, 0, 10, 10], [5, 5, 5, 5])).toBe(0.25);
+	});
+}
+
+/**
+ * Non-Maximum Suppression: keep the highest-scoring box and drop any box that
+ * overlaps an already-kept box above the IoU threshold.
+ * Boxes are center-based `[cx, cy, w, h]`; they are converted to top-left
+ * coordinates before the IoU computation (which expects `[x, y, w, h]`).
+ */
+function nms(candidates: Candidate[], iouThreshold: number): Candidate[] {
+	const sorted = [...candidates].sort((a, b) => b.score - a.score);
+	const kept: Candidate[] = [];
+	for (const candidate of sorted) {
+		const [cx, cy, w, h] = candidate.box;
+		const suppressed = kept.some((k) => {
+			const [kcx, kcy, kw, kh] = k.box;
+			return (
+				iou([cx - w / 2, cy - h / 2, w, h], [kcx - kw / 2, kcy - kh / 2, kw, kh]) >
+				iouThreshold
+			);
+		});
+		if (!suppressed) kept.push(candidate);
+	}
+	return kept;
+}
+
+if (import.meta.vitest) {
+	const { test, expect } = import.meta.vitest;
+	test('nms keeps the highest-scoring box and drops overlapping ones', () => {
+		const kept = nms(
+			[
+				{ box: [10, 10, 20, 20], score: 0.9 },
+				{ box: [11, 11, 20, 20], score: 0.8 }, // overlaps the first
+				{ box: [100, 100, 20, 20], score: 0.7 }, // far away
+			],
+			0.5
+		);
+		expect(kept).toEqual([
+			{ box: [10, 10, 20, 20], score: 0.9 },
+			{ box: [100, 100, 20, 20], score: 0.7 },
+		]);
 	});
 }
