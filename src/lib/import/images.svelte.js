@@ -1,10 +1,8 @@
 /**
- * @import { DimensionsInput } from '#lib/database.js';
  * @import { ExifFieldKey } from '#lib/exiffields.js';
  */
 import * as dates from 'date-fns';
 
-import { toRelativeCoords } from '#lib/boundingboxes.js';
 import { processExifData } from '#lib/exif.js';
 import { databaseHandle, tables } from '#lib/idb.svelte.js';
 import {
@@ -28,7 +26,7 @@ import {
 	transcodeRawPhotoToJPEG,
 } from '../raw.js';
 import { NeuralBoundingBoxInference } from '../schemas/neural.js';
-import { ACCEPTED_SIDECAR_TYPES, processSidecars } from '../sidecars.js';
+import { processSidecars } from '../sidecars.js';
 
 export const ACCEPTED_IMPORT_TYPES = [
 	'image/jpeg',

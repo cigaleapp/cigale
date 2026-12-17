@@ -20,6 +20,7 @@ export async function loadClassmapping(
 	metadataId: NamespacedMetadataID,
 	config: Config,
 	options: {
+		signal?: AbortSignal|undefined
 		onProgress: (done: number, total: number) => void | Promise<void>;
 	}
 ): Promise<(string | null)[]> {
@@ -43,6 +44,7 @@ export async function loadClassmapping(
 
 	let i = -1;
 	for await (const line of httpStreamProcessLines(ClassmappingLineParsed, config.classmapping, {
+		signal: options.signal,
 		fallback: true,
 	})) {
 		i++;
@@ -68,6 +70,8 @@ export async function loadClassmapping(
 			classes.set(index, value);
 			continue;
 		}
+
+		options.signal?.throwIfAborted()
 
 		const option = await db.getFromIndex(
 			'MetadataOption',

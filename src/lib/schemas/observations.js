@@ -31,6 +31,7 @@ export const Sound = type({
 	metadataErrors: MetadataErrors.default(() => ({})),
 	fileId: ID.describe("ID vers l'objet SoundFile associé"),
 	sessionId: ID.describe('ID de la session à laquelle ce son appartient'),
+	boundingBoxesAnalyzed: 'boolean = false',
 });
 
 export const Observation = type({

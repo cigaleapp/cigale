@@ -1,7 +1,8 @@
-import { classifyImage } from '#lib/classification.svelte.js';
+import { classifyMedia } from '#lib/classification.svelte.js';
+import { inferBoundingBoxes } from '#lib/detection.svelte.js';
 import { errorMessage, plural } from '#lib/i18n.js';
 import { imageFileId } from '#lib/images.js';
-import { inferBoundingBoxes, processImageFile } from '#lib/import/images.svelte.js';
+import { processImageFile } from '#lib/import/images.svelte.js';
 import { Channel } from '#lib/iterables.js';
 import { sendNotification } from '#lib/notifications.js';
 import { importResultsZip } from '#lib/results.svelte.js';
@@ -25,7 +26,7 @@ let processingQueue;
  * @property {object} [detection]
  * @property {string} detection.fileId
  * @property {object} [classification]
- * @property {string} classification.imageId
+ * @property {string} classification.subjectId
  * @property {() => Promise<void>} [ondone] called when the task is done (success or failure)
  */
 
@@ -161,7 +162,7 @@ class ProcessingQueue {
 		}
 
 		if (task.classification) {
-			return task.classification.imageId;
+			return task.classification.subjectId;
 		}
 
 		throw new Error('Task must have either importing, detection or classification');
@@ -272,9 +273,9 @@ class ProcessingQueue {
 					await processImageFile(importing);
 				}
 			} else if (detection) {
-				await inferBoundingBoxes(this.swarpc, this.cancellers, detection.fileId);
+				await inferBoundingBoxes(this.swarpc, detection.fileId, this.cancellers);
 			} else if (classification) {
-				await classifyImage(this.swarpc, classification.imageId, this.cancellers);
+				await classifyMedia(this.swarpc, classification.subjectId, this.cancellers);
 			}
 
 			uiState.processing.removeFile(this.taskSubjectId(task));
@@ -337,7 +338,7 @@ export function detectMore(fileIds) {
  */
 export function classifyMore(imageIds) {
 	scheduleBatch(
-		imageIds.map((imageId) => ({ classification: { imageId } })),
+		imageIds.map((subjectId) => ({ classification: { subjectId } })),
 		{
 			title: 'Classification terminée',
 			body: plural(imageIds.length, ['1 image classée', `# images classées`]),

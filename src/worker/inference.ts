@@ -3,8 +3,9 @@
 /// <reference lib="esnext" />
 /// <reference lib="webworker" />
 
-import type { PROCEDURES } from './procedures.js';
+import type { InferenceTask } from '#lib/neural/models.js';
 
+import { dequal } from 'dequal';
 import * as ort from 'onnxruntime-web/webgpu';
 
 import { FULL_IMAGE_CROPBOX } from '#lib/boundingboxes.js';
@@ -14,22 +15,24 @@ import {
 	serializeMetadataValue,
 	storeMetadataValue,
 } from '#lib/metadata/index.js';
-import { inferImageBoundingBoxes } from '#lib/neural/boundingboxes.js';
+import { inferAudioBoundingBoxes, inferImageBoundingBoxes } from '#lib/neural/boundingboxes.js';
 import { classifyAudio, classifyImages } from '#lib/neural/classification.js';
-import { accessBytes, resolveObjectWithBytes } from '#lib/storage/utils.js';
+import { modelSettings } from '#lib/neural/models.js';
+import { ModelSettings } from '#lib/schemas/neural.js';
+import { resolveObjectWithBytes } from '#lib/storage/utils.js';
 import { switchValue } from '#lib/utils.js';
 import { supportsWebGPU } from '#lib/webgpu.js';
 
 import { openDatabase, swarp } from './index.js';
 
 interface InferenceSession {
-	onnx: import('onnxruntime-web/webgpu').InferenceSession;
+	onnx: ort.InferenceSession;
+	executionProviders: ort.InferenceSession.ExecutionProviderConfig[];
 	id: string;
-	task: string;
-	classmapping?: Array<string | null>;
+	task: 'detection' | 'classification';
+	classmapping: undefined | Array<string | null>;
+	settings: typeof ModelSettings.infer;
 }
-
-type InferenceTask = (typeof PROCEDURES.loadModel.input.infer)['task'];
 
 /**
  * Keyed by inferenceSessionId
@@ -41,49 +44,73 @@ const inferenceSessions = new Map<string, InferenceSession>();
  */
 const latestSessionIdByTask = new Map<InferenceTask, string>();
 
-swarp.loadModel(async ({ task, model, classmapping, inferenceSessionId: id, enableWebGPU }) => {
-	// If the worker already has a session with this id, treat the request as a no-op.
-	// This makes loadModel idempotent and avoids reloading the same model on
-	// repeated client requests (e.g., when components remount on tab switches).
-	if (inferenceSessions.has(id)) {
+swarp.loadModel(
+	async ({ task, selector, model, classmapping, inferenceSessionId: id, enableWebGPU }) => {
+		const db = await openDatabase();
+
+		const settings = await modelSettings(db, selector);
+
+		if (!settings) throw new Error(`Aucun modèle valide n'est sélectionné`);
+
+		if (settings.webgpu === 'only' && !(await supportsWebGPU())) {
+			throw new Error(
+				`Ce modèle supporte uniquement l'exécution sur GPU (WebGPU), mais ton navigateur ne supporte pas cela`
+			);
+		}
+
+		const executionProviders = switchValue(settings.webgpu, {
+			only: ['webgpu'],
+			unsupported: ['wasm'],
+			ok: enableWebGPU && (await supportsWebGPU()) ? ['webgpu', 'wasm'] : ['wasm'],
+		});
+
+		const already = inferenceSessions.get(id);
+
+		// If the worker already has a session with this id, treat the request as a no-op.
+		// This makes loadModel idempotent and avoids reloading the same model on
+		// repeated client requests (e.g., when components remount on tab switches).
+		// We still need to re-load the model though, if the execution providers change
+		if (already && dequal(already.executionProviders, executionProviders)) {
+			inferenceSessions.set(id, { ...already, settings });
+		} else {
+			const onnx = await ort.InferenceSession.create(model, {
+				// logSeverity: 0,
+				executionProviders,
+			});
+
+			if (!onnx) throw new Error('Impossible de charger le modèle ONNX');
+
+			inferenceSessions.set(id, {
+				id,
+				task,
+				onnx,
+				settings,
+				classmapping,
+			});
+		}
+
 		latestSessionIdByTask.set(task, id);
 		return true;
 	}
-
-	const onnx = await ort.InferenceSession.create(model, {
-		// logSeverityLevel: 0,
-		executionProviders:
-			enableWebGPU && (await supportsWebGPU()) ? ['webgpu', 'wasm'] : ['wasm'],
-	});
-
-	if (!onnx) throw new Error('Impossible de charger le modèle ONNX');
-
-	const session: InferenceSession = { id, task, onnx };
-
-	if (classmapping) {
-		session.classmapping = classmapping;
-	}
-
-	inferenceSessions.set(id, session);
-	latestSessionIdByTask.set(task, id);
-	return true;
-});
+);
 
 swarp.inferenceSessionId(async (task) => latestSessionIdByTask.get(task) ?? null);
 
-swarp.inferBoundingBoxes(async ({ kind, fileId, settings }, _, tools) => {
+swarp.inferBoundingBoxes(async ({ kind, fileId }, _, tools) => {
 	const sessionId = latestSessionIdByTask.get('detection');
-	const session = sessionId ? inferenceSessions.get(sessionId)?.onnx : undefined;
+	const session = sessionId ? inferenceSessions.get(sessionId) : undefined;
 	if (!session) {
 		throw new Error('Modèle de détection non chargé');
 	}
+
+	const { input, output } = session.settings;
 
 	const db = await openDatabase();
 	tools.abortSignal?.throwIfAborted();
 
 	switch (kind) {
 		case 'image': {
-			if (settings.input.type !== 'image') {
+			if (input.type !== 'image' && input.type !== undefined) {
 				throw new Error(`Modèle non adapté pour traiter des images`);
 			}
 
@@ -94,42 +121,42 @@ swarp.inferBoundingBoxes(async ({ kind, fileId, settings }, _, tools) => {
 
 			return Array.fromAsync(
 				inferImageBoundingBoxes({
-					...settings,
+					input,
+					output,
 					abortSignal: tools.abortSignal,
 					debug: sessionId?.includes('|custom|'),
 					buffers: [file.bytes],
-					session,
+					session: session.onnx,
 				})
 			);
 		}
 
 		case 'audio': {
-			if (settings.input.type !== 'audio') {
+			if (input.type !== 'audio') {
 				throw new Error(`Modèle non adapté pour traiter de l'audio`);
 			}
 
-			const file = await Tables.AudioFile.from(await db.get('AudioFile', fileId));
+			const file = await db.get('AudioFile', fileId);
 			if (!file) {
 				throw new Error(`Fichier avec l'ID ${fileId} non trouvé`);
 			}
 
 			return Array.fromAsync(
 				inferAudioBoundingBoxes({
-					...settings,
+					input,
+					output,
 					abortSignal: tools.abortSignal,
 					debug: sessionId?.includes('|custom|'),
-					audioFile: file,
+					audioFile: Tables.AudioFile.from(file),
 					model: session.onnx,
-					classmapping: session.classmapping,
+					classmapping: session.classmapping!,
 				})
 			);
 		}
 	}
-
-	return { boxes, scores };
 });
 
-swarp.classify(async ({ kind, subjectId, metadataIds, settings, inferenceSessionId }, _, tools) => {
+swarp.classify(async ({ kind, subjectId, metadataIds, inferenceSessionId }, _, tools) => {
 	tools.abortSignal?.throwIfAborted();
 
 	// Use the specified inference session, or fall back to the latest classification session
@@ -165,17 +192,23 @@ swarp.classify(async ({ kind, subjectId, metadataIds, settings, inferenceSession
 
 	tools.abortSignal?.throwIfAborted();
 
+	const { input, output } = session.settings;
+
 	switch (kind) {
 		case 'image': {
-			if (settings.input.type !== 'image') {
+			if (input.type !== 'image' && input.type !== undefined) {
 				throw new Error(`Modèle non adapté pour classifier une image`);
 			}
 
 			const file = await resolveObjectWithBytes(db, 'ImageFile', subject.fileId);
 
+			if (!file) {
+				throw new Error(`Fichier image ${subject.fileId} non trouvé`);
+			}
+
 			for await (const scores of classifyImages({
-				input: { ...settings.input, crop: cropbox },
-				output: settings.output,
+				input: { ...input, crop: cropbox },
+				output,
 				images: [file.bytes],
 				classmapping: session.classmapping,
 				model: session.onnx,
@@ -202,19 +235,22 @@ swarp.classify(async ({ kind, subjectId, metadataIds, settings, inferenceSession
 		}
 
 		case 'audio': {
-			if (settings.input.type !== 'audio') {
+			if (input.type !== 'audio') {
 				throw new Error(`Modèle non adapté pour classifier de l'audio`);
 			}
 
-			const file = await Tables.AudioFile.from(await db.get('AudioFile', subject.fileId));
+			const file = await db.get('AudioFile', subject.fileId);
+			if (!file) {
+				throw new Error(`Fichier audio ${subject.fileId} non trouvé`);
+			}
 
 			const [best, ...others] = await classifyAudio({
-				input: { ...settings.input, crop: cropbox },
-				output: settings.output,
-				audioFile: file,
+				input: { ...input, crop: cropbox },
+				output,
+				audioFile: Tables.AudioFile.from(file),
 				model: session.onnx,
 				abortSignal: tools.abortSignal,
-				classmapping: sessoin.classmapping,
+				classmapping: session.classmapping,
 				debug: inferenceSessionId?.includes('|custom|'),
 			});
 

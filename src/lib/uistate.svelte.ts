@@ -311,6 +311,7 @@ export class UIState {
 			for (const metadata of this.allClassificationMetadata) {
 				result[metadata.id] = this.currentSession?.neuralModels[metadata.id] ?? {
 					kind: 'protocol',
+					metadataId: metadata.id,
 					i: 0,
 				};
 			}
@@ -331,7 +332,9 @@ export class UIState {
 		if (!this.currentProtocolId) return DISABLED;
 		const metadataId = this.cropMetadataId;
 		if (!metadataId) return DISABLED;
-		return this.currentSession?.neuralModels[metadataId] ?? { kind: 'protocol', i: 0 };
+		return (
+			this.currentSession?.neuralModels[metadataId] ?? { kind: 'protocol', metadataId, i: 0 }
+		);
 	});
 
 	selectedCropModelSettings = $derived.by(() => {
@@ -414,7 +417,7 @@ export class UIState {
 			case 'custom':
 				return tables.CustomNeuralNetwork.getFromState(selector.id);
 			case 'protocol': {
-				return tables.Metadata.getFromState(metadataId).infer?.neural?.[selector.i];
+				return tables.Metadata.getFromState(metadataId)?.i|nfer?.neural?.[selector.i];
 			}
 		}
 	}

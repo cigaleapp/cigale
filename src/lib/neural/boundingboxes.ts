@@ -44,8 +44,8 @@ export async function* inferAudioBoundingBoxes({
 	classmapping,
 	debug = false,
 }: {
-	input: typeof ModelInputAudio.inferIn;
-	output?: typeof ModelOutputEnum.inferIn | undefined;
+	input: typeof ModelInputAudio.infer;
+	output?: typeof ModelOutputEnum.infer | undefined;
 	audioFile: DB.AudioFile;
 	model: ort.InferenceSession;
 	abortSignal?: AbortSignal | undefined;
@@ -59,8 +59,6 @@ export async function* inferAudioBoundingBoxes({
 		})
 	);
 
-	const settings = ModelInputAudio.from(input);
-
 	let currentBox: null | {
 		coords: RuntimeValue<'boundingbox'>;
 		/** Recorded so that we know if we can extend the last box instead of creating a new one, if the class of the segment is the same as the last box */
@@ -72,8 +70,8 @@ export async function* inferAudioBoundingBoxes({
 	for await (const { tensor, startTimes } of loadAudioFileToTensors(audioFile, {
 		abortSignal,
 		crop: undefined,
-		sampleRate: settings.samplerate,
-		chunkDuration: settings.duration,
+		sampleRate: input.samplerate,
+		chunkDuration: input.duration,
 		maxChunks: 16,
 	})) {
 		const result = await runModel<'float32'>({
@@ -110,7 +108,7 @@ export async function* inferAudioBoundingBoxes({
 					y: 0,
 					height: 1,
 					x: timestamp,
-					width: settings.duration,
+					width: input.duration,
 				})
 			);
 
@@ -149,8 +147,8 @@ export async function* inferImageBoundingBoxes({
 }: {
 	/** Log the raw output from the neural network */
 	debug?: undefined | boolean;
-	input: { width: number; height: number; name: string; normalized: boolean };
-	output: typeof ModelImageOutputBoundingBox.inferIn;
+	input: typeof ModelInputImage.infer;
+	output: typeof ModelImageOutputBoundingBox.infer;
 	abortSignal?: AbortSignal | undefined;
 	buffers: ArrayBuffer[];
 	session: import('onnxruntime-web').InferenceSession;

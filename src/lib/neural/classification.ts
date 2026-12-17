@@ -29,8 +29,8 @@ export async function* classifyImages({
 	classmapping,
 	debug = false,
 }: {
-	input: typeof ModelInputImage.inferIn & { crop: RuntimeValue<'boundingbox'> };
-	output?: typeof ModelOutputEnum.inferIn | undefined;
+	input: typeof ModelInputImage.infer & { crop: RuntimeValue<'boundingbox'> };
+	output?: typeof ModelOutputEnum.infer | undefined;
 	images: ArrayBuffer[];
 	model: ort.InferenceSession;
 	abortSignal?: AbortSignal | undefined;
@@ -82,24 +82,22 @@ export async function classifyAudio({
 	classmapping,
 	debug = false,
 }: {
-	input: typeof ModelInputAudio.inferIn & { crop: RuntimeValue<'boundingbox'> };
-	output?: typeof ModelOutputEnum.inferIn | undefined;
+	input: typeof ModelInputAudio.infer & { crop: RuntimeValue<'boundingbox'> };
+	output?: typeof ModelOutputEnum.infer | undefined;
 	audioFile: DB.AudioFile;
 	model: ort.InferenceSession;
 	abortSignal?: AbortSignal | undefined;
 	classmapping: Array<string | null>;
 	debug?: undefined | boolean;
 }) {
-	const settings = ModelInputAudio.from(input);
-
 	/** one scores array for every chunk */
 	const scores = [] as Array<number[]>;
 
 	for await (const { tensor } of loadAudioFileToTensors(audioFile, {
 		abortSignal,
 		crop: input.crop,
-		sampleRate: settings.samplerate,
-		chunkDuration: settings.duration,
+		sampleRate: input.samplerate,
+		chunkDuration: input.duration,
 		maxChunks: 16,
 	})) {
 		const result = await runModel<'float32'>({
@@ -140,7 +138,7 @@ export async function mapClassificationScores({
 }: {
 	scores: number[];
 	classmapping: Array<string | null>;
-	settings: typeof ModelOutputEnum.inferIn | undefined;
+	settings: typeof ModelOutputEnum.infer | undefined;
 	abortSignal?: AbortSignal | undefined;
 }): Promise<ScoredClass[]> {
 	const results = scores
@@ -163,7 +161,7 @@ export async function mapClassificationScores({
 		return results;
 	}
 
-	const selector = ModelOutputEnum.get('select').from(settings.select)!;
+	const selector = settings.select
 
 	const selection = await selector.evaluate({ neurons: results });
 

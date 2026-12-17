@@ -697,7 +697,7 @@ export async function fetchHttpRequest(
 	}: {
 		cacheAs?: '' | 'model';
 		onProgress?: NonNullable<Parameters<typeof fetchProgress>[0]>['onProgress'];
-		signal?: AbortSignal;
+		signal?: AbortSignal | undefined;
 		headers?: Record<string, string>;
 		cachebust?: boolean;
 	} = {}

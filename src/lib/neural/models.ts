@@ -1,7 +1,5 @@
-import type { HTTPRequest } from '#lib/database.js';
 import type * as DB from '#lib/database.js';
 import type { DatabaseHandle } from '#lib/idb.svelte.js';
-import type { NamespacedMetadataID } from '#lib/schemas/common.js';
 import type { NeuralModelSelector } from '#lib/schemas/sessions.js';
 import type { PROCEDURES } from '#worker/procedures.ts';
 import type { SwarpcClient } from 'swarpc';
@@ -11,10 +9,12 @@ import * as ort from 'onnxruntime-web';
 import { assertHardwareRequirements } from '#lib/hardware-requirements.ts';
 import { databaseHandle } from '#lib/idb.svelte.js';
 import { HardwareRequirements } from '#lib/schemas/constraints.js';
+import { ModelSettings } from '#lib/schemas/neural.js';
 import { accessBytes } from '#lib/storage/utils.ts';
-import { fetchHttpRequest, progressSplitter } from '#lib/utils.ts';
+import { fetchHttpRequest, progressSplitter, switchValue } from '#lib/utils.ts';
 
 import { loadClassmapping } from './classmapping';
+import type { NamespacedMetadataID } from '#lib/schemas/common.js';
 
 // nombre de threads pour wasm
 ort.env.wasm.numThreads = 1;
@@ -24,6 +24,8 @@ ort.env.wasm.wasmPaths = {
 	// @ts-expect-error nécéssaire sinon ça casse
 	'ort-wasm-simd-threaded.wasm': '/ort-wasm-simd-threaded.wasm',
 };
+
+export type InferenceTask = 'detection' | 'classification';
 
 /* 
 il est thecniquement possible d'utiliser le webgpu, mais c'est pas encore implémenté, 
@@ -38,8 +40,8 @@ export async function loadModel({
 	db,
 	swarpc,
 	selector,
-	protocolId,
 	metadataId,
+	task,
 	alreadyLoadedSessions = new Set(),
 	/** Try using web gpu EP */
 	enableWebGPU,
@@ -48,34 +50,21 @@ export async function loadModel({
 	/** signal to abort the loading */
 	abortSignal,
 }: {
-	protocolId: string;
 	onProgress: (p: number) => void;
 	abortSignal: AbortSignal;
 	db: DatabaseHandle;
+	task: InferenceTask;
 	swarpc: SwarpcClient<typeof PROCEDURES>;
-	metadataId: NamespacedMetadataID;
 	enableWebGPU: boolean;
+	metadataId: NamespacedMetadataID;
 	alreadyLoadedSessions: Set<string>;
 	selector: (typeof NeuralModelSelector)['infer'];
 }): Promise<string | undefined> {
 	onProgress ??= () => {};
 	const splitProgress = progressSplitter('model', 0.8, 'classmapping', 0.1, 'loading');
-	const metadata = await db.get('Metadata', metadataId);
-	if (!metadata) return;
-	if (!metadata.infer) return;
-	if (!('neural' in metadata.infer)) return;
+	const config = await modelSettings(db, selector);
 
-	const task =
-		metadata.type === 'boundingbox' ? ('detection' as const) : ('classification' as const);
-
-	if (selector.kind === 'disabled') return;
-
-	const config =
-		selector.kind === 'protocol'
-			? metadata.infer.neural[selector.i]
-			: selector.kind === 'custom'
-				? await db.get('CustomNeuralNetwork', selector.id)
-				: undefined;
+	abortSignal?.throwIfAborted();
 
 	if (!config) return;
 
@@ -83,7 +72,11 @@ export async function loadModel({
 		await assertHardwareRequirements(HardwareRequirements.assert(config.requirements));
 	}
 
-	const id = inferenceModelId(protocolId, config);
+	abortSignal?.throwIfAborted();
+
+	const id = await inferenceModelId(db, selector);
+
+	abortSignal?.throwIfAborted();
 
 	if (alreadyLoadedSessions.has(id)) return;
 
@@ -97,126 +90,127 @@ export async function loadModel({
 			throw new Error(`Failed to get existing inference session for task ${task}: ${e}`);
 		});
 
+	abortSignal?.throwIfAborted();
+
 	if (existingSession.every((loadedSession) => loadedSession === id)) {
 		console.debug(`Model ${task} already loaded with ID ${id} on all nodes`);
 		return id;
 	}
 
-	const model =
-		'source' in config && config.source === 'local'
-			? await accessBytes('CustomNeuralNetwork', config).then((buf) => new Uint8Array(buf))
-			: await fetchHttpRequest('model' in config ? config.model : config.url, {
-					signal: abortSignal,
-					cacheAs: 'model',
-					onProgress({ transferred, total }) {
-						onProgress(splitProgress('model', transferred / total));
-					},
-				})
-					.then((response) => response.arrayBuffer())
-					.then((buffer) => new Uint8Array(buffer));
+	const model = await downloadModel(db, selector, {
+		signal: abortSignal,
+		cacheAs: 'model',
+		onProgress({ transferred, total }) {
+			onProgress(splitProgress('model', transferred / total));
+		},
+	});
 
 	let classmapping: Array<string | null> | undefined = undefined;
-	if ('classmapping' in config && Array.isArray(config.classmapping)) {
-		// Custom models store the classmapping as a plain string[] (one entry
-		// per output neuron), so it can be used directly without fetching.
-		classmapping = config.classmapping;
-	} else if (
+	if (
 		('classmapping' in config && config.classmapping) ||
 		('classes' in config && config.classes)
 	) {
 		classmapping = await loadClassmapping(databaseHandle(), metadataId, config, {
+			signal: abortSignal,
 			onProgress(done, total) {
 				onProgress(splitProgress('classmapping', done / total));
 			},
 		});
+	} else {
+		onProgress(splitProgress('classmapping', 1));
 	}
 
-	const loaded = await swarpc.loadModel.broadcast.once.orThrow({
-		task,
-		model,
-		classmapping,
-		enableWebGPU: Boolean(enableWebGPU && config.webgpuReady),
-		inferenceSessionId: id,
+	return new Promise<string>(async (resolve, reject) => {
+		abortSignal?.addEventListener('abort', () => {
+			reject(abortSignal!.reason);
+		});
+
+		const loaded = await swarpc.loadModel.broadcast.once.orThrow({
+			task,
+			model,
+			classmapping,
+			selector,
+			inferenceSessionId: id,
+			enableWebGPU,
+		});
+
+		if (!loaded.every(Boolean)) {
+			throw new Error(`Failed to load model for task ${task}`);
+		}
+
+		onProgress(splitProgress('loading', 1));
+
+		resolve(id);
 	});
-
-	if (!loaded.every(Boolean)) {
-		throw new Error(`Failed to load model for task ${task}`);
-	}
-
-	onProgress(splitProgress('loading', 1));
-
-	return id;
 }
 
-export function inferenceModelId(
-	protocolId: string,
-	request: { model: DB.HTTPRequest } | { id: string }
-): string {
+export async function inferenceModelId(
+	db: DatabaseHandle,
+	selector: typeof NeuralModelSelector.infer
+): Promise<string> {
 	/** @type {Array<string|undefined>} */
-	let components: Array<string | undefined> = [protocolId];
+	let components: Array<string | undefined> = [];
 
-	if ('id' in request) {
-		components = [...components, 'custom', request.id];
-	} else {
-		if (typeof request.model === 'string') {
-			components = [...components, 'GET', request.model];
-		} else {
-			components = [
-				...components,
-				request.model.method,
-				request.model.url,
-				...Object.entries(request.model.headers ?? {})
-					.sort(([a], [b]) => a.localeCompare(b))
-					.map(([k, v]) => `${k}:${v}`),
-			];
+	switch (selector.kind) {
+		case 'protocol': {
+			const metadata = await db.get('Metadata', selector.metadataId);
+			if (!metadata?.infer || !('neural' in metadata.infer)) {
+				throw new Error(`Invalid metadata ${selector.metadataId} for neural inference`);
+			}
+
+			const settings = metadata.infer.neural[selector.i];
+			if (!settings) throw new Error(`Metadata has no model #${selector.i + 1}`);
+
+			// Include name cuz two different models could have the same
+			// source but a different classmapping config
+			// simply adding the classmapping url doesnt work
+			// cuz two models could have the same classmapping url
+			// but a different postprocess()
+			components = [selector.metadataId, settings.name];
+
+			if (typeof settings.model === 'string') {
+				components = [...components, 'GET', settings.model];
+			} else {
+				components = [
+					...components,
+					settings.model.method,
+					settings.model.url,
+					...Object.entries(settings.model.headers ?? {})
+						.sort(([a], [b]) => a.localeCompare(b))
+						.map(([k, v]) => `${k}:${v}`),
+				];
+			}
+
+			break;
+		}
+
+		case 'custom': {
+			const custom = await db.get('CustomNeuralNetwork', selector.id);
+			if (!custom) throw new Error(`Custom neural network ${selector.id} not found`);
+
+			components = ['custom', custom.id];
+			break;
+		}
+
+		case 'disabled': {
+			throw new Error(`Cannot compute model ID for disabled selector`);
 		}
 	}
 
 	return components.filter(Boolean).join('|');
 }
 
-if (import.meta.vitest) {
-	const { test, expect } = import.meta.vitest;
-
-	test('inferenceModelId', () => {
-		const id1 = inferenceModelId('protocol1', {
-			model: 'http://example.com/model.onnx',
-		});
-		const id2 = inferenceModelId('protocol1', {
-			model: {
-				url: 'http://example.com/model.onnx',
-				method: 'GET',
-				headers: { Authorization: 'Bearer token' },
-			},
-		});
-		const id3 = inferenceModelId('protocol1', {
-			model: {
-				url: 'http://example.com/model.onnx',
-				method: 'GET',
-				headers: { 'X-Custom-Header': 'value', Authorization: 'Bearer token' },
-			},
-		});
-		const id4 = inferenceModelId('protocol2', {
-			id: 'feur',
-		});
-
-		expect(id1).toBe('protocol1|GET|http://example.com/model.onnx');
-		expect(id2).toBe('protocol1|GET|http://example.com/model.onnx|Authorization:Bearer token');
-		expect(id3).toBe(
-			'protocol1|GET|http://example.com/model.onnx|Authorization:Bearer token|X-Custom-Header:value'
-		);
-		expect(id4).toBe('protocol2|custom|feur');
-	});
-}
-
-export async function runModel<O extends ort.Tensor.Type>({
+export async function runModel<
+	O extends ort.Tensor.Type,
+	I extends ort.Tensor.Type = ort.Tensor.Type,
+>({
 	model,
 	input,
 	layers,
 	debug,
 }: {
 	model: ort.InferenceSession;
-	input: ort.TypedTensor;
+	input: ort.TypedTensor<I>;
 	layers?: {
 		input?: { name?: string | undefined } | undefined;
 		output?: { name?: string | undefined } | undefined;
@@ -237,4 +231,87 @@ export async function runModel<O extends ort.Tensor.Type>({
 	}
 
 	return output as ort.TypedTensor<O>;
+}
+
+export async function modelSettings(
+	db: DatabaseHandle,
+	selector: typeof NeuralModelSelector.infer
+): Promise<undefined | typeof ModelSettings.infer> {
+	switch (selector.kind) {
+		case 'protocol': {
+			const metadata = await db.get('Metadata', selector.metadataId);
+			if (!metadata?.infer || !('neural' in metadata.infer)) {
+				throw new Error(`Invalid metadata ${selector.metadataId} for neural inference`);
+			}
+
+			const settings = metadata.infer.neural[selector.i];
+			if (!settings) return;
+
+			return ModelSettings.from(settings);
+		}
+
+		case 'custom': {
+			const custom = await db.get('CustomNeuralNetwork', selector.id);
+			if (!custom) throw new Error(`Custom neural network ${selector.id} not found`);
+
+			return ModelSettings.from(custom);
+		}
+
+		case 'disabled': {
+			return undefined;
+		}
+	}
+}
+
+export async function downloadModel(
+	db: DatabaseHandle,
+	selector: typeof NeuralModelSelector.infer,
+	fetchSettings: {
+		signal?: AbortSignal | undefined;
+		cacheAs?: 'model';
+		onProgress: (info: { transferred: number; total: number }) => void;
+	}
+): Promise<Uint8Array> {
+	switch (selector.kind) {
+		case 'protocol': {
+			const metadata = await db.get('Metadata', selector.metadataId);
+			if (!metadata?.infer || !('neural' in metadata.infer)) {
+				throw new Error(`Invalid metadata ${selector.metadataId} for neural inference`);
+			}
+
+			const config = metadata.infer.neural[selector.i];
+			if (!config) {
+				throw new Error(
+					`Metadata ${selector.metadataId} has no neural model #${selector.i + 1}`
+				);
+			}
+
+			return fetchHttpRequest(config.model, fetchSettings)
+				.then((response) => response.arrayBuffer())
+				.then((buffer) => new Uint8Array(buffer));
+		}
+
+		case 'custom': {
+			const custom = await db.get('CustomNeuralNetwork', selector.id);
+			if (!custom) throw new Error(`Custom neural network ${selector.id} not found`);
+
+			switch (custom.source) {
+				case 'local': {
+					return accessBytes('CustomNeuralNetwork', selector.id).then(
+						(buffer) => new Uint8Array(buffer)
+					);
+				}
+
+				case 'remote': {
+					return fetchHttpRequest(custom.url, fetchSettings)
+						.then((response) => response.arrayBuffer())
+						.then((buffer) => new Uint8Array(buffer));
+				}
+			}
+		}
+
+		case 'disabled': {
+			throw new Error(`Cannot download model for disabled neural selector`);
+		}
+	}
 }

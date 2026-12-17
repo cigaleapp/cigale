@@ -119,7 +119,9 @@ export const ModelOutputBoundingBox = type.or(
 	ModelImageOutputBoundingBox
 );
 
-export const ModelSettingsCommon = type({
+export const ModelOutput = type.or(ModelOutputEnum, ModelOutputBoundingBox);
+
+export const ModelSettingsBase = type({
 	model: HTTPRequest.describe(
 		'Lien vers le modèle de classification utilisé pour inférer les métadonnées. Au format ONNX (.onnx) seulement, pour le moment.'
 	),
@@ -143,7 +145,7 @@ export const ModelSettingsCommon = type({
 		.default('ok'),
 });
 
-export const NeuralBoundingBoxInference = ModelSettingsCommon.merge(
+export const NeuralBoundingBoxInference = ModelSettingsBase.merge(
 	type.or(
 		{
 			input: ModelInputImage,
@@ -163,7 +165,7 @@ export const ClassmappingLineParsed = type.or('string', {
 	value: 'string',
 });
 
-export const NeuralEnumInference = ModelSettingsCommon.merge({
+export const NeuralEnumInference = ModelSettingsBase.merge({
 	'output?': ModelOutputEnum,
 	'classes?': 'string[]',
 	'classmapping?': NetworkStreamedLines(ClassmappingLineParsed)
@@ -193,16 +195,13 @@ export const NeuralEnumInference = ModelSettingsCommon.merge({
  * @typedef {typeof NeuralBoundingBoxInference.infer | typeof NeuralEnumInference.infer} NeuralInference
  */
 
-export const CustomNeuralNetworkSchema = type({
-	id: ID,
-	name: 'string',
-	input: ModelInput,
-	bytes: '"migrated" = "migrated"',
-	sessionId: '"_" = "_"',
-	'requirements?': HardwareRequirements,
-	webgpuReady: 'boolean = false',
-})
-	.and(
+export const CustomNeuralNetworkSchema = ModelSettingsBase.omit('model')
+	.merge({
+		id: ID,
+		bytes: '"migrated" = "migrated"',
+		sessionId: '"_" = "_"',
+	})
+	.merge(
 		type.or(
 			{
 				source: '"remote"',
@@ -215,17 +214,22 @@ export const CustomNeuralNetworkSchema = type({
 			}
 		)
 	)
-	.and(
+	.merge(
 		type.or(
 			{
 				purpose: '"classify"',
 				'classes?': 'string[]',
 				'classmapping?': NeuralEnumInference.get('classmapping'),
-				'output?': { 'name?': 'string' },
+				'output?': ModelOutputEnum,
 			},
 			{
 				purpose: '"detect"',
-				output: ModelImageOutputBoundingBox,
+				output: ModelOutputBoundingBox,
 			}
 		)
 	);
+
+export const ModelSettings = ModelSettingsBase.omit('model').merge({
+	input: ModelInput,
+	'output?': ModelOutput,
+});

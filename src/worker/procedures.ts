@@ -6,6 +6,7 @@ import { Schemas } from '#lib/database.js';
 import { NodeProvenance } from '#lib/file-tree.js';
 import { HTTPRequest, ID, NamespacedMetadataID } from '#lib/schemas/common.js';
 import { MetadataRuntimeValue } from '#lib/schemas/metadata.js';
+import { NeuralModelSelector } from '#lib/schemas/sessions.js';
 
 export const LOCAL_STORAGE = type({
 	databaseName: 'string',
@@ -28,13 +29,14 @@ export const PROCEDURES = {
 	},
 	loadModel: {
 		input: type({
+			task: '"detection"|"classification"',
 			model: 'TypedArray.Uint8',
 			/**
 			 * Keys of the enum metadata we'll infer to. Null values means
 			 * that this class is not supported by the metadata.
 			 */
 			classmapping: 'undefined | (string|null)[]',
-			task: '"classification" | "detection"',
+			selector: NeuralModelSelector,
 			inferenceSessionId: 'string > 1',
 			enableWebGPU: 'boolean = true',
 		}),
@@ -73,32 +75,23 @@ export const PROCEDURES = {
 	inferBoundingBoxes: {
 		input: type({
 			kind: '"image"|"audio"',
+			'inferenceSessionId?': 'string',
 			fileId: 'string',
-			webgpu: 'boolean = false',
-			settings: {
-				input: Schemas.ModelInput.in,
-				output: Schemas.ModelOutputBoundingBox.in,
-			},
 		}),
 		progress: type({}),
 		success: type({
-			box: MetadataRuntimeValue.boundingbox,
+			coords: MetadataRuntimeValue.boundingbox,
 			score: 'number',
 		}).array(),
 	},
 	classify: {
 		input: type({
 			kind: '"image"|"audio"',
-			subjectId: 'string',
-			'webgpu?': 'boolean',
 			'inferenceSessionId?': 'string',
+			subjectId: 'string',
 			metadataIds: {
 				cropbox: NamespacedMetadataID,
 				target: NamespacedMetadataID,
-			},
-			settings: {
-				input: Schemas.ModelInput.in,
-				output: Schemas.ModelOutputEnum.in,
 			},
 		}),
 		progress: type({}),

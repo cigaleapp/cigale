@@ -106,6 +106,7 @@ export const NeuralModelSelector = type.or(
 	},
 	{
 		kind: '"protocol"',
+		metadataId: NamespacedMetadataID,
 		i: 'number',
 	},
 	{
