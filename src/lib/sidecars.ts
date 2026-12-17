@@ -57,7 +57,7 @@ export async function processSidecars({
 		filepath: string;
 	};
 
-	const extractionPlan: Array<{ [T in MetadataType]: ExtractionPlanItem<T> }[MetadataType]> = [];
+	const extractionPlan: ExtractionPlanItem<MetadataType>[] = [];
 
 	const metadataOfProtocol = await Promise.all(
 		protocol.metadata.map(async (id) => db.get('Metadata', id))

@@ -5,6 +5,7 @@ import { type } from 'arktype';
 import { Schemas } from '#lib/database.js';
 import { NodeProvenance } from '#lib/file-tree.js';
 import { HTTPRequest, ID, NamespacedMetadataID } from '#lib/schemas/common.js';
+import { MetadataRuntimeValue } from '#lib/schemas/metadata.js';
 
 export const LOCAL_STORAGE = type({
 	databaseName: 'string',
@@ -45,24 +46,6 @@ export const PROCEDURES = {
 		progress: type('undefined'),
 		success: type('string | null'),
 	},
-	inferBoundingBoxes: {
-		input: type({
-			fileId: 'string',
-			webgpu: 'boolean = false',
-			taskSettings: {
-				input: Schemas.ModelInputImage,
-				output: {
-					'name?': 'string',
-					shape: Schemas.ModelDetectionOutputShapes,
-				},
-			},
-		}),
-		progress: type({}),
-		success: type({
-			boxes: type(['number', 'number', 'number', 'number']).array(),
-			scores: 'number[]',
-		}),
-	},
 	importAudioFile: {
 		input: type({
 			/** A free AudioFile ID to be used */
@@ -87,9 +70,26 @@ export const PROCEDURES = {
 			spectrogramUrl: 'string',
 		}),
 	},
+	inferBoundingBoxes: {
+		input: type({
+			kind: '"image"|"audio"',
+			fileId: 'string',
+			webgpu: 'boolean = false',
+			settings: {
+				input: Schemas.ModelInput.in,
+				output: Schemas.ModelOutputBoundingBox.in,
+			},
+		}),
+		progress: type({}),
+		success: type({
+			box: MetadataRuntimeValue.boundingbox,
+			score: 'number',
+		}).array(),
+	},
 	classify: {
 		input: type({
-			imageId: 'string',
+			kind: '"image"|"audio"',
+			subjectId: 'string',
 			'webgpu?': 'boolean',
 			'inferenceSessionId?': 'string',
 			metadataIds: {
@@ -97,38 +97,12 @@ export const PROCEDURES = {
 				target: NamespacedMetadataID,
 			},
 			settings: {
-				input: Schemas.ModelInputImage,
-				// TODO: remove .in once https://github.com/gwennlbh/swarpc/issues/207 is done
-				// We can't use the actual select schema here cuz JsonataExpression is not cloneable by postMessage()
-				'output?': Schemas.ModelOutputEnum.in,
+				input: Schemas.ModelInput.in,
+				output: Schemas.ModelOutputEnum.in,
 			},
 		}),
 		progress: type({}),
 		success: type({}),
-	},
-	classifyAudio: {
-		input: type({
-			soundId: 'string',
-			'webgpu?': 'boolean',
-			'inferenceSessionId?': 'string',
-			metadataIds: {
-				cropbox: NamespacedMetadataID,
-				target: NamespacedMetadataID,
-			},
-			taskSettings: {
-				input: Schemas.ModelInputAudio,
-				'output?': {
-					name: 'string',
-					// TODO: use Schemas once https://github.com/gwennlbh/swarpc/issues/207 is done
-					/** We can't use the actual select schema here cuz JsonataExpression is not cloneable by postMessage() */
-					select: 'string | undefined',
-				},
-			},
-		}),
-		progress: type({}),
-		success: type({
-			scores: 'number[]',
-		}),
 	},
 	importProtocol: {
 		input: type({

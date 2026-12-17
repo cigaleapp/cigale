@@ -188,13 +188,14 @@ export async function inferBoundingBoxes(swarpc, cancellers, fileId) {
 	}
 
 	const inference = swarpc.inferBoundingBoxes.cancelable({
+		kind: 'image',
 		fileId: image.fileId,
-		taskSettings: inferenceSettings,
+		settings: inferenceSettings,
 	});
 
 	cancellers?.set(image.fileId, inference.cancel);
 
-	const { boxes, scores } = await inference.request.catch((error) => {
+	const results = await inference.request.catch((error) => {
 		if (/(maxMemoryUsageInMB|maxResolutionInMP) limit exceeded/.test(error?.toString())) {
 			return Promise.reject(new Error(errorMessageImageTooLarge()));
 		}
@@ -202,24 +203,13 @@ export async function inferBoundingBoxes(swarpc, cancellers, fileId) {
 		return Promise.reject(error);
 	});
 
-	let [firstBoundingBox] = boxes;
-	let [firstScore] = scores;
-
-	if (!firstBoundingBox || !firstScore) {
+	if (results.length === 0) {
 		await tables.Image.update(image.id, 'boundingBoxesAnalyzed', true);
 		return;
 	}
 
-	/**
-	 * @param {[number, number, number, number]} param0
-	 */
-	const toCropBox = ([x, y, w, h]) =>
-		inferenceSettings.output?.normalized
-			? { x, y, w, h }
-			: toRelativeCoords(inferenceSettings.input)({ x, y, w, h });
-
-	for (let i = 0; i < boxes.length; i++) {
-		const serializedBox = JSON.stringify(toCropBox(boxes[i]));
+	for (const [i, { box, score }] of results.entries()) {
+		const serializedBox = JSON.stringify(box);
 
 		await tables.Image.set({
 			...image,
@@ -230,8 +220,8 @@ export async function inferBoundingBoxes(swarpc, cancellers, fileId) {
 				...serializeMetadataValues(image.metadata),
 				[uiState.cropMetadataId]: {
 					value: serializedBox,
-					confidence: scores[i],
-					confidences: { [serializedBox]: scores[i] },
+					confidence: score,
+					confidences: { [serializedBox]: score },
 					manuallyModified: false,
 				},
 			},

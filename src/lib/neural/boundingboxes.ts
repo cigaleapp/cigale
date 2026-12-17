@@ -1,4 +1,5 @@
 import type { ScoredClass } from './classification';
+import type { CenteredBoundingBox } from '#lib/boundingboxes.ts';
 import type * as DB from '#lib/database.js';
 import type { ModelDetectionOutputShapes } from '#lib/database.js';
 import type { RuntimeValue } from '#lib/schemas/metadata.js';
@@ -7,8 +8,18 @@ import { match } from 'arktype';
 import { chunk, zip } from 'es-toolkit';
 import * as ort from 'onnxruntime-web';
 
-import { coordsNormalizer, domainFromDimensions, toCenteredCoords } from '#lib/boundingboxes.ts';
-import { ModelInputAudio, ModelOutputEnum } from '#lib/schemas/neural.js';
+import {
+	coordsNormalizer,
+	domainFromDimensions,
+	toCenteredCoords,
+	toRelativeCoords,
+} from '#lib/boundingboxes.ts';
+import {
+	ModelImageOutputBoundingBox,
+	ModelInputAudio,
+	ModelInputImage,
+	ModelOutputEnum,
+} from '#lib/schemas/neural.js';
 
 import { loadAudioFileToTensors } from './audio';
 import { mapClassificationScores } from './classification';
@@ -22,7 +33,7 @@ const NUMCONF = 0.437; // seuil de confiance pour la détection
  */
 type BB = [number, number, number, number];
 
-type Candidate = { box: BB; score: number };
+type Candidate = { box: CenteredBoundingBox; score: number };
 
 export async function* inferAudioBoundingBoxes({
 	input,
@@ -40,7 +51,7 @@ export async function* inferAudioBoundingBoxes({
 	abortSignal?: AbortSignal | undefined;
 	classmapping: Array<string | null>;
 	debug?: undefined | boolean;
-}) {
+}): AsyncIterable<{ bufferIndex: 0; coords: RuntimeValue<'boundingbox'>; score: number }> {
 	const normalizeBox = coordsNormalizer(
 		domainFromDimensions({
 			width: audioFile.dimensions.duration,
@@ -54,6 +65,8 @@ export async function* inferAudioBoundingBoxes({
 		coords: RuntimeValue<'boundingbox'>;
 		/** Recorded so that we know if we can extend the last box instead of creating a new one, if the class of the segment is the same as the last box */
 		classes: ScoredClass[];
+		score: number;
+		bufferIndex: 0;
 	} = null;
 
 	for await (const { tensor, startTimes } of loadAudioFileToTensors(audioFile, {
@@ -84,7 +97,7 @@ export async function* inferAudioBoundingBoxes({
 				abortSignal,
 			});
 
-			const classification = results.at(0)?.key ?? null;
+			const classification = results.at(0) ?? null;
 
 			if (!classification) {
 				if (currentBox) yield currentBox;
@@ -101,9 +114,10 @@ export async function* inferAudioBoundingBoxes({
 				})
 			);
 
-			if (currentBox?.classes[0].key === classification) {
+			if (currentBox?.classes[0].key === classification.key) {
 				// This audio segment has the same class as the previous box: both segments probably contain the same sound, extend the previous box to include this segment too instead of creating a new one
 				currentBox.coords.w += coords.w;
+				currentBox.score = Math.max(currentBox.score, classification.score);
 				continue;
 			}
 
@@ -111,6 +125,8 @@ export async function* inferAudioBoundingBoxes({
 			currentBox = {
 				classes: results,
 				coords,
+				score: classification.score,
+				bufferIndex: 0,
 			};
 		}
 
@@ -120,7 +136,7 @@ export async function* inferAudioBoundingBoxes({
 	if (currentBox) yield currentBox;
 }
 
-export async function inferImageBoundingBoxes({
+export async function* inferImageBoundingBoxes({
 	buffers,
 	session,
 	abortSignal,
@@ -134,92 +150,57 @@ export async function inferImageBoundingBoxes({
 	/** Log the raw output from the neural network */
 	debug?: undefined | boolean;
 	input: { width: number; height: number; name: string; normalized: boolean };
-	output: {
-		name: string;
-		shape: ModelDetectionOutputShapes;
-		layout?: 'box-major' | 'attribute-major';
-	};
+	output: typeof ModelImageOutputBoundingBox.inferIn;
 	abortSignal?: AbortSignal | undefined;
 	buffers: ArrayBuffer[];
 	session: import('onnxruntime-web').InferenceSession;
 	sequence?: boolean;
 	webgpu?: boolean;
-}): Promise<[BB[][], number[][], number, ort.Tensor]> {
-	/*Effectue une inférence de détection sur une ou plusieurs images. 
-    -------------inputs----------------
-        files : liste de fichiers images
-        model : modèle ONNX de détection
-            in : [batch,3,640,640]
-            out : [batch * 5 (x,y,w,h,conf) * 8400 (le nb de bouding boxes)]
-                l'out est sous la forme [xxxxxx,yyyyyy,wwwwww,hhhhhh,confconfconf, (et recommence pr le prochain batch)]
-        img_proceed : objet contenant les informations sur l'avancement de l'inférence
-            forme : {state : "string", nb : int, time : float}
-        sequence : booléen, si il est faux, alors on affiche les informations sur l'inférence,
-            sinon, on pars du principe que le programme qui l'appel (inferSequentialy) s'occupe de l'affichage
-        webgpu : booléen, si vrai, on utilise l'execution provider webgpu, sinon, on utilise wasm
-
-    -------------outputs----------------
-        boundingboxes : liste de bounding boxes 
-            forme : [each image [each box [x,y,w,h]]]
-        bestScores : liste des meilleurs scores pour chaque box 
-            forme : [each image [each box score]]
-        start : temps de départ de l'inférence
-        inputTensor : tensor d'entrée de l'inférence 
-            (pour pouvoir l'utiliser plus tard et pas avoir à load 35 fois les images)
-    */
-
+}): AsyncIterable<{ bufferIndex: number; coords: RuntimeValue<'boundingbox'>; score: number }> {
 	if (webgpu) {
 		console.warn('webgpu not implemented yet, using wasm');
 	}
 	if (!session) {
 		throw new Error('Model not loaded');
 	}
-	let start = -1;
-	if (!sequence) {
-		start = Date.now();
-	}
 
-	const inputTensor = await loadImagesToTensor(buffers, {
+	const tensor = await loadImagesToTensor(buffers, {
 		...input,
 		abortSignal,
 	});
 
 	const result = await runModel<'float32'>({
 		model: session,
-		input: inputTensor,
+		input: tensor,
 		layers: taskSettings,
 		debug,
 	});
 
-	const bbs = mapToBoxes(await result.getData(), {
-		shape: output.shape,
-		layout: output.layout ?? 'box-major',
+	yield* mapToBoxes(await result.getData(), {
+		output: ModelImageOutputBoundingBox.from(output),
+		input: ModelInputImage.from(input),
 		batchsize: buffers.length,
 		minConfidence: NUMCONF,
 		abortSignal,
 	});
-
-	const [boundingboxes, bestScores] = bbs;
-
-	return [boundingboxes, bestScores, start, inputTensor];
 }
 
-export function mapToBoxes(
-	output: Float32Array,
+export function* mapToBoxes(
+	result: Float32Array,
 	{
-		shape,
-		layout,
+		input,
+		output,
 		batchsize,
 		minConfidence,
 		abortSignal,
 	}: {
-		shape: ModelDetectionOutputShapes;
-		layout: 'box-major' | 'attribute-major';
+		input: typeof ModelInputImage.infer;
+		output: typeof ModelImageOutputBoundingBox.infer;
 		batchsize: number;
 		minConfidence: number;
 		abortSignal?: AbortSignal | undefined;
 	}
-): [BB[][], number[][]] {
+): Iterable<{ bufferIndex: number; coords: RuntimeValue<'boundingbox'>; score: number }> {
 	/*reshape les bounding boxes obtenues par le modèle d'inférence
     -------input------- :
         outputShape : forme de chaque boîte (ex: [cx, cy, w, h, score])
@@ -236,80 +217,96 @@ export function mapToBoxes(
     */
 
 	// TODO(perf): move this to only do it once per protocol instead of on every inference
-	const resolveBoundingBoxShape = boundingBoxShapeResolver(shape);
+	const resolveBoundingBoxShape = boundingBoxShapeResolver(output.shape);
 
-	let bestBoxes: BB[][] = [];
+	let bestBoxes: CenteredBoundingBox[][] = [];
 	let bestScores: number[][] = [];
 
-	const numAtoms = shape.length;
-
-	// Attribute-major layout: [batch, numAtoms, numCandidates], e.g. a raw
-	// ultralytics YOLO export [1, 5, 8400] with shape [cx, cy, w, h, score].
-	// Each attribute (cx, cy, w, h, score) is a contiguous row of numCandidates
-	// values, so a single box's atoms are NOT contiguous in the flat array.
-	if (layout === 'attribute-major') {
-		const numCandidates = output.length / (batchsize * numAtoms);
-		for (let k = 0; k < batchsize; k++) {
-			abortSignal?.throwIfAborted();
-			const blockStart = k * numAtoms * numCandidates;
-
-			let candidates: Candidate[] = [];
-			// Reused across candidates to avoid allocating one array per box
-			const suboutput = new Array(numAtoms);
-
-			for (let j = 0; j < numCandidates; j++) {
+	const numAtoms = output.shape.length;
+	switch (output.layout) {
+		case 'attribute-major': {
+			// Attribute-major layout: [batch, numAtoms, numCandidates], e.g. a raw
+			// ultralytics YOLO export [1, 5, 8400] with shape [cx, cy, w, h, score].
+			// Each attribute (cx, cy, w, h, score) is a contiguous row of numCandidates
+			// values, so a single box's atoms are NOT contiguous in the flat array.
+			const numCandidates = result.length / (batchsize * numAtoms);
+			for (let k = 0; k < batchsize; k++) {
 				abortSignal?.throwIfAborted();
-				for (let a = 0; a < numAtoms; a++) {
-					suboutput[a] = output[blockStart + a * numCandidates + j];
+				const blockStart = k * numAtoms * numCandidates;
+
+				let candidates: Candidate[] = [];
+				// Reused across candidates to avoid allocating one array per box
+				const suboutput = new Array(numAtoms);
+
+				for (let j = 0; j < numCandidates; j++) {
+					abortSignal?.throwIfAborted();
+					for (let a = 0; a < numAtoms; a++) {
+						suboutput[a] = result[blockStart + a * numCandidates + j];
+					}
+					const { score, ...box } = resolveBoundingBoxShape(0, suboutput);
+
+					if (score > minConfidence) {
+						candidates.push({ box, score });
+					}
 				}
-				const { score, x, y, w, h } = resolveBoundingBoxShape(0, suboutput);
-				if (score > minConfidence) {
-					candidates.push({ box: [x, y, w, h], score });
-				}
+
+				// The raw export has no NMS baked in, so deduplicate overlapping boxes
+				const kept = nms(candidates, 0.5);
+				bestBoxes.push(kept.map(({ box }) => box));
+				bestScores.push(kept.map(({ score }) => score));
 			}
 
-			// The raw export has no NMS baked in, so deduplicate overlapping boxes
-			const kept = nms(candidates, 0.5);
-			bestBoxes.push(kept.map(({ box }) => box));
-			bestScores.push(kept.map(({ score }) => score));
-		}
-		return [bestBoxes, bestScores];
-	}
-
-	// Box-major layout (default): [batch, numCandidates, numAtoms], e.g.
-	// [1, 300, 6] with shape [sx, sy, ex, ey, score, _]. Each box's atoms are
-	// contiguous, and the tail is zero-padded (all-zero box marks the end).
-	const suboutputSize = numAtoms;
-	let boundingBoxesCount = output.length / suboutputSize;
-
-	for (let k = 0; k < batchsize; k++) {
-		let bestPerImageBoxes: BB[] = [];
-		let bbScores: number[] = [];
-
-		let suboutput = output.slice(
-			k * boundingBoxesCount * suboutputSize,
-			(k + 1) * boundingBoxesCount * suboutputSize
-		);
-
-		for (let i = 0; i < suboutput.length; i += suboutputSize) {
-			abortSignal?.throwIfAborted();
-
-			const { score, x, y, w, h } = resolveBoundingBoxShape(i, suboutput);
-
-			if (x == 0 && y == 0 && w == 0 && h == 0) {
-				break;
-			}
-
-			if (score > minConfidence) {
-				bestPerImageBoxes.push([x, y, w, h]);
-				bbScores.push(score);
-			}
+			break;
 		}
 
-		bestBoxes.push(bestPerImageBoxes);
-		bestScores.push(bbScores);
+		case 'box-major': {
+			// Box-major layout (default): [batch, numCandidates, numAtoms], e.g.
+			// [1, 300, 6] with shape [sx, sy, ex, ey, score, _]. Each box's atoms are
+			// contiguous, and the tail is zero-padded (all-zero box marks the end).
+			const suboutputSize = numAtoms;
+			let boundingBoxesCount = result.length / suboutputSize;
+
+			for (let k = 0; k < batchsize; k++) {
+				let bestPerImageBoxes: CenteredBoundingBox[] = [];
+				let bbScores: number[] = [];
+
+				let suboutput = result.slice(
+					k * boundingBoxesCount * suboutputSize,
+					(k + 1) * boundingBoxesCount * suboutputSize
+				);
+
+				for (let i = 0; i < suboutput.length; i += suboutputSize) {
+					abortSignal?.throwIfAborted();
+
+					if (suboutput.every((value) => value === 0)) {
+						break;
+					}
+
+					const { score, ...coords } = resolveBoundingBoxShape(i, suboutput);
+
+					if (score > minConfidence) {
+						bestPerImageBoxes.push(coords);
+						bbScores.push(score);
+					}
+				}
+
+				bestBoxes.push(bestPerImageBoxes);
+				bestScores.push(bbScores);
+			}
+
+			break;
+		}
 	}
-	return [bestBoxes, bestScores];
+
+	for (const [i, [boxes, scores]] of zip(bestBoxes, bestScores).entries()) {
+		for (const [box, score] of zip(boxes, scores)) {
+			yield {
+				bufferIndex: i,
+				score,
+				coords: output.normalized ? box : toRelativeCoords(input)(box),
+			};
+		}
+	}
 }
 
 /**
@@ -412,9 +409,9 @@ function nms(candidates: Candidate[], iouThreshold: number): Candidate[] {
 	const sorted = [...candidates].sort((a, b) => b.score - a.score);
 	const kept: Candidate[] = [];
 	for (const candidate of sorted) {
-		const [cx, cy, w, h] = candidate.box;
+		const { x: cx, y: cy, w, h } = candidate.box;
 		const suppressed = kept.some((k) => {
-			const [kcx, kcy, kw, kh] = k.box;
+			const { x: kcx, y: kcy, w: kw, h: kh } = k.box;
 			return (
 				iou([cx - w / 2, cy - h / 2, w, h], [kcx - kw / 2, kcy - kh / 2, kw, kh]) >
 				iouThreshold
@@ -430,15 +427,15 @@ if (import.meta.vitest) {
 	test('nms keeps the highest-scoring box and drops overlapping ones', () => {
 		const kept = nms(
 			[
-				{ box: [10, 10, 20, 20], score: 0.9 },
-				{ box: [11, 11, 20, 20], score: 0.8 }, // overlaps the first
-				{ box: [100, 100, 20, 20], score: 0.7 }, // far away
+				{ box: { x: 10, y: 10, w: 20, h: 20 }, score: 0.9 },
+				{ box: { x: 11, y: 11, w: 20, h: 20 }, score: 0.8 }, // overlaps the first
+				{ box: { x: 100, y: 100, w: 20, h: 20 }, score: 0.7 }, // far away
 			],
 			0.5
 		);
 		expect(kept).toEqual([
-			{ box: [10, 10, 20, 20], score: 0.9 },
-			{ box: [100, 100, 20, 20], score: 0.7 },
+			{ box: { x: 10, y: 10, w: 20, h: 20 }, score: 0.9 },
+			{ box: { x: 100, y: 100, w: 20, h: 20 }, score: 0.7 },
 		]);
 	});
 }

@@ -24,10 +24,11 @@ import {
 import {
 	CustomNeuralNetworkSchema,
 	ModelDetectionOutputShapes,
+	ModelImageOutputBoundingBox,
 	ModelInput,
 	ModelInputAudio,
 	ModelInputImage,
-	ModelImageOutputBoundingBox,
+	ModelOutputBoundingBox,
 	ModelOutputEnum,
 } from './schemas/neural.js';
 import {
@@ -301,8 +302,8 @@ export const Schemas = {
 	ModelInput,
 	ModelInputImage,
 	ModelInputAudio,
-	ModelOutputEnum: ModelOutputEnum,
-	ModelOutputBoundingBox: ModelImageOutputBoundingBox,
+	ModelOutputEnum,
+	ModelOutputBoundingBox,
 	ModelDetectionOutputShapes,
 	Observation,
 	Session,

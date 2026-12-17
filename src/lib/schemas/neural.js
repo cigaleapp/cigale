@@ -114,6 +114,11 @@ export const ModelOutputEnum = ModelOutputBase.and({
 
 export const ModelAudioOutputBoundingBox = ModelOutputEnum;
 
+export const ModelOutputBoundingBox = type.or(
+	ModelAudioOutputBoundingBox,
+	ModelImageOutputBoundingBox
+);
+
 export const ModelSettingsCommon = type({
 	model: HTTPRequest.describe(
 		'Lien vers le modèle de classification utilisé pour inférer les métadonnées. Au format ONNX (.onnx) seulement, pour le moment.'
