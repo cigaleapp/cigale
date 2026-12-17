@@ -69,12 +69,12 @@ export async function* httpStreamProcessLines<Schema extends Type>(
 					line: object,
 				});
 
-				yield line.with({ parsed });
+				yield line.with({ context: { object }, parsed });
 			} else {
-				yield line.with({ parsed: schema.assert(object) });
+				yield line.with({ context: { object }, parsed: schema.assert(object) });
 			}
 		} catch (error) {
-			yield line.with({ error, context: { object } });
+			yield line.with({ context: { object }, error });
 		}
 	}
 }

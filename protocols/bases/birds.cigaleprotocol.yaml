@@ -70,7 +70,7 @@ metadata:
           # on protocols-server + the user updating the protocol)
           classmapping: &classmapping
             at: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET+_V3.0_Global_12K_Labels.csv?download=1
-            format: csv-semicolons
+            format: csv-commas
             ref: extraKeys
             postprocess: |
               {
