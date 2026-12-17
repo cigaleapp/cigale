@@ -62,14 +62,19 @@
 		selector: ModelSelector,
 		label: string
 	) {
+		const model = uiState.neuralModelBySelector(selector, metadata);
+
 		return {
 			type: 'selectable' as const,
-			data: { direction: null, customModel: selector.kind === 'custom' },
+			data: {
+				direction: null,
+				customModel: selector.kind === 'custom',
+				inputType: model?.input.type,
+			},
 			key: `${metadata}:${JSON.stringify(selector)}`,
 			label,
 			selected: dequal(currentModel, selector),
 			async onclick() {
-				const model = uiState.neuralModelBySelector(selector, metadata);
 				try {
 					if (model?.requirements) await assertHardwareRequirements(model.requirements);
 					await uiState.selectNeuralModel(selector, metadata);
@@ -421,7 +426,7 @@
 							label: metadataLabel,
 							selected: selectedModelIndex !== 'disabled',
 							submenu: {
-								label: metadataLabel,
+								label: `Inférence pour ${metadataLabel}`,
 								testid: `${tab}-settings-inference-model-${metadata.id}`,
 								empty: 'Le protocole ne définit aucun modèle pour cette métadonnée.',
 								items: selectableModels(metadata.id, 'classification'),
@@ -441,7 +446,10 @@
 				</ButtonIcon>
 			{/if}
 		{/snippet}
-		{#snippet item({ direction, icon, neural, customModel = false }, { label, selected, type })}
+		{#snippet item(
+			{ direction, icon, neural, inputType, customModel = false },
+			{ label, selected, type }
+		)}
 			{#snippet stateIcon(Icon: null | import('svelte').Component, extraClasses = '')}
 				<div in:scale={{ start: 0.75, duration: 200 }} class="icon {extraClasses}">
 					{#if Icon}<Icon />{/if}
@@ -469,11 +477,24 @@
 				{/if}
 				{label}
 			</div>
-			<div class="icon" use:tooltip={customModel ? 'Modèle personalisé' : undefined}>
+			<div
+				class="icon"
+				class:subdued={type !== 'submenu'}
+				use:tooltip={[
+					customModel ? 'Modèle personalisé' : '',
+					inputType === 'audio' ? 'Modèle audio' : '',
+				]
+					.filter(Boolean)
+					.join(', ')}
+			>
 				{#if type === 'submenu'}
 					<IconSubmenu />
-				{:else if customModel}
+				{/if}
+				{#if customModel}
 					<IconModelCustom />
+				{/if}
+				{#if inputType === 'audio'}
+					<IconWaveform />
 				{/if}
 			</div>
 		{/snippet}
@@ -500,6 +521,10 @@
 
 		&.neural-off {
 			color: var(--gay);
+		}
+
+		&.subdued {
+			color: var(--gray);
 		}
 	}
 

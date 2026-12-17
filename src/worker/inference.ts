@@ -15,8 +15,8 @@ import {
 	serializeMetadataValue,
 	storeMetadataValue,
 } from '#lib/metadata/index.js';
-import { inferAudioBoundingBoxes, inferImageBoundingBoxes } from '#lib/neural/detection.js';
 import { classifyAudio, classifyImages } from '#lib/neural/classification.js';
+import { inferAudioBoundingBoxes, inferImageBoundingBoxes } from '#lib/neural/detection.js';
 import { modelSettings } from '#lib/neural/models.js';
 import { ModelSettings } from '#lib/schemas/neural.js';
 import { resolveObjectWithBytes } from '#lib/storage/utils.js';
@@ -252,6 +252,8 @@ swarp.classify(async ({ kind, subjectId, metadataIds, inferenceSessionId }, _, t
 				classmapping: session.classmapping,
 				debug: inferenceSessionId?.includes('|custom|'),
 			});
+
+			if (!best) return {};
 
 			await storeMetadataValue({
 				db,

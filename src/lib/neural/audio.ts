@@ -2,6 +2,7 @@ import type * as DB from '#lib/database.js';
 import type { RuntimeValue } from '#lib/schemas/metadata.js';
 import type { TypedTensor } from 'onnxruntime-web';
 
+import { millisecondsToSeconds } from 'date-fns';
 import {
 	ADTS,
 	AudioSample,
@@ -67,7 +68,11 @@ export async function* loadAudioFileToTensors(
 		formats: [ADTS, FLAC, MP3, WAVE, OGG, WEBM],
 	});
 
-	const domain = domainFromDimensions({ width: file.dimensions.duration, height: 1 });
+	const domain = domainFromDimensions({
+		width: millisecondsToSeconds(file.dimensions.duration),
+		height: 1,
+	});
+
 	const trimbox = toTopLeftCoords(coordsFitter(domain)(crop));
 
 	const conversion = await Conversion.init({

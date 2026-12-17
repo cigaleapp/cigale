@@ -164,7 +164,7 @@ export async function inferenceModelId(
 			// simply adding the classmapping url doesnt work
 			// cuz two models could have the same classmapping url
 			// but a different postprocess()
-			components = [selector.metadataId, settings.name];
+			components = [...components, selector.metadataId, settings.name];
 
 			if (typeof settings.model === 'string') {
 				components = [...components, 'GET', settings.model];
@@ -186,7 +186,7 @@ export async function inferenceModelId(
 			const custom = await db.get('CustomNeuralNetwork', selector.id);
 			if (!custom) throw new Error(`Custom neural network ${selector.id} not found`);
 
-			components = ['custom', custom.id];
+			components = [...components, 'custom', custom.id];
 			break;
 		}
 

@@ -12,6 +12,7 @@
 	import ButtonSecondary from '#lib/ButtonSecondary.svelte';
 	import CardImage from '#lib/CardImage.svelte';
 	import CardObservation from '#lib/CardObservation.svelte';
+	import CardSound from '#lib/CardSound.svelte';
 	import { databaseHandle, tables } from '#lib/idb.svelte.js';
 	import { deleteImageOrSound, mediaBufferWasSaved, mediaIsClassified } from '#lib/images.js';
 	import { defineKeyboardShortcuts } from '#lib/keyboard.svelte.js';
@@ -294,13 +295,9 @@
 						}}
 						onretry={() => {
 							uiState.erroredMedia.delete(id);
-							const imageIds = tables.Observation.getFromState(id)?.images;
-							if (imageIds) {
-								imageIds.forEach((id) => uiState.erroredMedia.delete(id));
-								classifyMore(imageIds);
-							} else {
-								toasts.error(null, `L'observation ${id} est vide`);
-							}
+							const mediaIds = [...observation.images, ...observation.sounds];
+							mediaIds.forEach((id) => uiState.erroredMedia.delete(id));
+							classifyMore(mediaIds);
 						}}
 						ondelete={async () => {
 							const imageIds = tables.Observation.getFromState(id)?.images ?? [id];
