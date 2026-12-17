@@ -87,8 +87,9 @@ sw.addEventListener('fetch', (/** @type {FetchEvent} */ event) => {
 				throw new Error('invalid response from fetch');
 			}
 
-			// HTTP 206 Partial Content are not cacheable
-			if (response.ok && response.status !== 206) {
+			// HTTP 206 Partial Content are not cacheable in firefox
+			// but it just causes an error which is fine
+			if (response.ok) {
 				const cache = await caches.open(CACHE);
 				cache.put(event.request, response.clone());
 			}

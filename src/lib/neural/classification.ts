@@ -4,7 +4,7 @@ import type { ModelInputImage } from '#lib/schemas/neural.js';
 
 import * as ort from 'onnxruntime-web';
 
-import { ModelInputAudio, ModelOutputEnum } from '#lib/schemas/neural.js';
+import { ModelInputAudio, ModelOutputClassification } from '#lib/schemas/neural.js';
 import { avg, compareBy, range, zip } from '#lib/utils.ts';
 
 import { loadAudioFileToTensors } from './audio';
@@ -30,7 +30,7 @@ export async function* classifyImages({
 	debug = false,
 }: {
 	input: typeof ModelInputImage.infer & { crop: RuntimeValue<'boundingbox'> };
-	output?: typeof ModelOutputEnum.infer | undefined;
+	output?: typeof ModelOutputClassification.infer | undefined;
 	images: ArrayBuffer[];
 	model: ort.InferenceSession;
 	abortSignal?: AbortSignal | undefined;
@@ -83,7 +83,7 @@ export async function classifyAudio({
 	debug = false,
 }: {
 	input: typeof ModelInputAudio.infer & { crop: RuntimeValue<'boundingbox'> };
-	output?: typeof ModelOutputEnum.infer | undefined;
+	output?: typeof ModelOutputClassification.infer | undefined;
 	audioFile: DB.AudioFile;
 	model: ort.InferenceSession;
 	abortSignal?: AbortSignal | undefined;
@@ -138,7 +138,7 @@ export async function mapClassificationScores({
 }: {
 	scores: number[];
 	classmapping: Array<string | null>;
-	settings: typeof ModelOutputEnum.infer | undefined;
+	settings: typeof ModelOutputClassification.infer | undefined;
 	abortSignal?: AbortSignal | undefined;
 }): Promise<ScoredClass[]> {
 	const results = scores

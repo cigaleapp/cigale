@@ -61,5 +61,5 @@ export const NetworkStreamedLinesHeader = type({ count: 'number.integer >= 0' })
 
 /**
  * @template {import('arktype').Type} Schema
- * @typedef {ReturnType<typeof NetworkStreamedLines<Schema>>['inferIn']} NetworkStreamedLinesConfig
+ * @typedef {ReturnType<typeof NetworkStreamedLines<Schema>>['infer']} NetworkStreamedLinesConfig
  */

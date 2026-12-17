@@ -87,7 +87,7 @@ export const ModelOutputBase = type({
 	),
 });
 
-export const ModelImageOutputBoundingBox = ModelOutputBase.and({
+export const ModelOutputDetection = ModelOutputBase.and({
 	normalized: [
 		'boolean',
 		'@',
@@ -101,7 +101,7 @@ export const ModelImageOutputBoundingBox = ModelOutputBase.and({
 	),
 });
 
-export const ModelOutputEnum = ModelOutputBase.and({
+export const ModelOutputClassification = ModelOutputBase.and({
 	'select?': JsonataExpression(
 		type({
 			neurons: type({ score: '0 <= number <= 1', key: 'string' }).array(),
@@ -112,15 +112,6 @@ export const ModelOutputEnum = ModelOutputBase.and({
 	),
 });
 
-export const ModelAudioOutputBoundingBox = ModelOutputEnum;
-
-export const ModelOutputBoundingBox = type.or(
-	ModelAudioOutputBoundingBox,
-	ModelImageOutputBoundingBox
-);
-
-export const ModelOutput = type.or(ModelOutputEnum, ModelOutputBoundingBox);
-
 export const ModelSettingsBase = type({
 	model: HTTPRequest.describe(
 		'Lien vers le modèle de classification utilisé pour inférer les métadonnées. Au format ONNX (.onnx) seulement, pour le moment.'
@@ -130,7 +121,6 @@ export const ModelSettingsBase = type({
 		'@',
 		"Nom du réseau à afficher dans l'interface. Particulièrement utile si il y a plusieurs réseaux",
 	],
-	input: ModelInput.describe("Configuration de l'entrée des modèles"),
 	'requirements?': HardwareRequirements.describe(
 		'Configuration matérielle minimum pour éxécuter ce modèle'
 	),
@@ -145,19 +135,6 @@ export const ModelSettingsBase = type({
 		.default('ok'),
 });
 
-export const NeuralBoundingBoxInference = ModelSettingsBase.merge(
-	type.or(
-		{
-			input: ModelInputImage,
-			output: ModelImageOutputBoundingBox,
-		},
-		{
-			input: ModelInputAudio,
-			output: ModelAudioOutputBoundingBox,
-		}
-	)
-);
-
 export const ClassmappingRef = type.enumerated('labels', 'keys', 'extraKeys');
 export const ClassmappingLineParsed = type.or('string', {
 	'ref?': ClassmappingRef,
@@ -165,8 +142,7 @@ export const ClassmappingLineParsed = type.or('string', {
 	value: 'string',
 });
 
-export const NeuralEnumInference = ModelSettingsBase.merge({
-	'output?': ModelOutputEnum,
+export const ClassmappingConfig = type({
 	'classes?': 'string[]',
 	'classmapping?': NetworkStreamedLines(ClassmappingLineParsed)
 		.merge({
@@ -191,45 +167,61 @@ export const NeuralEnumInference = ModelSettingsBase.merge({
 		),
 });
 
+export const NeuralBoundingBoxInference = ModelSettingsBase.merge(
+	type.or(
+		{
+			input: ModelInputImage,
+			output: ModelOutputDetection,
+		},
+		ClassmappingConfig.merge({
+			input: ModelInputAudio,
+			output: ModelOutputClassification,
+		})
+	)
+);
+
+export const NeuralEnumInference = ModelSettingsBase.merge(
+	type.or(
+		ClassmappingConfig.merge({
+			input: ModelInputImage,
+			'output?': ModelOutputClassification,
+		}),
+		ClassmappingConfig.merge({
+			input: ModelInputAudio,
+			'output?': ModelOutputClassification,
+		})
+	)
+);
+
 /**
  * @typedef {typeof NeuralBoundingBoxInference.infer | typeof NeuralEnumInference.infer} NeuralInference
  */
 
-export const CustomNeuralNetworkSchema = ModelSettingsBase.omit('model')
-	.merge({
-		id: ID,
-		bytes: '"migrated" = "migrated"',
-		sessionId: '"_" = "_"',
-	})
-	.merge(
-		type.or(
-			{
-				source: '"remote"',
-				url: 'string.url.parse',
-				filename: '"none"',
-			},
-			{
-				source: '"local"',
-				filename: 'string > 0',
-			}
-		)
+export const ModelSettings = ModelSettingsBase.omit('model').merge(
+	type.or(
+		NeuralEnumInference.merge({
+			purpose: '"classification"',
+		}),
+		NeuralBoundingBoxInference.merge({
+			purpose: '"detection"',
+		})
 	)
-	.merge(
-		type.or(
-			{
-				purpose: '"classify"',
-				'classes?': 'string[]',
-				'classmapping?': NeuralEnumInference.get('classmapping'),
-				'output?': ModelOutputEnum,
-			},
-			{
-				purpose: '"detect"',
-				output: ModelOutputBoundingBox,
-			}
-		)
-	);
+);
 
-export const ModelSettings = ModelSettingsBase.omit('model').merge({
-	input: ModelInput,
-	'output?': ModelOutput,
-});
+export const CustomNeuralNetworkSchema = ModelSettings.merge({
+	id: ID,
+	bytes: '"migrated" = "migrated"',
+	sessionId: '"_" = "_"',
+}).merge(
+	type.or(
+		{
+			source: '"remote"',
+			url: 'string.url.parse',
+			filename: '"none"',
+		},
+		{
+			source: '"local"',
+			filename: 'string > 0',
+		}
+	)
+);

@@ -81,14 +81,23 @@
 		};
 	}
 
-	function selectableModels(metadata: NamespacedMetadataID, purpose: 'detect' | 'classify') {
+	function selectableModels(
+		metadata: NamespacedMetadataID,
+		purpose: 'detection' | 'classification'
+	) {
 		const models =
-			purpose === 'detect' ? uiState.cropModels : uiState.allClassificationModels[metadata];
+			purpose === 'detection'
+				? uiState.cropModels
+				: uiState.allClassificationModels[metadata];
 
 		return [
 			selectableModel(metadata, { kind: 'disabled' }, 'Aucune inférence'),
 			...models.map((model, i) =>
-				selectableModel(metadata, { kind: 'protocol', i }, model.name ?? `Modèle ${i + 1}`)
+				selectableModel(
+					metadata,
+					{ kind: 'protocol', metadataId: metadata, i },
+					model.name ?? `Modèle ${i + 1}`
+				)
 			),
 			...tables.CustomNeuralNetwork.state
 				.filter((nn) => nn.purpose === purpose)
@@ -391,7 +400,7 @@
 			...orEmpty(tab !== 'classify' && uiState.currentProtocol && models.length > 0, {
 				label: "Modèle d'inférence",
 				testid: `${tab}-settings-inference-model` as const,
-				items: selectableModels(uiState.cropMetadataId, 'detect'),
+				items: selectableModels(uiState.cropMetadataId, 'detection'),
 			}),
 			...orEmpty(
 				tab === 'classify' &&
@@ -415,7 +424,7 @@
 								label: metadataLabel,
 								testid: `${tab}-settings-inference-model-${metadata.id}`,
 								empty: 'Le protocole ne définit aucun modèle pour cette métadonnée.',
-								items: selectableModels(metadata.id, 'classify'),
+								items: selectableModels(metadata.id, 'classification'),
 							},
 						};
 					}),

@@ -15,10 +15,10 @@ import {
 	toRelativeCoords,
 } from '#lib/boundingboxes.ts';
 import {
-	ModelImageOutputBoundingBox,
+	ModelOutputDetection,
 	ModelInputAudio,
 	ModelInputImage,
-	ModelOutputEnum,
+	ModelOutputClassification,
 } from '#lib/schemas/neural.js';
 
 import { loadAudioFileToTensors } from './audio';
@@ -45,7 +45,7 @@ export async function* inferAudioBoundingBoxes({
 	debug = false,
 }: {
 	input: typeof ModelInputAudio.infer;
-	output?: typeof ModelOutputEnum.infer | undefined;
+	output?: typeof ModelOutputClassification.infer | undefined;
 	audioFile: DB.AudioFile;
 	model: ort.InferenceSession;
 	abortSignal?: AbortSignal | undefined;
@@ -148,7 +148,7 @@ export async function* inferImageBoundingBoxes({
 	/** Log the raw output from the neural network */
 	debug?: undefined | boolean;
 	input: typeof ModelInputImage.infer;
-	output: typeof ModelImageOutputBoundingBox.infer;
+	output: typeof ModelOutputDetection.infer;
 	abortSignal?: AbortSignal | undefined;
 	buffers: ArrayBuffer[];
 	session: import('onnxruntime-web').InferenceSession;
@@ -175,7 +175,7 @@ export async function* inferImageBoundingBoxes({
 	});
 
 	yield* mapToBoxes(await result.getData(), {
-		output: ModelImageOutputBoundingBox.from(output),
+		output: ModelOutputDetection.from(output),
 		input: ModelInputImage.from(input),
 		batchsize: buffers.length,
 		minConfidence: NUMCONF,
@@ -193,7 +193,7 @@ export function* mapToBoxes(
 		abortSignal,
 	}: {
 		input: typeof ModelInputImage.infer;
-		output: typeof ModelImageOutputBoundingBox.infer;
+		output: typeof ModelOutputDetection.infer;
 		batchsize: number;
 		minConfidence: number;
 		abortSignal?: AbortSignal | undefined;

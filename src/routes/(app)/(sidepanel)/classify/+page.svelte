@@ -151,6 +151,7 @@
 		try {
 			for (const [i, { metadataId, selector }] of modelLoads.entries()) {
 				const sessionId = await loadModel({
+					task: "classification",
 					alreadyLoadedSessions: uiState.loadedInferenceSessions,
 					db: databaseHandle(),
 					enableWebGPU: await getSetting('enableWebGPU'),

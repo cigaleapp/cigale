@@ -10,7 +10,7 @@ import {
 	Tables,
 } from './database.js';
 import { recomputeSearchIndex } from './search.js';
-import { displayKeyRange, profiler, safeJSONStringify } from './utils.js';
+import { displayKeyRange, profiler, safeJSONStringify, transformObject } from './utils.js';
 
 /** @type {number | null} */
 export const previewingPrNumber =
@@ -365,9 +365,6 @@ export async function list(tableName, keyRange = undefined) {
 				values
 					.map((v) => {
 						try {
-							if (tableName === 'Metadata' && v.id.endsWith('__crop')) {
-								debugger;
-							}
 							return validator.assert(v);
 						} catch (err) {
 							throw new Error(
@@ -725,6 +722,18 @@ export async function openDatabase() {
 
 				if (oldVersion < 23) {
 					await rebuildIndexes('Observation');
+					await mutateRows('Session', async (session) => {
+						return {
+							...session,
+							neuralModels: transformObject(session.neuralModels, (key, selector) => {
+								if (selector.type !== 'protocol') {
+									return [key, selector];
+								}
+
+								return [key, { ...selector, metadataId: key }];
+							}),
+						};
+					});
 				}
 			}
 

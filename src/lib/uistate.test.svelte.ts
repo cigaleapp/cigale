@@ -552,7 +552,7 @@ describe('derived state from tables', () => {
 		})();
 	});
 
-	test('selectedClassificationModels defaults to first protocol model when not set in inferenceModels', () => {
+	test('selectedClassificationModels defaults to first protocol model when not set in neuralModels', () => {
 		$effect.root(() => {
 			_tablesState.Session = [session];
 			_tablesState.Protocol = [protocol];
@@ -566,7 +566,7 @@ describe('derived state from tables', () => {
 		})();
 	});
 
-	test('selectedClassificationModels uses inferenceModels from session', () => {
+	test('selectedClassificationModels uses neuralModels from session', () => {
 		$effect.root(() => {
 			_tablesState.Session = [
 				{
@@ -747,7 +747,6 @@ describe('cropMetadataValueOf', () => {
 					createdAt: new Date().toISOString(),
 					openedAt: new Date().toISOString(),
 					metadata: {},
-					inferenceModels: {},
 					remoteId: '',
 					fullscreenClassifier: { layout: 'top-bottom' },
 					sort: { global: { field: 'id', direction: 'asc' } },

@@ -166,12 +166,4 @@ export const Session = type({
 			'[ID]': NeuralModelSelector,
 		})
 		.default(() => ({})),
-	/** @deprecated use neuralModels instead */
-	inferenceModels: scope({ ID })
-		.type({
-			// -1 is for none selected
-			'[ID]': 'number.integer >= -1',
-		})
-		.configure({ deprecated: true })
-		.default(() => ({})),
 });

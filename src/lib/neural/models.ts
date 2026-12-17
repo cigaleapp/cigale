@@ -1,5 +1,6 @@
 import type * as DB from '#lib/database.js';
 import type { DatabaseHandle } from '#lib/idb.svelte.js';
+import type { NamespacedMetadataID } from '#lib/schemas/common.js';
 import type { NeuralModelSelector } from '#lib/schemas/sessions.js';
 import type { PROCEDURES } from '#worker/procedures.ts';
 import type { SwarpcClient } from 'swarpc';
@@ -14,7 +15,6 @@ import { accessBytes } from '#lib/storage/utils.ts';
 import { fetchHttpRequest, progressSplitter, switchValue } from '#lib/utils.ts';
 
 import { loadClassmapping } from './classmapping';
-import type { NamespacedMetadataID } from '#lib/schemas/common.js';
 
 // nombre de threads pour wasm
 ort.env.wasm.numThreads = 1;
@@ -69,7 +69,7 @@ export async function loadModel({
 	if (!config) return;
 
 	if (config.requirements) {
-		await assertHardwareRequirements(HardwareRequirements.assert(config.requirements));
+		await assertHardwareRequirements(config.requirements);
 	}
 
 	abortSignal?.throwIfAborted();
@@ -107,8 +107,8 @@ export async function loadModel({
 
 	let classmapping: Array<string | null> | undefined = undefined;
 	if (
-		('classmapping' in config && config.classmapping) ||
-		('classes' in config && config.classes)
+		config.purpose === 'classification' ||
+		(config.purpose === 'detection' && config.input.type === 'audio')
 	) {
 		classmapping = await loadClassmapping(databaseHandle(), metadataId, config, {
 			signal: abortSignal,
@@ -129,7 +129,7 @@ export async function loadModel({
 			task,
 			model,
 			classmapping,
-			selector,
+			selector: $state.snapshot(selector),
 			inferenceSessionId: id,
 			enableWebGPU,
 		});
@@ -240,14 +240,26 @@ export async function modelSettings(
 	switch (selector.kind) {
 		case 'protocol': {
 			const metadata = await db.get('Metadata', selector.metadataId);
-			if (!metadata?.infer || !('neural' in metadata.infer)) {
-				throw new Error(`Invalid metadata ${selector.metadataId} for neural inference`);
+			if (!metadata) throw new Error(`Métadonnée ${selector.metadataId} introuvable`);
+
+			switch (metadata.type) {
+				case 'boundingbox': {
+					const settings = metadata.infer?.neural?.[selector.i];
+					if (!settings) return;
+
+					return ModelSettings.from({ purpose: 'detection', ...settings });
+				}
+				case 'enum': {
+					const settings = metadata.infer?.neural?.[selector.i];
+					if (!settings) return;
+
+					return ModelSettings.from({ purpose: 'classification', ...settings });
+				}
 			}
 
-			const settings = metadata.infer.neural[selector.i];
-			if (!settings) return;
-
-			return ModelSettings.from(settings);
+			throw new Error(
+				`L'inférence neuronale n'existe pas sur les métadonnées de type ${metadata.type} (${metadata.label || metadata.id})`
+			);
 		}
 
 		case 'custom': {

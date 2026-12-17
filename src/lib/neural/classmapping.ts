@@ -11,25 +11,23 @@ import {
 import { compareBy, switchValue } from '#lib/utils.ts';
 
 const Config = NeuralEnumInference.pick('classmapping', 'classes');
-type Config = (typeof Config)['inferIn'];
+type Config = (typeof Config)['infer'];
 type Ref = typeof ClassmappingRef.infer;
 
 /** Returns metadata enum variant keys */
 export async function loadClassmapping(
 	db: DatabaseHandle,
 	metadataId: NamespacedMetadataID,
-	config: Config,
+	cfg: Config,
 	options: {
-		signal?: AbortSignal|undefined
+		signal?: AbortSignal | undefined;
 		onProgress: (done: number, total: number) => void | Promise<void>;
 	}
 ): Promise<(string | null)[]> {
-	const cfg = Config.from(config);
-
 	/** Keyed by output layer neuron index */
 	const classes = new Map<number, string | null>();
 
-	if (!config.classmapping || !cfg.classmapping) {
+	if (!cfg.classmapping || !cfg.classmapping) {
 		if (!cfg.classes) {
 			throw new Error(
 				`Neural inference for ${metadataId} must have classes or classmapping defined`
@@ -43,8 +41,8 @@ export async function loadClassmapping(
 	const unrecognized = new Map<number, { ref: Ref; value: string; raw: string }>();
 
 	let i = -1;
-	for await (const line of httpStreamProcessLines(ClassmappingLineParsed, config.classmapping, {
-		signal: options.signal,
+	for await (const line of httpStreamProcessLines(ClassmappingLineParsed, cfg.classmapping, {
+		signal: options.signal ?? null,
 		fallback: true,
 	})) {
 		i++;
@@ -71,7 +69,7 @@ export async function loadClassmapping(
 			continue;
 		}
 
-		options.signal?.throwIfAborted()
+		options.signal?.throwIfAborted();
 
 		const option = await db.getFromIndex(
 			'MetadataOption',

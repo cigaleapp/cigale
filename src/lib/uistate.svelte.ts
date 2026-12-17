@@ -346,7 +346,7 @@ export class UIState {
 			case 'custom': {
 				const network = tables.CustomNeuralNetwork.getFromState(this.selectedCropModel.id);
 				if (!network) return undefined;
-				if (network.purpose !== 'detect') return undefined;
+				if (network.purpose !== 'detection') return undefined;
 				return network;
 			}
 		}
@@ -417,7 +417,7 @@ export class UIState {
 			case 'custom':
 				return tables.CustomNeuralNetwork.getFromState(selector.id);
 			case 'protocol': {
-				return tables.Metadata.getFromState(metadataId)?.i|nfer?.neural?.[selector.i];
+				return tables.Metadata.getFromState(metadataId)?.infer?.neural?.[selector.i];
 			}
 		}
 	}

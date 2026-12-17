@@ -7,8 +7,8 @@
 	import { fade } from 'svelte/transition';
 
 	import { databaseHandle } from '#lib/idb.svelte.js';
-	import { loadModel } from '#lib/neural/models.js';
 	import Logo from '#lib/Logo.svelte';
+	import { loadModel } from '#lib/neural/models.js';
 	import ProgressBar from '#lib/ProgressBar.svelte';
 	import { getSetting } from '#lib/settings.svelte.js';
 	import { toasts } from '#lib/toasts.svelte.js';
@@ -35,6 +35,7 @@
 		modelAbortController = new AbortController();
 
 		await loadModel({
+			task: 'detection',
 			alreadyLoadedSessions: uiState.loadedInferenceSessions,
 			db: databaseHandle(),
 			enableWebGPU: await getSetting('enableWebGPU'),
