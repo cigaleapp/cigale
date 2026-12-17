@@ -140,7 +140,7 @@ class ProcessingQueue {
 	 */
 	#drained() {
 		this.log(null, 'Queue was drained');
-		uiState.loadingImages.clear();
+		uiState.loadingMedia.clear();
 		uiState.queuedImages.clear();
 		document.dispatchEvent(new CustomEvent('processing-queue-drained'));
 		setTimeout(() => {
@@ -228,7 +228,7 @@ class ProcessingQueue {
 		this.tasks = this.tasks.filter((t) => this.taskSubjectId(t) !== taskSubjectId);
 		uiState.processing.removeFile(taskSubjectId);
 		uiState.queuedImages.delete(taskSubjectId);
-		uiState.loadingImages.delete(taskSubjectId);
+		uiState.loadingMedia.delete(taskSubjectId);
 		uiState.processing.total--;
 	}
 
@@ -256,7 +256,7 @@ class ProcessingQueue {
 		this.taskIds.delete(this.taskId(task));
 
 		uiState.queuedImages.delete(this.taskSubjectId(task));
-		uiState.loadingImages.add(this.taskSubjectId(task));
+		uiState.loadingMedia.add(this.taskSubjectId(task));
 
 		const { detection, classification, importing } = task;
 
@@ -281,9 +281,9 @@ class ProcessingQueue {
 			uiState.processing.removeFile(this.taskSubjectId(task));
 		} catch (error) {
 			console.error(`While doing ${this.taskId(task)}: `, { error, task });
-			uiState.erroredImages.set(this.taskSubjectId(task), errorMessage(error));
+			uiState.erroredMedia.set(this.taskSubjectId(task), errorMessage(error));
 		} finally {
-			uiState.loadingImages.delete(this.taskSubjectId(task));
+			uiState.loadingMedia.delete(this.taskSubjectId(task));
 
 			const subscribers = this.#subscribers.get(this.taskId(task)) ?? [];
 			void Promise.all(subscribers.map((sub) => sub()));

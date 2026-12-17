@@ -74,7 +74,7 @@ export async function loadModel({
 
 	abortSignal?.throwIfAborted();
 
-	const id = await inferenceModelId(db, selector);
+	const id = await inferenceModelId(db, task, selector);
 
 	abortSignal?.throwIfAborted();
 
@@ -106,10 +106,7 @@ export async function loadModel({
 	});
 
 	let classmapping: Array<string | null> | undefined = undefined;
-	if (
-		config.purpose === 'classification' ||
-		(config.purpose === 'detection' && config.input.type === 'audio')
-	) {
+	if (config.purpose === 'classification') {
 		classmapping = await loadClassmapping(databaseHandle(), metadataId, config, {
 			signal: abortSignal,
 			onProgress(done, total) {
@@ -129,7 +126,7 @@ export async function loadModel({
 			task,
 			model,
 			classmapping,
-			selector: $state.snapshot(selector),
+			selector,
 			inferenceSessionId: id,
 			enableWebGPU,
 		});
@@ -146,10 +143,11 @@ export async function loadModel({
 
 export async function inferenceModelId(
 	db: DatabaseHandle,
+	task: InferenceTask,
 	selector: typeof NeuralModelSelector.infer
 ): Promise<string> {
 	/** @type {Array<string|undefined>} */
-	let components: Array<string | undefined> = [];
+	let components: Array<string | undefined> = [task];
 
 	switch (selector.kind) {
 		case 'protocol': {

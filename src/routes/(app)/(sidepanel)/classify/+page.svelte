@@ -13,11 +13,11 @@
 	import CardImage from '#lib/CardImage.svelte';
 	import CardObservation from '#lib/CardObservation.svelte';
 	import { databaseHandle, tables } from '#lib/idb.svelte.js';
-	import { deleteImageOrSound, imageBufferWasSaved, imageIsClassified } from '#lib/images.js';
-	import { loadModel } from '#lib/neural/models.js';
+	import { deleteImageOrSound, mediaBufferWasSaved, mediaIsClassified } from '#lib/images.js';
 	import { defineKeyboardShortcuts } from '#lib/keyboard.svelte.js';
 	import Logo from '#lib/Logo.svelte';
 	import { IsMobile } from '#lib/mobile.svelte.js';
+	import { loadModel } from '#lib/neural/models.js';
 	import {
 		deleteObservation,
 		ensureNoLoneImagesOrSounds,
@@ -55,9 +55,11 @@
 			name: obs.label,
 			metadata: observationMetadata({
 				definitions: tables.Metadata.state,
-				medias: obs.images.map((id) => tables.Image.getFromState(id)).filter(nonnull),
-				sounds: obs.sounds.map((id) => tables.Sound.getFromState(id)).filter(nonnull),
 				observation: obs,
+				medias: [
+					...obs.images.map((id) => tables.Image.getFromState(id)).filter(nonnull),
+					...obs.sounds.map((id) => tables.Sound.getFromState(id)).filter(nonnull),
+				],
 			}),
 			virtual: false,
 			data: {
@@ -107,12 +109,12 @@
 		if (classifModelLoadingError) return;
 		if (!uiState.classificationInferenceAvailable) return;
 
-		const toClassify = tables.Image.state.filter(
-			(image) =>
-				imageBufferWasSaved(image) &&
-				!imageIsClassified(image) &&
-				!uiState.loadingImages.has(image.id) &&
-				uiState.cropMetadataValueOf(image)
+		const toClassify = [...tables.Image.state, ...tables.Sound.state].filter(
+			(media) =>
+				mediaBufferWasSaved(media) &&
+				!mediaIsClassified(media) &&
+				!uiState.loadingMedia.has(media.id) &&
+				uiState.cropMetadataValueOf(media)
 		);
 
 		classifyMore(toClassify.map((i) => i.id));
@@ -151,7 +153,7 @@
 		try {
 			for (const [i, { metadataId, selector }] of modelLoads.entries()) {
 				const sessionId = await loadModel({
-					task: "classification",
+					task: 'classification',
 					alreadyLoadedSessions: uiState.loadedInferenceSessions,
 					db: databaseHandle(),
 					enableWebGPU: await getSetting('enableWebGPU'),
@@ -159,7 +161,7 @@
 					abortSignal: controller.signal,
 					protocolId,
 					metadataId,
-					selector,
+					selector: $state.snapshot(selector),
 					onProgress(p) {
 						modelLoadingProgress = (i + p) / modelLoads.length;
 					},
@@ -291,10 +293,10 @@
 							});
 						}}
 						onretry={() => {
-							uiState.erroredImages.delete(id);
+							uiState.erroredMedia.delete(id);
 							const imageIds = tables.Observation.getFromState(id)?.images;
 							if (imageIds) {
-								imageIds.forEach((id) => uiState.erroredImages.delete(id));
+								imageIds.forEach((id) => uiState.erroredMedia.delete(id));
 								classifyMore(imageIds);
 							} else {
 								toasts.error(null, `L'observation ${id} est vide`);

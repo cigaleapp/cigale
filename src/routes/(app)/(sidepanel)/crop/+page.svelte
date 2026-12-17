@@ -7,7 +7,7 @@
 	import ButtonSecondary from '#lib/ButtonSecondary.svelte';
 	import CardImageFile from '#lib/CardMediaFile.svelte';
 	import * as idb from '#lib/idb.svelte.js';
-	import { deleteImageOrAudioFile, imageIsAnalyzed } from '#lib/images.js';
+	import { deleteImageOrAudioFile, mediaIsAnalyzed } from '#lib/images.js';
 	import Logo from '#lib/Logo.svelte';
 	import { mergeMetadataValues } from '#lib/metadata/index.js';
 	import { goto } from '#lib/paths.js';
@@ -51,10 +51,10 @@
 
 	onMount(() => {
 		detectMore(
-			idb.tables.Image.state
+			[...idb.tables.Image.state, ...idb.tables.Sound.state]
 				.map(({ fileId }) => fileId)
 				.filter(nonnull)
-				.filter((fileId) => !imageIsAnalyzed(uiState.currentProtocol, fileId))
+				.filter((fileId) => !mediaIsAnalyzed(uiState.currentProtocol, fileId))
 		);
 	});
 
@@ -77,7 +77,7 @@
 				loadingStatusText="Analyse…"
 				type={isAudio ? 'audio/x-unknown' : 'image/x-unknown'}
 				onretry={() => {
-					uiState.erroredImages.delete(fileId);
+					uiState.erroredMedia.delete(fileId);
 					detectMore([fileId]);
 				}}
 				ondelete={async () => {

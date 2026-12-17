@@ -96,7 +96,7 @@ export async function deleteObservation(
 				}
 			}
 
-			uiState.erroredImages.delete(id);
+			uiState.erroredMedia.delete(id);
 		}
 	);
 }
@@ -245,7 +245,7 @@ export async function ensureNoEmptyObservations(tx) {
 				tx.objectStore('Observation').delete(observation.id);
 				// Update ui selection so we don't have ghosts in preview side panel
 				uiState.setSelection?.(uiState.selection.filter((sel) => sel !== observation.id));
-				uiState.erroredImages.delete(observation.id);
+				uiState.erroredMedia.delete(observation.id);
 			} else {
 				// If some images exist, but not all, remove the non-existing ones from the observation.
 				if (

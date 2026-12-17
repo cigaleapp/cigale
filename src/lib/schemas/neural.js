@@ -173,10 +173,10 @@ export const NeuralBoundingBoxInference = ModelSettingsBase.merge(
 			input: ModelInputImage,
 			output: ModelOutputDetection,
 		},
-		ClassmappingConfig.merge({
+		{
 			input: ModelInputAudio,
 			output: ModelOutputClassification,
-		})
+		}
 	)
 );
 

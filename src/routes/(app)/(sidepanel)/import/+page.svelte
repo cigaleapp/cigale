@@ -92,7 +92,7 @@
 						}}
 					/>
 				{:else}
-					{@const error = uiState.erroredImages.get(id)}
+					{@const error = uiState.erroredMedia.get(id)}
 					{@const queued = uiState.queuedImages.has(id)}
 					<CardMedia
 						{id}

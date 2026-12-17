@@ -231,6 +231,8 @@ class ChunkTensorEmitter {
 			data.set(row.samples, i * this.maxSamplesPerChunk);
 		}
 
+		console.debug(`Emitting audio batch of ${rows.length} chunks`, rows);
+
 		// On abort this rejects -> process() throws -> mediabunny's pump unwinds.
 		await this.batches.push({
 			tensor: new Tensor('float32', data, [rows.length, this.maxSamplesPerChunk]),

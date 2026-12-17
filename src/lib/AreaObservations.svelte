@@ -434,8 +434,8 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 					session: uiState.currentSessionId,
 					selection: uiState.selection.slice(0, 10),
 					queued: [...uiState.queuedImages].slice(0, 10),
-					loading: [...uiState.loadingImages].slice(0, 10),
-					errored: [...uiState.erroredImages.keys()].slice(0, 10),
+					loading: [...uiState.loadingMedia].slice(0, 10),
+					errored: [...uiState.erroredMedia.keys()].slice(0, 10),
 					preview_urls: [...uiState.previewURLs.keys()].slice(0, 10),
 				}}
 			/>

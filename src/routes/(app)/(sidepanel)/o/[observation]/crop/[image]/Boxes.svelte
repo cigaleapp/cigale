@@ -283,7 +283,7 @@
 		overflow-x: hidden;
 
 		@media (max-width: 600px) {
-			padding: 1em;
+			padding: 0;
 		}
 	}
 

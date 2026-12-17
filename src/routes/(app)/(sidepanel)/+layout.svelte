@@ -104,7 +104,7 @@
 			debug: true,
 			do() {
 				for (const id of uiState.selection) {
-					if (!uiState.erroredImages.has(id)) uiState.erroredImages.set(id, 'Errored!');
+					if (!uiState.erroredMedia.has(id)) uiState.erroredMedia.set(id, 'Errored!');
 				}
 			},
 		},
@@ -113,7 +113,7 @@
 			debug: true,
 			do() {
 				for (const id of uiState.selection) {
-					uiState.erroredImages.delete(id);
+					uiState.erroredMedia.delete(id);
 				}
 			},
 		},

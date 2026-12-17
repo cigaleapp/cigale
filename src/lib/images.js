@@ -132,21 +132,22 @@ if (import.meta.vitest) {
 
 /**
  * @param {Protocol|undefined} protocol
- * @param {string|null} imageFileId
+ * @param {string|null} fileId
  */
-export function imageIsAnalyzed(protocol, imageFileId) {
+export function mediaIsAnalyzed(protocol, fileId) {
 	if (!protocol) return false;
-	if (!imageFileId) return false;
-	if (uiState.erroredImages.has(imageFileId)) return true;
-	return tables.Image.state.some(
-		(img) => img.fileId === imageFileId && img.boundingBoxesAnalyzed
+	if (!fileId) return false;
+	if (uiState.erroredMedia.has(fileId)) return true;
+	return (
+		tables.Image.state.some((img) => img.fileId === fileId && img.boundingBoxesAnalyzed) ||
+		tables.Sound.state.some((snd) => snd.fileId === fileId && snd.boundingBoxesAnalyzed)
 	);
 }
 
 /**
- * @param {Image} image
+ * @param {DB.Image|DB.Sound} image
  */
-export function imageIsClassified(image) {
+export function mediaIsClassified(media) {
 	const metadataIds = uiState.enabledClassificationMetadata.map((metadata) => metadata.id);
 
 	if (metadataIds.length === 0) {
@@ -155,17 +156,17 @@ export function imageIsClassified(image) {
 
 	return metadataIds.every(
 		(metadataId) =>
-			image.metadata[metadataId] ||
-			image.metadataErrors?.[metadataId]?.length ||
-			uiState.erroredImages.has(image.id)
+			media.metadata[metadataId] ||
+			media.metadataErrors?.[metadataId]?.length ||
+			uiState.erroredMedia.has(media.id)
 	);
 }
 
 /**
- * @param {Image} image
+ * @param {DB.Image|DB.Sound} image
  */
-export function imageBufferWasSaved(image) {
-	return Boolean(image.fileId || uiState.erroredImages.has(image.id));
+export function mediaBufferWasSaved(image) {
+	return Boolean(image.fileId || uiState.erroredMedia.has(image.id));
 }
 
 /**
@@ -229,8 +230,8 @@ export async function deleteImageOrAudioFile(id, tx, notFoundOk = true) {
 		await deleteObjectWithBytes(idb.databaseHandle(), 'ImagePreviewFile', id);
 	}
 
-	uiState.erroredImages.delete(id);
-	uiState.loadingImages.delete(id);
+	uiState.erroredMedia.delete(id);
+	uiState.loadingMedia.delete(id);
 	uiState.queuedImages.delete(id);
 	if (uiState.imageOpenedInCropper === id) {
 		uiState.imageOpenedInCropper = '';

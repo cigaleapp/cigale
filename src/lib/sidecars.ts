@@ -8,7 +8,7 @@ import * as DB from './database.js';
 import { errorMessage } from './i18n.js';
 import { imageId } from './images.js';
 import { storeMetadataValue } from './metadata/storage.js';
-import { boundingBoxShapeResolver } from './neural/boundingboxes.js';
+import { boundingBoxShapeResolver } from './neural/detection.js';
 import { MetadataType, namespaceOfMetadataId } from './schemas/metadata.js';
 import { createBytes } from './storage/utils.js';
 import { compareBy, entries } from './utils.js';

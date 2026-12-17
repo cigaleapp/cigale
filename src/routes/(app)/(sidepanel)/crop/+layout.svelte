@@ -42,7 +42,7 @@
 			swarpc: data.swarpc,
 			abortSignal: modelAbortController.signal,
 			protocolId: uiState.currentProtocol.id,
-			selector: selectedModel,
+			selector: $state.snapshot(selectedModel),
 			metadataId: uiState.cropMetadataId,
 			onProgress(p) {
 				modelLoadingProgress = p;

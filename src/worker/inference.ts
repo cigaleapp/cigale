@@ -15,7 +15,7 @@ import {
 	serializeMetadataValue,
 	storeMetadataValue,
 } from '#lib/metadata/index.js';
-import { inferAudioBoundingBoxes, inferImageBoundingBoxes } from '#lib/neural/boundingboxes.js';
+import { inferAudioBoundingBoxes, inferImageBoundingBoxes } from '#lib/neural/detection.js';
 import { classifyAudio, classifyImages } from '#lib/neural/classification.js';
 import { modelSettings } from '#lib/neural/models.js';
 import { ModelSettings } from '#lib/schemas/neural.js';
@@ -149,7 +149,6 @@ swarp.inferBoundingBoxes(async ({ kind, fileId }, _, tools) => {
 					debug: sessionId?.includes('|custom|'),
 					audioFile: Tables.AudioFile.from(file),
 					model: session.onnx,
-					classmapping: session.classmapping!,
 				})
 			);
 		}

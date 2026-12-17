@@ -5,6 +5,7 @@ import type { ModelDetectionOutputShapes } from '#lib/database.js';
 import type { RuntimeValue } from '#lib/schemas/metadata.js';
 
 import { match } from 'arktype';
+import { millisecondsToSeconds } from 'date-fns';
 import { chunk, zip } from 'es-toolkit';
 import * as ort from 'onnxruntime-web';
 
@@ -15,11 +16,12 @@ import {
 	toRelativeCoords,
 } from '#lib/boundingboxes.ts';
 import {
-	ModelOutputDetection,
 	ModelInputAudio,
 	ModelInputImage,
 	ModelOutputClassification,
+	ModelOutputDetection,
 } from '#lib/schemas/neural.js';
+import { range } from '#lib/utils.ts';
 
 import { loadAudioFileToTensors } from './audio';
 import { mapClassificationScores } from './classification';
@@ -41,7 +43,6 @@ export async function* inferAudioBoundingBoxes({
 	audioFile,
 	model,
 	abortSignal,
-	classmapping,
 	debug = false,
 }: {
 	input: typeof ModelInputAudio.infer;
@@ -49,12 +50,11 @@ export async function* inferAudioBoundingBoxes({
 	audioFile: DB.AudioFile;
 	model: ort.InferenceSession;
 	abortSignal?: AbortSignal | undefined;
-	classmapping: Array<string | null>;
 	debug?: undefined | boolean;
 }): AsyncIterable<{ bufferIndex: 0; coords: RuntimeValue<'boundingbox'>; score: number }> {
 	const normalizeBox = coordsNormalizer(
 		domainFromDimensions({
-			width: audioFile.dimensions.duration,
+			width: millisecondsToSeconds(audioFile.dimensions.duration),
 			height: 1,
 		})
 	);
@@ -78,19 +78,20 @@ export async function* inferAudioBoundingBoxes({
 			model,
 			input: tensor,
 			layers: { input, output },
-			debug,
+			// XXX: DONT MERGE
+			debug: true,
 		});
 
 		tensor.dispose();
 
 		const values = await result.getData();
 
-		const [batchsize] = result.dims;
+		const [, chunksize] = result.dims;
 
-		for (const [scores, timestamp] of zip(chunk([...values], batchsize), startTimes)) {
+		for (const [scores, timestamp] of zip(chunk([...values], chunksize), startTimes)) {
 			const results = await mapClassificationScores({
 				scores,
-				classmapping,
+				classmapping: range(scores.length).map(String),
 				settings: output,
 				abortSignal,
 			});

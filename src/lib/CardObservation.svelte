@@ -19,7 +19,7 @@
 
 	const errorMessages = $derived(
 		images.flatMap(({ metadataErrors, id }) => {
-			const otherError = uiState.erroredImages.get(id);
+			const otherError = uiState.erroredMedia.get(id);
 			if (otherError) return [otherError];
 
 			return Object.entries(metadataErrors).flatMap(([metadataId, errors]) => {
@@ -33,7 +33,7 @@
 
 	const status = $derived.by(() => {
 		if (images.some(({ id }) => uiState.queuedImages.has(id))) return 'queued';
-		if (images.some(({ id }) => uiState.loadingImages.has(id))) return 'loading';
+		if (images.some(({ id }) => uiState.loadingMedia.has(id))) return 'loading';
 		if (errorMessages.length > 0) return 'errored';
 		return 'ok';
 	});

@@ -73,8 +73,8 @@ export class UIState {
 			imagePreviouslyOpenedInCropper: this.imagePreviouslyOpenedInCropper,
 			previewURLs: Object.fromEntries(this.previewURLs.entries()),
 			globalPreviewURLs: Object.fromEntries(this.globalPreviewURLs.entries()),
-			erroredImages: Object.fromEntries(this.erroredImages.entries()),
-			loadingImages: Array.from(this.loadingImages),
+			erroredImages: Object.fromEntries(this.erroredMedia.entries()),
+			loadingImages: Array.from(this.loadingMedia),
 			queuedImages: Array.from(this.queuedImages),
 			currentSessionId: this.currentSessionId,
 			currentProtocol: this.currentProtocol ? pick(this.currentProtocol, 'id', 'name') : null,
@@ -146,8 +146,8 @@ export class UIState {
 	globalPreviewURLs = new SvelteMap<string, string>();
 	/**  Persisted set of inference session IDs loaded on the client */
 	loadedInferenceSessions = new SvelteSet<string>();
-	erroredImages = new SvelteMap<string, string>();
-	loadingImages = new SvelteSet<string>();
+	erroredMedia = new SvelteMap<string, string>();
+	loadingMedia = new SvelteSet<string>();
 	queuedImages = new SvelteSet<string>();
 	keybinds: Keymap = $state({});
 	cropperZoomStates = new SvelteMap<string, ZoomState>();

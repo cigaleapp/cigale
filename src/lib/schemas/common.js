@@ -68,7 +68,9 @@ export const ImageDimensions = type({
 }));
 
 export const AudioDimensions = type({
+	/** in milliseconds */
 	duration: ['number', '@', 'in milliseconds'],
+	/** in Hz */
 	sampleRate: ['number', '@', 'in hertz'],
 });
 

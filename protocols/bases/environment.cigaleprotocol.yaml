@@ -148,10 +148,8 @@ sessionMetadata:
         # to 5th decimal gives approx. 1m of precision,
         # which we reflect in start_at's granularity
         select: |
-          (
-            $code := features[0].properties.code_hab_carhab;
-            $split($code, "-")[0]
-          )
+          features[0].properties.code_hab_carhab
+            ~> $split(?, "-")[0]
         from: https://data.geopf.fr/wfs
           ?service=WFS
           &version=2.0.0

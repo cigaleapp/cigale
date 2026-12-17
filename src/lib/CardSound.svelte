@@ -18,13 +18,13 @@
 
 	const status = $derived.by(() => {
 		if (uiState.queuedImages.has(sound.id)) return 'queued';
-		if (uiState.loadingImages.has(sound.id)) return 'loading';
-		if (uiState.erroredImages.has(sound.id)) return 'errored';
+		if (uiState.loadingMedia.has(sound.id)) return 'loading';
+		if (uiState.erroredMedia.has(sound.id)) return 'errored';
 		return 'ok';
 	});
 
 	const tooltip = $derived.by(() => {
-		if (status === 'errored') return uiState.erroredImages.get(sound.id);
+		if (status === 'errored') return uiState.erroredMedia.get(sound.id);
 		if (isDebugMode())
 			return `${sound.id} @ ${sound.addedAt.toISOString()} [${sound.sessionId}]`;
 	});

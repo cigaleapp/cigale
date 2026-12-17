@@ -49,7 +49,15 @@ export async function loadClassmapping(
 	}
 
 	/** neuron index -> line */
-	const unrecognized = new Map<number, { ref: Ref; value: string; raw: string }>();
+	const unrecognized = new Map<
+		number,
+		{
+			ref: Ref;
+			value: string;
+			raw: string;
+			object: unknown;
+		}
+	>();
 
 	let i = -1;
 	for await (const line of httpStreamProcessLines(ClassmappingLineParsed, cfg.classmapping, {
@@ -92,7 +100,7 @@ export async function loadClassmapping(
 		);
 
 		if (!option) {
-			unrecognized.set(index, { ref, value, raw: line.text, object: line.context.object });
+			unrecognized.set(index, { ref, value, raw: line.text, object: line.context?.object });
 			classes.set(index, null);
 			continue;
 		}
@@ -138,6 +146,6 @@ export async function loadClassmapping(
  */
 function classmappingCacheKey(cfg: Config): string {
 	if (!cfg.classmapping) return '';
-	const { at, format, postprocess, ref } = cfg.classmapping;
-	return JSON.stringify({ at, format, postprocess: postprocess?.toJSON?.() ?? null, ref });
+	const postprocess = cfg.classmapping.postprocess?.toJSON() ?? null;
+	return JSON.stringify({ ...cfg.classmapping, postprocess });
 }

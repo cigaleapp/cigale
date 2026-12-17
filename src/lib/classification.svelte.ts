@@ -56,7 +56,11 @@ export async function classifyMedia(
 		}
 
 		// Generate the inference session ID based on the protocol and model
-		const inferenceSessionId = await inferenceModelId(databaseHandle(), selector);
+		const inferenceSessionId = await inferenceModelId(
+			databaseHandle(),
+			'classification',
+			selector
+		);
 
 		const { cancel, request: done } = swarpc.classify.cancelable({
 			kind,

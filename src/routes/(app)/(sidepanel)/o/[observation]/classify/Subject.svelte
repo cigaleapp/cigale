@@ -13,6 +13,7 @@
 	import ButtonIcon from '#lib/ButtonIcon.svelte';
 	import Carousel from '#lib/Carousel.svelte';
 	import CroppedImg from '#lib/CroppedImg.svelte';
+	import { tables } from '#lib/idb.svelte.js';
 	import { defineKeyboardShortcuts } from '#lib/keyboard.svelte.js';
 	import { accessBytes } from '#lib/storage/utils.js';
 	import { uiState } from '#lib/uistate.svelte.js';

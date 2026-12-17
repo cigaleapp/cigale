@@ -24,16 +24,16 @@
 
 	const status = $derived.by(() => {
 		if (uiState.queuedImages.has(fileId)) return 'queued';
-		if (uiState.loadingImages.has(fileId)) return 'loading';
-		if (images?.some((img) => uiState.erroredImages.has(img.id))) return 'errored';
-		if (sounds?.some((img) => uiState.erroredImages.has(img.id))) return 'errored';
+		if (uiState.loadingMedia.has(fileId)) return 'loading';
+		if (images?.some((img) => uiState.erroredMedia.has(img.id))) return 'errored';
+		if (sounds?.some((img) => uiState.erroredMedia.has(img.id))) return 'errored';
 		return 'ok';
 	});
 
 	const tooltip = $derived.by(() => {
 		if (status === 'errored') {
 			return medias
-				.map(({ id }) => uiState.erroredImages.get(id))
+				.map(({ id }) => uiState.erroredMedia.get(id))
 				.filter(nonnull)
 				.join('; ');
 		}

@@ -77,7 +77,7 @@
 			return;
 		}
 
-		decodedAudio = await decodeToMono(resolved.bytes, dimensions);
+		decodedAudio = await decodeToMono(resolved.bytes, file.dimensions);
 
 		audioSrc = URL.createObjectURL(new Blob([resolved.bytes]));
 	}

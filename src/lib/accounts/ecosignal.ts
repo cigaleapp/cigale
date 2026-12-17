@@ -18,7 +18,7 @@ import * as YAML from 'yaml';
 import { coordsScaler } from '#lib/boundingboxes.js';
 import { generateId, Schemas, Tables } from '#lib/database.js';
 import { imageFileId, imageId, parseImageId } from '#lib/images.js';
-import { boundingBoxShapeResolver } from '#lib/neural/boundingboxes.js';
+import { boundingBoxShapeResolver } from '#lib/neural/detection.js';
 import { Channel, concurrently, poll } from '#lib/iterables.js';
 import { resolveMetadataId } from '#lib/metadata/namespacing.js';
 import {
