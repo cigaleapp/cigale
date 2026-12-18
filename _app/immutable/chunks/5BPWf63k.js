@@ -1,0 +1,1 @@
+import{r as e}from"./DyJO8AqF.js";import{n as t}from"./pjyl1woa.js";import{t as n}from"./DV4tmKT5.js";import"./BrkeWkX7.js";import"./uv0ESWtf.js";async function r(...n){await t(e(...n))}function i(e,t=n.route.id){return t?t.startsWith(e):!1}function a(e){return n.route.id?e[n.route.id]??e.else:e.else}export{i as n,a as r,r as t};
