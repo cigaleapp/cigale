@@ -45,7 +45,7 @@ metadata:
       neural:
         - name: BirdNet+ 3 f16
           # needs cors proxy for now (esp. for the classmapping), see https://github.com/zenodo/zenodo/issues/2593
-          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET%2B_V3.0-preview3.1_Global_11K_FP16.onnx?download=1
+          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET%2B_V3.0_Global_12K_FP16.onnx?download=1
           webgpu: only
 
           input: &input
@@ -100,7 +100,7 @@ metadata:
     infer:
       neural:
         - name: BirdNet+ 3 f16
-          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET%2B_V3.0-preview3.1_Global_11K_FP16.onnx?download=1
+          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET%2B_V3.0_Global_12K_FP16.onnx?download=1
           webgpu: only
 
           input: &input
