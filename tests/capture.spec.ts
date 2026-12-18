@@ -159,6 +159,10 @@ test.describe('Camera', () => {
 	});
 });
 
+test.describe('Microphone', () => {
+	
+})
+
 test.describe('Timers', () => {
 	test.use({ permissions: ['geolocation'], geolocation: { latitude: 67, longitude: 69 } });
 

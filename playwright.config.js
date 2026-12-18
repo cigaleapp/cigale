@@ -5,6 +5,8 @@ import arkenv from 'arkenv';
 import { ms } from 'convert';
 import { formatISO9075 } from 'date-fns';
 
+import { absoluteFixtureFilepath } from '#e2e/utils/core.js';
+
 /** @typedef {NonNullable<import('@playwright/test').PlaywrightTestConfig['projects']>[number]} Project */
 
 /** @type {Project} */
@@ -29,6 +31,7 @@ const chromium = {
 			args: [
 				'--use-fake-ui-for-media-stream',
 				'--use-fake-device-for-media-stream',
+				`--use-file-for-fake-audio-capture=${absoluteFixtureFilepath('birds.wav')}`,
 				// i can't get the y4m conversion right...
 				// default mock video stream is fine anyways
 				// and .y4m files are extremely heavy, so it'd require

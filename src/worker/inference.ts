@@ -212,7 +212,9 @@ swarp.classify(async ({ kind, subjectId, metadataIds, inferenceSessionId }, _, t
 				classmapping: session.classmapping,
 				model: session.onnx,
 				abortSignal: tools.abortSignal,
-				debug: inferenceSessionId?.includes('|custom|'),
+				// debug: inferenceSessionId?.includes('|custom|'),
+				// XXX: DONT MERGE
+				debug: true,
 			})) {
 				const [best, ...others] = scores;
 

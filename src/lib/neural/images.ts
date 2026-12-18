@@ -6,7 +6,6 @@ import { Jimp } from 'jimp';
 import * as ort from 'onnxruntime-web';
 
 import { coordsScaler, toTopLeftCoords } from '#lib/boundingboxes.ts';
-import { range } from '#lib/utils.ts';
 
 type LoadImageToTensorSettings = {
 	height: number;
@@ -14,26 +13,14 @@ type LoadImageToTensorSettings = {
 	crop?: CenteredBoundingBox;
 	normalized?: boolean;
 	abortSignal?: AbortSignal | undefined;
+	mean: Tuple<number, 3> | undefined;
+	stddev: Tuple<number, 3> | undefined;
 };
 
 export const imageLimits = {
 	maxMemoryUsageInMB: 1024,
 	maxResolutionInMP: 100,
 } as const satisfies DecodeJpegOptions;
-
-export async function preprocessTensor(
-	tensor: ort.TypedTensor<'float32'>,
-	settings: {
-		width: number;
-		height: number;
-		pixelValues: '0-1' | '0-255';
-		mean: Tuple<number, 3> | undefined;
-		stddev: Tuple<number, 3> | undefined;
-		abortSignal?: AbortSignal | undefined;
-	}
-): Promise<ort.TypedTensor<'float32'>> {
-	return normalizeTensor(tensor, settings).then((tensor) => resizeTensor(tensor, settings));
-}
 
 /**
  * _If you need to get back the actual image the model ran on, see commit 682e3fb8849ac3f96005f71a486eefa3c932753a_
@@ -46,64 +33,60 @@ export async function loadImagesToTensor(
 		crop,
 		normalized,
 		abortSignal,
+		mean,
+		stddev,
 	}: LoadImageToTensorSettings
 ): Promise<ort.TypedTensor<'float32'>> {
-	/*
-    charge les images et les resize
-    -------input------- :
-        files : liste de fichiers
-        targetWidth : largeur cible
-        targetHeight : hauteur cible
-    
-    -------output------- :
-        tensor : tenseur contenant les images
-            forme : [files.length, 3, targetHeight, targetWidth]
-    */
-
 	const float32Data = new Float32Array(targetWidth * targetHeight * 3 * buffers.length);
-	for (let f = 0; f < buffers.length; f++) {
+
+	for (let n = 0; n < buffers.length; n++) {
 		abortSignal?.throwIfAborted();
 
-		const buffer = buffers[f];
+		const buffer = buffers[n];
 
-		const imageTensor = await Jimp.fromBuffer(buffer, {
+		const image = await Jimp.fromBuffer(buffer, {
 			'image/jpeg': imageLimits,
 		});
 
 		if (crop) {
-			const scaler = coordsScaler({ x: imageTensor.width, y: imageTensor.height });
+			const scaler = coordsScaler({ x: image.width, y: image.height });
 			const { x, y, height: h, width: w } = toTopLeftCoords(scaler(crop));
 			abortSignal?.throwIfAborted();
 			try {
-				imageTensor.crop({ x, y, w, h });
+				image.crop({ x, y, w, h });
 			} catch (error) {
 				throw new Error(
-					`Could not crop image of size ${imageTensor.width}×${imageTensor.height} with crop box ${JSON.stringify({ x, y, w, h })}. Check that your crop metadata is correct.`,
+					`Could not crop image of size ${image.width}×${image.height} with crop box ${JSON.stringify({ x, y, w, h })}. Check that your crop metadata is correct.`,
 					{ cause: error }
 				);
 			}
 		}
 
 		abortSignal?.throwIfAborted();
-		imageTensor.resize({ w: targetWidth, h: targetHeight });
+		image.resize({ w: targetWidth, h: targetHeight });
 
-		const imageBufferData = imageTensor.bitmap.data;
+		const bitmap = image.bitmap.data;
+		const pixelcount = Math.ceil(bitmap.length / 4);
 
-		const [reds, greens, blues] = [[], [], []] as Tuple<number[], 3>;
-		for (let i = 0; i < imageBufferData.length; i += 4) {
+		/** total number of elements for a single item in the batch */
+		const itemsize = pixelcount * 3;
+		const offset = n * itemsize;
+
+		for (let p = 0; p < pixelcount; p++) {
 			abortSignal?.throwIfAborted();
-			reds.push(imageBufferData[i]);
-			greens.push(imageBufferData[i + 1]);
-			blues.push(imageBufferData[i + 2]);
+
+			for (const c of [0, 1, 2] as const) {
+				let pixelValue = bitmap[p * 4 + c];
+
+				if (normalized) pixelValue /= 255;
+				if (mean?.[c]) pixelValue -= mean[c];
+				if (stddev?.[c]) pixelValue /= stddev[c];
+
+				float32Data[offset + c * pixelcount + p] = pixelValue;
+			}
 		}
 
-		const transposedData = reds.concat(greens).concat(blues);
-		const l = transposedData.length;
-
-		for (let i = 0; i < l; i++) {
-			abortSignal?.throwIfAborted();
-			float32Data[f * l + i] = transposedData[i] / (normalized ? 255.0 : 1); // convert to float
-		}
+		abortSignal?.throwIfAborted();
 	}
 
 	abortSignal?.throwIfAborted();
@@ -115,95 +98,4 @@ export async function loadImagesToTensor(
 	]);
 
 	return tensor;
-}
-
-async function normalizeTensor(
-	tensor: ort.TypedTensor<'float32'>,
-	{
-		mean,
-		stddev,
-		pixelValues,
-		abortSignal,
-	}: {
-		/** Unshift by this mean (RGB values) */
-		mean: Tuple<number, 3> | undefined;
-		/** Divide by this std deviation (RGB values) */
-		stddev: Tuple<number, 3> | undefined;
-		/** Scale back to 255 or not */
-		pixelValues: '0-1' | '0-255';
-		abortSignal?: AbortSignal | undefined;
-	}
-): Promise<ort.TypedTensor<'float32'>> {
-	abortSignal?.throwIfAborted();
-
-	if (!mean && !stddev) {
-		return tensor;
-	}
-
-	mean ??= [0, 0, 0];
-	stddev ??= [1, 1, 1];
-
-	const data = await tensor.getData();
-	const [width, height, channels] = tensor.dims;
-
-	let i = -1;
-	for (const _x of range(width)) {
-		for (const _y of range(height)) {
-			for (const c of range(channels)) {
-				i++;
-				abortSignal?.throwIfAborted();
-
-				data[i] = (data[i] - mean[c]) / stddev[c];
-
-				if (pixelValues === '0-255') {
-					data[i] = Math.min(data[i] * 255, 255);
-				}
-			}
-		}
-	}
-
-	abortSignal?.throwIfAborted();
-	const newTensor = new ort.Tensor(tensor.type, data, tensor.dims);
-	tensor.dispose();
-
-	return newTensor;
-}
-
-async function resizeTensor(
-	tensor: ort.TypedTensor<'float32'>,
-	{
-		width,
-		height,
-		abortSignal,
-	}: { width: number; height: number; abortSignal?: undefined | AbortSignal }
-): Promise<ort.TypedTensor<'float32'>> {
-	// resize using nearest neighbor interpolation
-	abortSignal?.throwIfAborted();
-	const data = await tensor.getData();
-	const dims = tensor.dims;
-
-	const resizedData = new Float32Array(width * height * 3);
-	const resizedDims = [1, 3, width, height];
-
-	const widthRatio = dims[3] / width;
-	const heightRatio = dims[2] / height;
-
-	for (let x = 0; x < width; x++) {
-		for (let y = 0; y < height; y++) {
-			for (let c = 0; c < 3; c++) {
-				abortSignal?.throwIfAborted();
-
-				const i = c * height * width + y * width + x;
-
-				const j =
-					c * dims[2] * dims[3] +
-					Math.floor(y * heightRatio) * dims[3] +
-					Math.floor(x * widthRatio);
-				resizedData[i] = data[j];
-			}
-		}
-	}
-
-	abortSignal?.throwIfAborted();
-	return new ort.Tensor(tensor.type, resizedData, resizedDims);
 }

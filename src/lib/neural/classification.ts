@@ -9,7 +9,7 @@ import { ModelInputAudio, ModelOutputClassification } from '#lib/schemas/neural.
 import { avg, compareBy, range, zip } from '#lib/utils.js';
 
 import { loadAudioFileToTensors } from './audio.js';
-import { loadImagesToTensor, preprocessTensor } from './images.js';
+import { loadImagesToTensor } from './images.js';
 import { runModel } from './models.js';
 
 // TODO(#2349): dont hardcode
@@ -38,17 +38,14 @@ export async function* classifyImages({
 	classmapping: Array<string | null>;
 	debug?: undefined | boolean;
 }): AsyncIterable<ScoredClass[]> {
-	let tensor = await loadImagesToTensor(images, input);
+	const tensor = await loadImagesToTensor(images, {
+		...input,
+		abortSignal,
+		mean: MEAN,
+		stddev: STD,
+	});
 
 	try {
-		tensor = await preprocessTensor(tensor, {
-			...input,
-			mean: MEAN,
-			stddev: STD,
-			abortSignal,
-			pixelValues: input.normalized ? '0-1' : '0-255',
-		});
-
 		const result = await runModel<'float32'>({
 			model,
 			input: tensor,
@@ -59,11 +56,11 @@ export async function* classifyImages({
 		abortSignal?.throwIfAborted();
 
 		const data = await result.getData();
-		const scoresCount = Math.ceil(result.size / images.length);
+		const [, chunksize] = result.dims;
 
-		for (const i of range(images.length)) {
+		for (let i = 0; i < result.size; i += chunksize) {
 			yield mapClassificationScores({
-				scores: [...data.slice(i, i * scoresCount)],
+				scores: [...data.slice(i, i + chunksize)],
 				settings: output,
 				classmapping,
 				abortSignal,
@@ -142,6 +139,8 @@ export async function mapClassificationScores({
 	settings: typeof ModelOutputClassification.infer | undefined;
 	abortSignal?: AbortSignal | undefined;
 }): Promise<ScoredClass[]> {
+	console.debug(`Mapping from scores`, scores);
+
 	const results = scores
 		?.map((score, i) => ({
 			score,
