@@ -170,6 +170,14 @@ jobs:
     with:
       app-url: ${{ needs.preview.outputs.url }}
 
+  e2e-android:
+    needs: [build]
+    name: E2E Android
+    uses: ./.github/workflows/espresso.yml
+    secrets: inherit
+    with:
+      artifact: ${{ needs.build.outputs.artifact }}
+
   bundlesize:
     if: github.ref_name != 'main'
     needs: test
@@ -332,6 +340,7 @@ jobs:
       - lint
       - test
       - e2e
+      - e2e-android
       - is-mergeable
       - dont-merge-comment
 
