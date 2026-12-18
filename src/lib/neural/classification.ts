@@ -5,11 +5,11 @@ import type { ModelInputImage } from '#lib/schemas/neural.js';
 import * as ort from 'onnxruntime-web';
 
 import { ModelInputAudio, ModelOutputClassification } from '#lib/schemas/neural.js';
-import { avg, compareBy, range, zip } from '#lib/utils.ts';
+import { avg, compareBy, range, zip } from '#lib/utils.js';
 
-import { loadAudioFileToTensors } from './audio';
-import { loadImagesToTensor, preprocessTensor } from './images';
-import { runModel } from './models';
+import { loadAudioFileToTensors } from './audio.js';
+import { loadImagesToTensor, preprocessTensor } from './images.js';
+import { runModel } from './models.js';
 
 // TODO(#2349): dont hardcode
 const STD = [0.229, 0.224, 0.225]; // valeurs de normalisation pour la classification
@@ -161,7 +161,7 @@ export async function mapClassificationScores({
 		return results;
 	}
 
-	const selector = settings.select
+	const selector = settings.select;
 
 	const selection = await selector.evaluate({ neurons: results });
 

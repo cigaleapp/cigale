@@ -75,7 +75,7 @@ export function dimensionsOfDomain(domain: CoordinatesDomain): { width: number; 
  * from the first domain into the second.
  * Pass "null" instead to mean the normalized domain ([0, 1] on both axes)
  */
-export function coordsDomainTransposer(
+function coordsDomainTransposer(
 	from: CoordinatesDomain | null,
 	to: CoordinatesDomain | null
 ) {

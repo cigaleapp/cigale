@@ -1,20 +1,18 @@
-import type * as DB from '#lib/database.js';
 import type { DatabaseHandle } from '#lib/idb.svelte.js';
 import type { NamespacedMetadataID } from '#lib/schemas/common.js';
 import type { NeuralModelSelector } from '#lib/schemas/sessions.js';
-import type { PROCEDURES } from '#worker/procedures.ts';
+import type { PROCEDURES } from '#worker/procedures.js';
 import type { SwarpcClient } from 'swarpc';
 
 import * as ort from 'onnxruntime-web';
 
 import { assertHardwareRequirements } from '#lib/hardware-requirements.ts';
 import { databaseHandle } from '#lib/idb.svelte.js';
-import { HardwareRequirements } from '#lib/schemas/constraints.js';
 import { ModelSettings } from '#lib/schemas/neural.js';
-import { accessBytes } from '#lib/storage/utils.ts';
-import { fetchHttpRequest, progressSplitter, switchValue } from '#lib/utils.ts';
+import { accessBytes } from '#lib/storage/utils.js';
+import { fetchHttpRequest, progressSplitter } from '#lib/utils.js';
 
-import { loadClassmapping } from './classmapping';
+import { loadClassmapping } from './classmapping.js';
 
 // nombre de threads pour wasm
 ort.env.wasm.numThreads = 1;
@@ -273,7 +271,7 @@ export async function modelSettings(
 	}
 }
 
-export async function downloadModel(
+async function downloadModel(
 	db: DatabaseHandle,
 	selector: typeof NeuralModelSelector.infer,
 	fetchSettings: {

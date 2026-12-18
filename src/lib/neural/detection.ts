@@ -14,7 +14,7 @@ import {
 	domainFromDimensions,
 	toCenteredCoords,
 	toRelativeCoords,
-} from '#lib/boundingboxes.ts';
+} from '#lib/boundingboxes.js';
 import {
 	ModelInputAudio,
 	ModelInputImage,
@@ -23,10 +23,10 @@ import {
 } from '#lib/schemas/neural.js';
 import { range } from '#lib/utils.ts';
 
-import { loadAudioFileToTensors } from './audio';
-import { mapClassificationScores } from './classification';
-import { loadImagesToTensor } from './images';
-import { runModel } from './models';
+import { loadAudioFileToTensors } from './audio.js';
+import { mapClassificationScores } from './classification.js';
+import { loadImagesToTensor } from './images.js';
+import { runModel } from './models.js';
 
 const NUMCONF = 0.437; // seuil de confiance pour la détection
 

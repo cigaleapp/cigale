@@ -24,11 +24,10 @@ import {
 	domainFromDimensions,
 	FULL_IMAGE_CROPBOX,
 	toTopLeftCoords,
-} from '#lib/boundingboxes.ts';
-import { Channel } from '#lib/iterables.ts';
-import { locateFileOfObject } from '#lib/storage/utils.ts';
-
-import { binaryStorage } from '../storage';
+} from '#lib/boundingboxes.js';
+import { Channel } from '#lib/iterables.js';
+import { binaryStorage } from '#lib/storage/index.js';
+import { locateFileOfObject } from '#lib/storage/utils.js';
 
 export async function* loadAudioFileToTensors(
 	file: DB.AudioFile,
