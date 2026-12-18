@@ -116,13 +116,6 @@ export interface SpectrogramStreamOptions {
 	maxDb?: number;
 }
 
-export interface SpectrogramImages {
-	/** Grayscale PNG (apply your colour palette with a CSS/SVG filter). */
-	full: ArrayBuffer;
-	/** Smaller PNG, only present if a preview size was requested. */
-	preview?: ArrayBuffer;
-}
-
 /**
  * Builds a spectrogram incrementally as audio arrives.
  *

@@ -1,4 +1,4 @@
-import type { ScoredClass } from './classification';
+import type { ScoredClass } from './classification.js';
 import type { CenteredBoundingBox } from '#lib/boundingboxes.ts';
 import type * as DB from '#lib/database.js';
 import type { ModelDetectionOutputShapes } from '#lib/database.js';
@@ -14,19 +14,19 @@ import {
 	domainFromDimensions,
 	toCenteredCoords,
 	toRelativeCoords,
-} from '#lib/boundingboxes.ts';
+} from '#lib/boundingboxes.js';
 import {
 	ModelInputAudio,
 	ModelInputImage,
 	ModelOutputClassification,
 	ModelOutputDetection,
 } from '#lib/schemas/neural.js';
-import { range } from '#lib/utils.ts';
+import { range } from '#lib/utils.js';
 
-import { loadAudioFileToTensors } from './audio';
-import { mapClassificationScores } from './classification';
-import { loadImagesToTensor } from './images';
-import { runModel } from './models';
+import { loadAudioFileToTensors } from './audio.js';
+import { mapClassificationScores } from './classification.js';
+import { loadImagesToTensor } from './images.js';
+import { runModel } from './models.js';
 
 const NUMCONF = 0.437; // seuil de confiance pour la détection
 
@@ -184,7 +184,7 @@ export async function* inferImageBoundingBoxes({
 	});
 }
 
-export function* mapToBoxes(
+function* mapToBoxes(
 	result: Float32Array,
 	{
 		input,

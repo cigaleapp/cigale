@@ -1,4 +1,6 @@
-import { openDB, type IDBPDatabase } from 'idb';
+import type { IDBPDatabase } from 'idb';
+
+import { openDB } from 'idb';
 
 /**
  * Offline cache for resolved classmappings, stored in its own IndexedDB
@@ -46,7 +48,9 @@ function openCacheDb(): Promise<IDBPDatabase> {
 					.openCursor()
 					.then(async (cursor) => {
 						while (cursor) {
-							const value = cursor.value as CachedClassmapping & { storedAt?: number };
+							const value = cursor.value as CachedClassmapping & {
+								storedAt?: number;
+							};
 							if (value.lastUsedAt === undefined) {
 								value.lastUsedAt = value.storedAt ?? 0;
 								delete value.storedAt;
@@ -82,16 +86,13 @@ export async function getCachedClassmapping(key: string): Promise<CachedClassmap
  * @param key cache key identifying the classmapping config
  * @param classes resolved class names per neuron
  */
-export async function setCachedClassmapping(key: string, classes: (string | null)[]): Promise<void> {
+export async function setCachedClassmapping(
+	key: string,
+	classes: (string | null)[]
+): Promise<void> {
 	const db = await openCacheDb();
 	await db.put(STORE, { key, classes, lastUsedAt: Date.now() });
 	await purgeStaleEntries(db);
-}
-
-/** Remove a cached classmapping. */
-export async function deleteCachedClassmapping(key: string): Promise<void> {
-	const db = await openCacheDb();
-	await db.delete(STORE, key);
 }
 
 /** Delete entries whose `lastUsedAt` is older than {@link MAX_AGE}. */
