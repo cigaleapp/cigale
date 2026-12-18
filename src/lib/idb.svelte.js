@@ -706,7 +706,7 @@ export async function openDatabase() {
 				}
 
 				if (oldVersion < 23) {
-					await rebuildIndexes('MetadataOption')
+					await rebuildIndexes('MetadataOption');
 				}
 			}
 
