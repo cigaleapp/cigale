@@ -74,11 +74,11 @@ export async function loadImagesToTensor(
             forme : [files.length, 3, targetHeight, targetWidth]
     */
 
-	var float32Data = new Float32Array(targetWidth * targetHeight * 3 * buffers.length);
+	const float32Data = new Float32Array(targetWidth * targetHeight * 3 * buffers.length);
 	for (let f = 0; f < buffers.length; f++) {
 		abortSignal?.throwIfAborted();
 
-		let buffer = buffers[f];
+		const buffer = buffers[f];
 
 		const imageTensor = await Jimp.fromBuffer(buffer, {
 			'image/jpeg': imageLimits,
@@ -101,9 +101,9 @@ export async function loadImagesToTensor(
 		abortSignal?.throwIfAborted();
 		imageTensor.resize({ w: targetWidth, h: targetHeight });
 
-		var imageBufferData = imageTensor.bitmap.data;
+		const imageBufferData = imageTensor.bitmap.data;
 
-		const [redArray, greenArray, blueArray] = new Array(new Array(), new Array(), new Array());
+		const [redArray, greenArray, blueArray] = [[], [], []];
 		for (let i = 0; i < imageBufferData.length; i += 4) {
 			abortSignal?.throwIfAborted();
 			redArray.push(imageBufferData[i]);
@@ -121,7 +121,7 @@ export async function loadImagesToTensor(
 	}
 
 	abortSignal?.throwIfAborted();
-	var tensor = new ort.Tensor('float32', float32Data, [
+	const tensor = new ort.Tensor('float32', float32Data, [
 		buffers.length,
 		3,
 		targetWidth,
@@ -153,17 +153,17 @@ async function normalizeTensor<T extends 'float32' | 'int32'>(
 	const [width, height, channels] = tensor.dims;
 
 	let i = -1;
-	for (const x of range(width)) {
-		for (const y of range(height)) {
+	for (const _x of range(width)) {
+		for (const _y of range(height)) {
 			for (const c of range(channels)) {
 				i++;
 				abortSignal?.throwIfAborted();
 
-				// @ts-ignore
+				// @ts-expect-error
 				data[i] = (data[i] - mean[c]) / stddev[c];
 
 				if (pixelValues === '0-255') {
-					// @ts-ignore
+					// @ts-expect-error
 					data[i] = Math.min(data[i] * 255, 255);
 				}
 			}
@@ -205,7 +205,7 @@ async function resizeTensor<T extends 'float32' | 'int32'>(
 					c * dims[2] * dims[3] +
 					Math.floor(y * heightRatio) * dims[3] +
 					Math.floor(x * widthRatio);
-				// @ts-ignore
+				// @ts-expect-error
 				resizedData[i] = data[j];
 			}
 		}

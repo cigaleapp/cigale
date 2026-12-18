@@ -17,7 +17,7 @@
 		inert?: boolean;
 	}
 
-	let { source, fit, zoom, children, inert = false, cursor = $bindable(null) }: Props = $props();
+	let { source, fit, zoom, children, cursor = $bindable(null) }: Props = $props();
 
 	const sourceRect = $derived(fittedImageRect(fit, source, zoom));
 </script>

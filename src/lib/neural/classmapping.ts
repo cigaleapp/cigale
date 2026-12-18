@@ -12,8 +12,7 @@ import { compareBy, switchValue } from '#lib/utils.ts';
 
 import { getCachedClassmapping, setCachedClassmapping } from './classmapping-cache.ts';
 
-const Config = NeuralEnumInference.pick('classmapping', 'classes');
-type Config = (typeof Config)['infer'];
+type Config = (typeof NeuralEnumInference)['infer'];
 type Ref = typeof ClassmappingRef.infer;
 
 /** Returns metadata enum variant keys */

@@ -53,6 +53,7 @@ export async function runCaptureInferences(
 				await storeMetadataValue({
 					db: databaseHandle(),
 					type: 'date',
+					// eslint-disable-next-line svelte/prefer-svelte-reactivity
 					value: new Date(),
 					metadataId: metadata.id,
 					sessionId: uiState.currentSessionId!,

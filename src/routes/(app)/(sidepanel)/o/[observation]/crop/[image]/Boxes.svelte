@@ -23,7 +23,6 @@
 	import { spectrogramBoundingBoxDomains } from '#lib/audio/spectrogram.js';
 	import {
 		coordsFitter,
-		coordsScaler,
 		dimensionsOfDomain,
 		domainFromDimensions,
 		toTopLeftCoords,
@@ -71,8 +70,6 @@
 	const medias = $derived(currentMedias());
 	const focusedImageId = $derived(focusedImage()?.id);
 	const firstMedia = $derived(medias.at(0));
-
-	const isAudio = $derived(firstMedia?._table === 'Sound');
 
 	const boundsDomain = $derived.by(() => {
 		if (!firstMedia?.fileId) return;

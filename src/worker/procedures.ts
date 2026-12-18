@@ -2,7 +2,6 @@ import type { ProceduresMap } from 'swarpc';
 
 import { type } from 'arktype';
 
-import { Schemas } from '#lib/database.js';
 import { NodeProvenance } from '#lib/file-tree.js';
 import { HTTPRequest, ID, NamespacedMetadataID } from '#lib/schemas/common.js';
 import { MetadataRuntimeValue } from '#lib/schemas/metadata.js';

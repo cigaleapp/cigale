@@ -220,9 +220,6 @@
 	});
 
 	let imageIsLoading = $state(true);
-	let audioIsLoading = $state(true);
-
-	const audiofile = $derived(fileId ? tables.AudioFile.getFromState(fileId) : undefined);
 
 	watch(
 		() => fileId,

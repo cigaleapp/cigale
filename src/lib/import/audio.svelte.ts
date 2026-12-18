@@ -52,6 +52,7 @@ export async function processAudioFile(
 		id: imageId(id, 0),
 		fileId: id,
 		filename,
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity
 		addedAt: new Date().toISOString(),
 		metadata: {},
 		sessionId: uiState.currentSession.id,

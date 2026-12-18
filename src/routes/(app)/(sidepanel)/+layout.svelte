@@ -20,7 +20,6 @@
 		deleteObservation,
 		mergeToObservation,
 		newObservation,
-		removeFromObservation,
 	} from '#lib/observations.js';
 	import { cancelTask, importMore } from '#lib/queue.svelte.js';
 	import { seo } from '#lib/seo.svelte.js';

@@ -43,7 +43,6 @@ export async function* inferAudioBoundingBoxes({
 	audioFile,
 	model,
 	abortSignal,
-	debug = false,
 }: {
 	input: typeof ModelInputAudio.infer;
 	output?: typeof ModelOutputClassification.infer | undefined;
@@ -140,7 +139,6 @@ export async function* inferImageBoundingBoxes({
 	session,
 	abortSignal,
 	debug = false,
-	sequence = false,
 	webgpu = true,
 	input,
 	output,
@@ -218,8 +216,8 @@ function* mapToBoxes(
 	// TODO(perf): move this to only do it once per protocol instead of on every inference
 	const resolveBoundingBoxShape = boundingBoxShapeResolver(output.shape);
 
-	let bestBoxes: CenteredBoundingBox[][] = [];
-	let bestScores: number[][] = [];
+	const bestBoxes: CenteredBoundingBox[][] = [];
+	const bestScores: number[][] = [];
 
 	const numAtoms = output.shape.length;
 	switch (output.layout) {
@@ -233,7 +231,7 @@ function* mapToBoxes(
 				abortSignal?.throwIfAborted();
 				const blockStart = k * numAtoms * numCandidates;
 
-				let candidates: Candidate[] = [];
+				const candidates: Candidate[] = [];
 				// Reused across candidates to avoid allocating one array per box
 				const suboutput = new Array(numAtoms);
 
@@ -263,13 +261,13 @@ function* mapToBoxes(
 			// [1, 300, 6] with shape [sx, sy, ex, ey, score, _]. Each box's atoms are
 			// contiguous, and the tail is zero-padded (all-zero box marks the end).
 			const suboutputSize = numAtoms;
-			let boundingBoxesCount = result.length / suboutputSize;
+			const boundingBoxesCount = result.length / suboutputSize;
 
 			for (let k = 0; k < batchsize; k++) {
-				let bestPerImageBoxes: CenteredBoundingBox[] = [];
-				let bbScores: number[] = [];
+				const bestPerImageBoxes: CenteredBoundingBox[] = [];
+				const bbScores: number[] = [];
 
-				let suboutput = result.slice(
+				const suboutput = result.slice(
 					k * boundingBoxesCount * suboutputSize,
 					(k + 1) * boundingBoxesCount * suboutputSize
 				);
@@ -378,13 +376,13 @@ export function boundingBoxShapeResolver(outputShape: ModelDetectionOutputShapes
 function iou(bb1: BB, bb2: BB): number {
 	// Intersection over Union
 	// bb1 et bb2 sont des bounding boxes de la forme : [x, y, w, h]
-	let x1 = Math.max(bb1[0], bb2[0]);
-	let y1 = Math.max(bb1[1], bb2[1]);
-	let x2 = Math.min(bb1[0] + bb1[2], bb2[0] + bb2[2]);
-	let y2 = Math.min(bb1[1] + bb1[3], bb2[1] + bb2[3]);
+	const x1 = Math.max(bb1[0], bb2[0]);
+	const y1 = Math.max(bb1[1], bb2[1]);
+	const x2 = Math.min(bb1[0] + bb1[2], bb2[0] + bb2[2]);
+	const y2 = Math.min(bb1[1] + bb1[3], bb2[1] + bb2[3]);
 
-	let intersection = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
-	let union = bb1[2] * bb1[3] + bb2[2] * bb2[3] - intersection;
+	const intersection = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
+	const union = bb1[2] * bb1[3] + bb2[2] * bb2[3] - intersection;
 
 	return intersection / union;
 }

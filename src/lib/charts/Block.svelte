@@ -14,6 +14,9 @@
 	import LoadingText, { Loading } from '#lib/LoadingText.svelte';
 	import Markdown from '#lib/Markdown.svelte';
 	import { metadataOption } from '#lib/metadata/index.js';
+	import { mergeMetadataFromMediaAndObservations } from '#lib/metadata/merging.js';
+	import { resolveMetadataId } from '#lib/metadata/namespacing.js';
+	import { findMetadataOption } from '#lib/metadata/options.js';
 	import { removeNamespaceFromMetadataId, splitMetadataId } from '#lib/schemas/metadata.js';
 	import { toMetadataRecord } from '#lib/schemas/results.js';
 	import { isDebugMode } from '#lib/settings.svelte.js';

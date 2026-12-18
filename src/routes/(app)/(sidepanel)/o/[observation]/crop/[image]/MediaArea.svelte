@@ -24,8 +24,6 @@
 	}: Props = $props();
 
 	const audiofile = $derived(tables.AudioFile.getFromState(fileId));
-
-	$inspect('gorejoig jer !a&&i', !audiofile && imageIsLoading);
 </script>
 
 <div class="media-area">

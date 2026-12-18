@@ -178,7 +178,7 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 		});
 	});
 
-	let grouper = $state<null | ((item: Item) => [string | number, string])>();
+	let grouper = $state<null | ((_item: Item) => [string | number, string])>();
 
 	const groupingSettings = $derived.by(() => {
 		// override applies when defined (not undefined). but CAN be defined AND set to null (no grouping, but overrides default grouping), so we only use it if set to anything other than undefined
@@ -217,7 +217,7 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 			});
 	});
 
-	let sorter = $state<(a: Item, b: Item) => number>();
+	let sorter = $state<(_a: Item, _b: Item) => number>();
 
 	const sortingSettings = $derived.by(() => {
 		// override applies when defined (not undefined). but CAN be defined AND set to null (no sorting, but overrides default sorting), so we only use it if set to anything other than undefined

@@ -110,7 +110,7 @@
 						{@html rendered.image}
 					</div>
 
-					{#each boxes as box}
+					{#each boxes as box, i (i)}
 						<div
 							class="box"
 							style:clip-path={`xywh(${box.x * 100}% 0% ${box.width * 100}% 100%)`}

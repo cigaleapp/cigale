@@ -18,12 +18,10 @@
 	import { overrideStyle } from '#lib/utils.js';
 
 	import { zoom } from './+page.svelte';
-	import { fittedImageRect } from './DraggableBoundingBox.svelte.js';
 	import { playhead } from './playhead.svelte.js';
 	import Ruler from './Ruler.svelte';
 	import Spectrogram from './Spectrogram.svelte';
 	import Waveform from './Waveform.svelte';
-	import ZoomableMarks from './ZoomableMarks.svelte';
 
 	interface Props {
 		selectedBox: SelectedBox;

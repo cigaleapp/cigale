@@ -18,7 +18,7 @@
 		/** Bind to it */
 		loading?: boolean;
 		/** Optional playhead instance. Update its .position alongside the audio player */
-		playhead?: { bindPlayer: (element: HTMLAudioElement) => void; position: number };
+		playhead?: { bindPlayer: (_element: HTMLAudioElement) => void; position: number };
 		/** Only play a certain part of the audio. 0-1 coordinates. Only x (start) and w (duration) area used */
 		box?: CenteredBoundingBox;
 		/**

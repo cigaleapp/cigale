@@ -2,14 +2,10 @@
 	import type { Props as CardMediaProps } from './CardMedia.svelte';
 	import type * as DB from '#lib/database.js';
 
-	import { paletteSVGFilter, spectrogramBoundingBoxDomains } from '#lib/audio/spectrogram.js';
-	import { coordsFitter } from '#lib/boundingboxes.js';
 	import CardMedia from '#lib/CardMedia.svelte';
 	import { tables } from '#lib/idb.svelte.js';
 	import { isDebugMode } from '#lib/settings.svelte.js';
 	import { uiState } from '#lib/uistate.svelte.js';
-	import { switchValue } from '#lib/utils.js';
-	import { getTheme } from '#routes/+layout.svelte';
 
 	interface Props extends CardMediaProps {
 		sound: DB.Sound;
@@ -32,7 +28,6 @@
 	const audiofile = $derived(tables.AudioFile.getFromState(sound.fileId));
 
 	const box = $derived(uiState.cropMetadataValueOf(sound));
-	const theme = getTheme();
 </script>
 
 <CardMedia

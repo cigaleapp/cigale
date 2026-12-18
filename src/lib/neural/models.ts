@@ -316,6 +316,8 @@ async function downloadModel(
 						.then((buffer) => new Uint8Array(buffer));
 				}
 			}
+
+			break;
 		}
 
 		case 'disabled': {

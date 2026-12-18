@@ -72,7 +72,7 @@
 								setFocusedImage(null);
 								switchTool('Main');
 							} else {
-								setFocusedImage(image.id);
+								setFocusedImage(media.id);
 								switchTool('Glisser-recadrer');
 							}
 						}}
@@ -82,7 +82,7 @@
 								? audiofile.spectrogram.imageDimensions
 								: firstImage.dimensions}
 							box={toTopLeftCoords(box)}
-							src={uiState.getPreviewURL(image.fileId)}
+							src={uiState.getPreviewURL(media.fileId)}
 						/>
 					</button>
 

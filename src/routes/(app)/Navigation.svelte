@@ -29,7 +29,7 @@
 	import { isDebugMode } from '#lib/settings.svelte.js';
 	import { tooltip } from '#lib/tooltips.js';
 	import { uiState } from '#lib/uistate.svelte.js';
-	import { clamp, switchConditions, switchValue } from '#lib/utils.js';
+	import { clamp, switchValue } from '#lib/utils.js';
 
 	import DeploymentDetails from './DeploymentDetails.svelte';
 	import ModalSubmitIssue from './ModalSubmitIssue.svelte';

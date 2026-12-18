@@ -4,7 +4,7 @@
 	interface Props {
 		domain: readonly [number, number];
 		horizontal?: boolean;
-		label?: (value: number) => string;
+		label?: (_value: number) => string;
 		/** In tick-per-px */
 		tickDensity?: number;
 		/** In label-per-tick */
@@ -45,7 +45,7 @@
 <div class="rule" class:horizontal bind:clientHeight={height} bind:clientWidth={width}>
 	<!-- <div class="unit">{unit}</div> -->
 
-	{#each ticks as value, i}
+	{#each ticks as value, i (value)}
 		{const first = i === 0}
 		{const last = $derived(i === ticks.length - 1)}
 
@@ -56,7 +56,7 @@
 		</div>
 
 		{#if !last}
-			{#each range(subtickDensity) as j}
+			{#each range(subtickDensity) as j (j)}
 				<div class="mark sub" style:--position={tickPosition(i, j + 1)}></div>
 			{/each}
 		{/if}

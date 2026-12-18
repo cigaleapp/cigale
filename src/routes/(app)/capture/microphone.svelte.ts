@@ -62,11 +62,13 @@ export async function record(
 	const notifyCallbacks = async (value: string | undefined) =>
 		await Promise.all(microphone.listeners.onsaved.map(async (cb) => cb(value)));
 
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity
 	const startedAt = new Date();
 
 	return {
 		startedAt,
 		durationMs() {
+			// eslint-disable-next-line svelte/prefer-svelte-reactivity
 			return differenceInMilliseconds(new Date(), startedAt);
 		},
 		async finish() {
