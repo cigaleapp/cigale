@@ -126,6 +126,9 @@ jobs:
             key+="$url;"
           done
 
+          # Cache keys are limited to 512 characters, so hash the concatenation
+          key="predownloaded-models:$(printf '%s' "$key" | sha256sum | cut -d' ' -f1)"
+
           echo "Computed cache key: $key"
 
           echo "key=predownloaded-models:$key" >> $GITHUB_OUTPUT
