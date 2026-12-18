@@ -374,8 +374,9 @@
 	}
 
 	.inner {
+		--card-content-height: calc(var(--card-height) - 50px);
 		display: grid;
-		grid-template-rows: calc(var(--card-height) - 50px) 1fr;
+		grid-template-rows: var(--card-content-height) 1fr;
 		grid-template-columns: 100%;
 		width: 100%;
 		height: 100%;
@@ -406,26 +407,22 @@
 		font-size: 1.2rem;
 	}
 
-	.boundingboxes-wrapper {
-		position: relative;
+	.duration-overlay {
+		position: absolute;
+		bottom: calc(100% - var(--card-content-height));
+		right: 0;
+		background: rgb(from var(--card-bg) r g b / 0.5);
+		padding: 0.5em;
+		color: var(--fg-neutral);
+		z-index: 2;
 
-		.duration-overlay {
-			position: absolute;
-			bottom: 0;
-			right: 0;
-			background: rgb(from var(--card-bg) r g b / 0.5);
-			padding: 0.5em;
-			color: var(--fg-neutral);
-			z-index: 2;
+		display: flex;
+		align-items: center;
+		gap: 0.5em;
+		font-size: 0.8em;
 
-			display: flex;
-			align-items: center;
-			gap: 0.5em;
-			font-size: 0.8em;
-
-			code {
-				font-size: 0.9em;
-			}
+		code {
+			font-size: 0.9em;
 		}
 	}
 
