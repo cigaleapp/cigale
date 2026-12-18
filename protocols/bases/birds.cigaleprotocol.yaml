@@ -45,7 +45,7 @@ metadata:
       neural:
         - name: BirdNet+ 3 f16
           # needs cors proxy for now (esp. for the classmapping), see https://github.com/zenodo/zenodo/issues/2593
-          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET+_V3.0-preview3.1_Global_11K_FP16.onnx?download=1
+          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET%2B_V3.0-preview3.1_Global_11K_FP16.onnx?download=1
           webgpu: only
 
           input: &input
@@ -65,7 +65,7 @@ metadata:
           # done very separately (classmapping is installed at model loading time, and options generation relies
           # on protocols-server + the user updating the protocol)
           classmapping: &classmapping
-            at: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET+_V3.0_Global_12K_Labels.csv?download=1
+            at: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET%2B_V3.0_Global_12K_Labels.csv?download=1
             format: csv-commas
             ref: extraKeys
             postprocess: |
@@ -75,14 +75,14 @@ metadata:
               }
 
         - name: BirdNet+ 3 f16(p)
-          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET+_V3.0_Global_12K_FP16_pruned.onnx?download=1
+          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET%2B_V3.0_Global_12K_FP16_pruned.onnx?download=1
           webgpu: only
           input: *input
           classmapping: *classmapping
           output: *output
 
         - name: BirdNet+ 3 f32
-          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET+_V3.0_Global_12K_FP32.onnx?download=1
+          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET%2B_V3.0_Global_12K_FP32.onnx?download=1
           webgpu: ok
           requirements:
             ram: 4 GB
@@ -100,7 +100,7 @@ metadata:
     infer:
       neural:
         - name: BirdNet+ 3 f16
-          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET+_V3.0-preview3.1_Global_11K_FP16.onnx?download=1
+          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET%2B_V3.0-preview3.1_Global_11K_FP16.onnx?download=1
           webgpu: only
 
           input: &input
@@ -117,13 +117,13 @@ metadata:
             select: neurons[score >= 0.25].key[] ?? []
 
         - name: BirdNet+ 3 f16(p)
-          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET+_V3.0_Global_12K_FP16_pruned.onnx?download=1
+          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET%2B_V3.0_Global_12K_FP16_pruned.onnx?download=1
           webgpu: only
           input: *input
           output: *output
 
         - name: BirdNet+ 3 f32
-          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET+_V3.0_Global_12K_FP32.onnx?download=1
+          model: https://cigale-cors-proxy-biodimedia-data-terra.ai.meso.umontpellier.fr/zenodo.org/records/24362980/files/BirdNET%2B_V3.0_Global_12K_FP32.onnx?download=1
           webgpu: ok
           requirements:
             ram: 4 GB
