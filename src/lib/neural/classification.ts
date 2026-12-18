@@ -6,7 +6,7 @@ import type { Tuple } from '#lib/utils.js';
 import * as ort from 'onnxruntime-web';
 
 import { ModelInputAudio, ModelOutputClassification } from '#lib/schemas/neural.js';
-import { avg, compareBy, range, zip } from '#lib/utils.js';
+import { avg, compareBy, zip } from '#lib/utils.js';
 
 import { loadAudioFileToTensors } from './audio.js';
 import { loadImagesToTensor } from './images.js';
