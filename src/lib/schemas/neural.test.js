@@ -7,7 +7,8 @@ describe('ModelInputAudio', () => {
 		const input = ModelInputAudio.assert({
 			type: 'audio',
 			samplerate: '44.1kHz',
-			batched: false,
+			duration: '3s',
+			batched: true,
 			channels: 'mono',
 			precision: 'float32',
 			normalized: true,
@@ -20,9 +21,10 @@ describe('ModelInputAudio', () => {
 		const input = ModelInputAudio.assert({
 			type: 'audio',
 			samplerate: '16000Hz',
+			duration: '3s',
 			batched: true,
 			channels: 'mono',
-			precision: 'float16',
+			precision: 'float32',
 			normalized: false,
 		});
 
@@ -90,7 +92,8 @@ describe('ModelInput', () => {
 		const input = ModelInput.assert({
 			type: 'audio',
 			samplerate: '44.1kHz',
-			batched: false,
+			duration: '3s',
+			batched: true,
 			channels: 'mono',
 			precision: 'float32',
 			normalized: true,

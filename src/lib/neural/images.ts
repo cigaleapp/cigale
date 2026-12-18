@@ -1,5 +1,6 @@
 import type { DecodeJpegOptions } from '@jimp/js-jpeg';
 import type { CenteredBoundingBox } from '#lib/boundingboxes.ts';
+import type { Tuple } from '#lib/utils.ts';
 
 import { Jimp } from 'jimp';
 import * as ort from 'onnxruntime-web';
@@ -20,33 +21,18 @@ export const imageLimits = {
 	maxResolutionInMP: 100,
 } as const satisfies DecodeJpegOptions;
 
-export async function preprocessTensor<T extends 'float32' | 'int32'>(
-	tensor: ort.TypedTensor<T>,
+export async function preprocessTensor(
+	tensor: ort.TypedTensor<'float32'>,
 	settings: {
 		width: number;
 		height: number;
 		pixelValues: '0-1' | '0-255';
-		mean: number[] | undefined;
-		stddev: number[] | undefined;
+		mean: Tuple<number, 3> | undefined;
+		stddev: Tuple<number, 3> | undefined;
 		abortSignal?: AbortSignal | undefined;
 	}
-): Promise<ort.TypedTensor<T>> {
-	const { width, height, pixelValues, mean, stddev, abortSignal } = settings;
-	let c = tensor;
-
-	if (mean && stddev) {
-		// c = await normalizeTensor(c, mean, stddev, !normalized, abortSignal);
-		c = await normalizeTensor(c, {
-			mean,
-			stddev: stddev,
-			abortSignal,
-			pixelValues,
-		});
-	}
-
-	c = await resizeTensor(c, width, height, abortSignal);
-
-	return c;
+): Promise<ort.TypedTensor<'float32'>> {
+	return normalizeTensor(tensor, settings).then((tensor) => resizeTensor(tensor, settings));
 }
 
 /**
@@ -103,15 +89,15 @@ export async function loadImagesToTensor(
 
 		const imageBufferData = imageTensor.bitmap.data;
 
-		const [redArray, greenArray, blueArray] = [[], [], []];
+		const [reds, greens, blues] = [[], [], []] as Tuple<number[], 3>;
 		for (let i = 0; i < imageBufferData.length; i += 4) {
 			abortSignal?.throwIfAborted();
-			redArray.push(imageBufferData[i]);
-			greenArray.push(imageBufferData[i + 1]);
-			blueArray.push(imageBufferData[i + 2]);
+			reds.push(imageBufferData[i]);
+			greens.push(imageBufferData[i + 1]);
+			blues.push(imageBufferData[i + 2]);
 		}
 
-		const transposedData = redArray.concat(greenArray).concat(blueArray);
+		const transposedData = reds.concat(greens).concat(blues);
 		const l = transposedData.length;
 
 		for (let i = 0; i < l; i++) {
@@ -131,8 +117,8 @@ export async function loadImagesToTensor(
 	return tensor;
 }
 
-async function normalizeTensor<T extends 'float32' | 'int32'>(
-	tensor: ort.TypedTensor<T>,
+async function normalizeTensor(
+	tensor: ort.TypedTensor<'float32'>,
 	{
 		mean,
 		stddev,
@@ -140,15 +126,23 @@ async function normalizeTensor<T extends 'float32' | 'int32'>(
 		abortSignal,
 	}: {
 		/** Unshift by this mean (RGB values) */
-		mean: number[];
+		mean: Tuple<number, 3> | undefined;
 		/** Divide by this std deviation (RGB values) */
-		stddev: number[];
+		stddev: Tuple<number, 3> | undefined;
 		/** Scale back to 255 or not */
 		pixelValues: '0-1' | '0-255';
 		abortSignal?: AbortSignal | undefined;
 	}
-): Promise<ort.TypedTensor<T>> {
+): Promise<ort.TypedTensor<'float32'>> {
 	abortSignal?.throwIfAborted();
+
+	if (!mean && !stddev) {
+		return tensor;
+	}
+
+	mean ??= [0, 0, 0];
+	stddev ??= [1, 1, 1];
+
 	const data = await tensor.getData();
 	const [width, height, channels] = tensor.dims;
 
@@ -159,11 +153,9 @@ async function normalizeTensor<T extends 'float32' | 'int32'>(
 				i++;
 				abortSignal?.throwIfAborted();
 
-				// @ts-expect-error
 				data[i] = (data[i] - mean[c]) / stddev[c];
 
 				if (pixelValues === '0-255') {
-					// @ts-expect-error
 					data[i] = Math.min(data[i] * 255, 255);
 				}
 			}
@@ -177,41 +169,41 @@ async function normalizeTensor<T extends 'float32' | 'int32'>(
 	return newTensor;
 }
 
-async function resizeTensor<T extends 'float32' | 'int32'>(
-	tensor: ort.TypedTensor<T>,
-	targetWidth: number,
-	targetHeight: number,
-	abortSignal?: AbortSignal
-): Promise<ort.TypedTensor<T>> {
+async function resizeTensor(
+	tensor: ort.TypedTensor<'float32'>,
+	{
+		width,
+		height,
+		abortSignal,
+	}: { width: number; height: number; abortSignal?: undefined | AbortSignal }
+): Promise<ort.TypedTensor<'float32'>> {
 	// resize using nearest neighbor interpolation
 	abortSignal?.throwIfAborted();
 	const data = await tensor.getData();
 	const dims = tensor.dims;
 
-	const resizedData = new Float32Array(targetWidth * targetHeight * 3);
-	const resizedDims = [1, 3, targetWidth, targetHeight];
+	const resizedData = new Float32Array(width * height * 3);
+	const resizedDims = [1, 3, width, height];
 
-	const widthRatio = dims[3] / targetWidth;
-	const heightRatio = dims[2] / targetHeight;
+	const widthRatio = dims[3] / width;
+	const heightRatio = dims[2] / height;
 
-	for (let x = 0; x < targetWidth; x++) {
-		for (let y = 0; y < targetHeight; y++) {
+	for (let x = 0; x < width; x++) {
+		for (let y = 0; y < height; y++) {
 			for (let c = 0; c < 3; c++) {
 				abortSignal?.throwIfAborted();
 
-				const i = c * targetHeight * targetWidth + y * targetWidth + x;
+				const i = c * height * width + y * width + x;
 
 				const j =
 					c * dims[2] * dims[3] +
 					Math.floor(y * heightRatio) * dims[3] +
 					Math.floor(x * widthRatio);
-				// @ts-expect-error
 				resizedData[i] = data[j];
 			}
 		}
 	}
 
 	abortSignal?.throwIfAborted();
-	const resizedTensor = new ort.Tensor(tensor.type, resizedData, resizedDims);
-	return resizedTensor;
+	return new ort.Tensor(tensor.type, resizedData, resizedDims);
 }

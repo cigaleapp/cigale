@@ -1834,3 +1834,13 @@ export function isArrayOf<I extends unknown[], T extends I[number]>(
 ): subject is T[] {
 	return subject.every(item);
 }
+
+export type Tuple<T, Size extends 1 | 2 | 3 | 4> = Size extends 1
+	? [T]
+	: Size extends 2
+		? [T, T]
+		: Size extends 3
+			? [T, T, T]
+			: Size extends 4
+				? [T, T, T, T]
+				: never;

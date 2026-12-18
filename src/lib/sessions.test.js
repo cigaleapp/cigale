@@ -162,13 +162,13 @@ describe('deleteSession', () => {
 			    "id": "com.example.test.protocol",
 			    "imports": [],
 			    "learnMore": "https://example.com",
+			    "manifest": "v0.0",
 			    "media": {
 			      "types": [
 			        "image",
 			        "audio",
 			      ],
 			    },
-			    "manifest": "v0.0",
 			    "metadata": [
 			      "com.example.test.protocol__date",
 			      "com.example.test.protocol__location",

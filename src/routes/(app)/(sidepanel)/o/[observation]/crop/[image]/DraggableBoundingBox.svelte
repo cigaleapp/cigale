@@ -4,12 +4,12 @@
 	import { watch } from 'runed';
 	import { tick } from 'svelte';
 
+	import { page } from '$app/state';
 	import { coordsScaler, withinBoundingBox } from '#lib/boundingboxes.js';
 	import { imageIdToFileId } from '#lib/images.js';
 	import { isDebugMode } from '#lib/settings.svelte.js';
 	import { Fingers } from '#lib/touch/fingers.svelte.js';
 	import { mapValues } from '#lib/utils.js';
-	import { page } from '$app/state';
 
 	import { fittedImageRect, NewBoundingBox } from './DraggableBoundingBox.svelte.js';
 
@@ -28,7 +28,7 @@
 		// eslint-disable-next-line no-unused-vars
 		oncreate: (box: Rect) => Promise<string | null> | string | null;
 		transformable: boolean;
-		cursor?: string;
+		cursor?: string | undefined;
 		createMode: 'clickanddrag' | '2point' | '4point' | 'off';
 		movable: boolean;
 		disabled?: boolean;

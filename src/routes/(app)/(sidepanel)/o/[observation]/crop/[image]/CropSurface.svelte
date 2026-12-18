@@ -168,7 +168,7 @@
 			imageFileID={fileId}
 			boundingBoxes={mapValues(
 				hidingAll
-					? []
+					? {}
 					: focusedImageId && focusedImageId in boundingBoxes
 						? pick(boundingBoxes, focusedImageId)
 						: boundingBoxes,

@@ -75,10 +75,7 @@ export function dimensionsOfDomain(domain: CoordinatesDomain): { width: number; 
  * from the first domain into the second.
  * Pass "null" instead to mean the normalized domain ([0, 1] on both axes)
  */
-function coordsDomainTransposer(
-	from: CoordinatesDomain | null,
-	to: CoordinatesDomain | null
-) {
+function coordsDomainTransposer(from: CoordinatesDomain | null, to: CoordinatesDomain | null) {
 	from ??= NORMALIZED_DOMAIN;
 	to ??= NORMALIZED_DOMAIN;
 
@@ -176,17 +173,7 @@ export const toRelativeCoords = (input: undefined | { width: number; height: num
 	});
 };
 
-export function toCenteredCoords({
-	x,
-	y,
-	width,
-	height,
-}: {
-	x: number;
-	y: number;
-	width: number;
-	height: number;
-}) {
+export function toCenteredCoords({ x, y, width, height }: TopLeftBoundingBox) {
 	return {
 		x: x + width / 2,
 		y: y + height / 2,
@@ -207,7 +194,7 @@ if (import.meta.vitest) {
 	});
 }
 
-export function toTopLeftCoords({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+export function toTopLeftCoords({ x, y, w, h }: CenteredBoundingBox) {
 	return {
 		x: Math.max(x - w / 2, 0),
 		y: Math.max(y - h / 2, 0),
@@ -262,7 +249,7 @@ if (import.meta.vitest) {
 }
 
 export function withinBoundingBox(
-	boundingBox: { x: number; y: number; width: number; height: number },
+	boundingBox: TopLeftBoundingBox,
 	{ x, y }: { x: number; y: number }
 ) {
 	if (!boundingBoxIsNonZero(boundingBox)) return false;

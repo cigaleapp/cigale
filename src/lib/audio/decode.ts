@@ -15,7 +15,7 @@ export async function decodeToMono(
 	}: {
 		/** Sample rate of the given audio file. In Hz */
 		sampleRate?: number;
-	}
+	} = {}
 ): Promise<DecodedAudioMono> {
 	// 1 channel, 1 frame is a dummy; we only use it for decodeAudioData
 	const ctx = new OfflineAudioContext(1, 1, sampleRate);

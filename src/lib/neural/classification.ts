@@ -1,6 +1,7 @@
 import type * as DB from '#lib/database.js';
 import type { RuntimeValue } from '#lib/schemas/metadata.js';
 import type { ModelInputImage } from '#lib/schemas/neural.js';
+import type { Tuple } from '#lib/utils.js';
 
 import * as ort from 'onnxruntime-web';
 
@@ -12,8 +13,8 @@ import { loadImagesToTensor, preprocessTensor } from './images.js';
 import { runModel } from './models.js';
 
 // TODO(#2349): dont hardcode
-const STD = [0.229, 0.224, 0.225]; // valeurs de normalisation pour la classification
-const MEAN = [0.485, 0.456, 0.406]; // valeurs de normalisation pour la classification
+const STD: Tuple<number, 3> = [0.229, 0.224, 0.225]; // valeurs de normalisation pour la classification
+const MEAN: Tuple<number, 3> = [0.485, 0.456, 0.406]; // valeurs de normalisation pour la classification
 
 export type ScoredClass = { key: string; score: number };
 

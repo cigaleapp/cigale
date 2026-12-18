@@ -561,6 +561,7 @@ describe('derived state from tables', () => {
 			state._currentSessionId = 'session-1';
 			expect(state.selectedClassificationModels['com.example.proto__species']).toStrictEqual({
 				kind: 'protocol',
+				metadataId: 'com.example.proto__species',
 				i: 0,
 			});
 		})();
@@ -687,7 +688,11 @@ describe('derived state from tables', () => {
 			_tablesState.Metadata = [speciesMetadata, cropMetadata];
 			const state = new UIState();
 			state._currentSessionId = 'session-1';
-			expect(state.selectedCropModel).toStrictEqual({ kind: 'protocol', i: 0 });
+			expect(state.selectedCropModel).toStrictEqual({
+				kind: 'protocol',
+				metadataId: 'com.example.proto__crop',
+				i: 0,
+			});
 		})();
 	});
 
