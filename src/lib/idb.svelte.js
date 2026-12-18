@@ -17,7 +17,7 @@ export const previewingPrNumber =
 	import.meta.env.previewingPrNumber === 'null' ? null : import.meta.env.previewingPrNumber;
 
 export const databaseName = previewingPrNumber ? `previews/pr-${previewingPrNumber}` : 'database';
-export const databaseRevision = 22;
+export const databaseRevision = 23;
 
 const profile = profiler('Database');
 
@@ -703,6 +703,10 @@ export async function openDatabase() {
 
 						return metadata;
 					});
+				}
+
+				if (oldVersion < 23) {
+					await rebuildIndexes('MetadataOption')
 				}
 			}
 
