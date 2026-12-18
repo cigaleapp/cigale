@@ -7,6 +7,7 @@ import * as db from '#lib/idb.svelte.js';
 import { tables } from '#lib/idb.svelte.js';
 import { errorMessageImageTooLarge, imageId } from '#lib/images.js';
 import { serializeMetadataValues } from '#lib/metadata/index.js';
+import { modelSettings } from '#lib/neural/models.js';
 import { toasts } from '#lib/toasts.svelte.js';
 import { uiState } from '#lib/uistate.svelte.js';
 import { switchValue } from '#lib/utils.js';
@@ -22,6 +23,17 @@ export async function inferBoundingBoxes(
 	}
 
 	const kind = Boolean(await tables.AudioFile.get(fileId)) ? 'audio' : 'image';
+
+	// Get what type of media the model accepts
+	const settings = await modelSettings(db.databaseHandle(), uiState.selectedCropModel);
+	const modelInputType = settings?.input.type ?? 'image';
+
+	if (modelInputType !== kind) {
+		console.warn(
+			`Not classifying ${fileId} with model ${settings?.name} since it takes ${modelInputType} media, not ${kind}`
+		);
+		return;
+	}
 
 	const [subjectTable, fileTable] = switchValue(kind, {
 		audio: [tables.Sound, 'AudioFile'],

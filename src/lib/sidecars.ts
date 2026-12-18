@@ -57,7 +57,7 @@ export async function processSidecars({
 		filepath: string;
 	};
 
-	const extractionPlan: ExtractionPlanItem<MetadataType>[] = [];
+	const extractionPlan: Array<{ [T in MetadataType]: ExtractionPlanItem<T> }[MetadataType]> = [];
 
 	const metadataOfProtocol = await Promise.all(
 		protocol.metadata.map(async (id) => db.get('Metadata', id))
@@ -155,7 +155,7 @@ export async function processSidecars({
 
 		if (item.type === 'file') {
 			const file = await item.query.evaluate(json, context).catch((e) => {
-				errors.push({ metadataId: item.metadataId, error: e, data: json, context });
+				errors.push({ metadataId: item.metadataId, filename: sidecar.name, error: e, data: json, context });
 			});
 
 			if (!file) continue;

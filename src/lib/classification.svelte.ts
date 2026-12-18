@@ -62,6 +62,17 @@ export async function classifyMedia(
 			selector
 		);
 
+		// Get what type of media the model accepts
+		const settings = await modelSettings(databaseHandle(), selector);
+		const modelInputType = settings?.input.type ?? 'image';
+
+		if (modelInputType !== kind) {
+			console.warn(
+				`Not classifying ${subjectId} with model ${settings?.name} since it takes ${modelInputType} media, not ${kind}`
+			);
+			continue;
+		}
+
 		const { cancel, request: done } = swarpc.classify.cancelable({
 			kind,
 			subjectId,
