@@ -594,6 +594,25 @@ export async function openDatabase() {
 				}
 			};
 
+			/**
+			 * @param {keyof typeof Tables} tableName
+			 */
+			const createMissingIndexes = async (tableName) => {
+				const schema = Tables[tableName];
+				if (!schema.meta.table) return;
+				const store = tx.objectStore(tableName);
+
+				// Recreate indexes
+				for (const index of schema.meta.table.indexes.slice(1)) {
+					const multiEntry = index.endsWith('[]');
+					const indexName = multiEntry ? index.slice(0, -2) : index;
+
+					if (store.indexNames.contains(indexName)) continue;
+
+					store.createIndex(indexName, indexName, { multiEntry });
+				}
+			};
+
 			if (oldVersion > 0) {
 				// No clean migration path for 1 -> 2, just drop everything
 				if (oldVersion < 2) {
@@ -712,6 +731,7 @@ export async function openDatabase() {
 
 			for (const [tableName, schema] of tablesByName) {
 				await createTable(tableName, schema);
+				await createMissingIndexes(tableName);
 			}
 		},
 	});
