@@ -146,6 +146,26 @@ export class Zoom {
 			return;
 		}
 
+		this.scale = scale;
+
+		if (!this.zoomlock) {
+			// The element is positioned with the `scale` & `translate` CSS properties,
+			// so the translation is in screen pixels
+			const dx =
+				direction *
+				speed *
+				(element.offsetWidth - ((center.clientX - bounds.x) / scale) * 2);
+
+			const dy =
+				direction *
+				speed *
+				(element.offsetHeight - ((center.clientY - bounds.y) / scale) * 2);
+
+			this.origin.x += dx;
+			this.origin.y += dy;
+			return;
+		}
+
 		// Transform-origin of the element in its own (untransformed) pixels
 		const [originX, originY] = getComputedStyle(element)
 			.transformOrigin.split(' ')
@@ -160,7 +180,6 @@ export class Zoom {
 
 		const k = 1 / scale - 1 / previous;
 
-		this.scale = scale;
 		if (this.zoomlock !== 'x') this.origin.x += (center.clientX - anchorX) * k;
 		if (this.zoomlock !== 'y') this.origin.y += (center.clientY - anchorY) * k;
 	}
@@ -183,6 +202,12 @@ export class Zoom {
 	 */
 	pan(to: ClientPoint) {
 		if (!this.panning) return;
+
+		if (!this.zoomlock) {
+			this.origin.x = this.panStart.zoomOrigin.x + (to.clientX - this.panStart.x);
+			this.origin.y = this.panStart.zoomOrigin.y + (to.clientY - this.panStart.y);
+			return;
+		}
 
 		if (this.zoomlock !== 'x') {
 			this.origin.x = this.panStart.zoomOrigin.x + (to.clientX - this.panStart.x) / this.scale;
