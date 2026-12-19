@@ -132,6 +132,7 @@ describe('deleteSession', () => {
 			sessionId: 'session1',
 			label: 'Observation 1',
 			images: [imgid('image1')],
+			sounds: [],
 			addedAt: '2025-12-09T11:57:15.440Z',
 			metadataOverrides: {},
 		});
@@ -141,6 +142,7 @@ describe('deleteSession', () => {
 			sessionId: 'session2',
 			label: 'Observation 2',
 			images: [imgid('image3')],
+			sounds: [],
 			addedAt: '2025-12-09T11:57:15.440Z',
 			metadataOverrides: {},
 		});

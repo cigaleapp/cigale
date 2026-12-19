@@ -8,14 +8,31 @@ import {
 	NeuralEnumInference,
 } from '../src/lib/schemas/neural.js';
 import { assert, expect, test } from './fixtures.js';
-import { chooseInDropdown, clickInDropdown, mockUrl } from './utils/core.js';
+import { chooseInDropdown, clickInDropdown, mockUrl, pickFiles } from './utils/core.js';
 import { goHome } from './utils/navigation.js';
 import { importPhotos } from './utils/photos.js';
 import { importProtocol } from './utils/protocols.js';
 import { chooseFirstSession, newSession } from './utils/sessions.js';
 
-type ModelConfigEnum = Omit<(typeof NeuralEnumInference)['inferIn'], 'model'> & { model: number[] };
-type ModelConfigBox = Omit<(typeof NeuralBoundingBoxInference)['inferIn'], 'model'> & {
+type ModelConfigEnum = Omit<
+	Extract<
+		(typeof NeuralEnumInference)['inferIn'],
+		{
+			input: { type?: 'image' };
+		}
+	>,
+	'model'
+> & { model: number[] };
+
+type ModelConfigBox = Omit<
+	Extract<
+		(typeof NeuralBoundingBoxInference)['inferIn'],
+		{
+			input: { type?: 'image' };
+		}
+	>,
+	'model'
+> & {
 	model: number[];
 };
 
@@ -252,7 +269,7 @@ async function addCustomNeuralNetwork({
 	app: AppFixture;
 	onnxmodels: ONNXModelsFixture;
 	context: BrowserContext;
-} & Extract<ModelConfig, { input: { type?: 'image' } }>) {
+} & ModelConfig) {
 	const modal = app.modals.byTitle('Ajouter un réseau neuronal');
 
 	const expectSelectedTab = async (name: string) =>
@@ -265,18 +282,9 @@ async function addCustomNeuralNetwork({
 
 		await modal.getByRole('tab', { name: 'Fichier .onnx' }).click();
 
-		const filechooser = page.waitForEvent('filechooser');
-
-		await modal.getByRole('button', { name: 'Ajouter un fichier .onnx' }).click();
-
-		await filechooser.then((chooser) =>
-			chooser.setFiles([
-				{
-					name: 'test.onnx',
-					mimeType: 'application/octet-stream',
-					buffer: Buffer.from(bytes),
-				},
-			])
+		await pickFiles(
+			modal.getByRole('button', { name: 'Ajouter un fichier .onnx' }),
+			new File([bytes], 'test.onnx')
 		);
 
 		await expect(modal.getByRole('textbox', { name: 'Nom du modèle' })).toHaveValue(

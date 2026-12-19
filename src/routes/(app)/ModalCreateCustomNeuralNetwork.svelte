@@ -13,6 +13,7 @@
 	import ButtonPrimary from '#lib/ButtonPrimary.svelte';
 	import ButtonSecondary from '#lib/ButtonSecondary.svelte';
 	import { Schemas } from '#lib/database.js';
+	import DebugOnly from '#lib/DebugOnly.svelte';
 	import Field from '#lib/Field.svelte';
 	import FieldURL from '#lib/FieldURL.svelte';
 	import { promptForFiles } from '#lib/files.js';
@@ -27,21 +28,24 @@
 	import OverflowableText from '#lib/OverflowableText.svelte';
 	import SegmentedGroup from '#lib/SegmentedGroup.svelte';
 	import { createBytes } from '#lib/storage/utils.js';
-	import Switch from '#lib/Switch.svelte';
 	import { toasts } from '#lib/toasts.svelte.js';
 	import { tooltip } from '#lib/tooltips.js';
 	import { entries, keys, switchValue } from '#lib/utils.js';
 
-	type Network = (typeof Schemas.CustomNeuralNetwork)['inferIn'];
+	type Network = Extract<
+		(typeof Schemas.CustomNeuralNetwork)['inferIn'],
+		{ input: { type?: 'image' } }
+	>;
+
 	type RemoteNetwork = Network & { source: 'remote' };
-	type ClassifyNetwork = Network & { purpose: 'classify' };
-	type DetectNetwork = Network & { purpose: 'detect' };
+	type ClassifyNetwork = Network & { purpose: 'classification' };
+	type DetectNetwork = Network & { purpose: 'detection' };
 
 	const DETECTION_OUTPUT_SHAPE_PRESETS = {
 		yolo11: ['cx', 'cy', 'w', 'h', 'score', '_'],
 	} as const;
 
-	const DEFAULT_DATA: Omit<(typeof Schemas.CustomNeuralNetwork)['inferIn'], 'id'> = {
+	const DEFAULT_DATA: Network = {
 		purpose: 'classification',
 		filename: '',
 		name: '',
@@ -135,6 +139,7 @@
 	$effect(() => {
 		if (!session) {
 			data.input = {
+				type: 'image',
 				disposition: '1CHW',
 				height: 0,
 				width: 0,
@@ -259,7 +264,23 @@
 					}}
 				/>
 			</Field>
-			<Switch bind:value={data.webgpuReady} label="Autoriser l'inférence via WebGPU" />
+			<Field label="WebGPU">
+				<SegmentedGroup
+					disabled={analyzingModel}
+					options={['unsupported', 'ok', 'only'] as const}
+					bind:current={data.webgpu}
+				>
+					{#snippet option_unsupported()}
+						Non supporté
+					{/snippet}
+					{#snippet option_ok()}
+						Supporté
+					{/snippet}
+					{#snippet option_only()}
+						Seulement
+					{/snippet}
+				</SegmentedGroup>
+			</Field>
 		</section>
 
 		<section class="preview">
@@ -408,10 +429,10 @@
 					options={['classification', 'detection'] as const}
 					bind:current={data.purpose}
 				>
-					{#snippet option_classify()}
+					{#snippet option_classification()}
 						Classification
 					{/snippet}
-					{#snippet option_detect()}
+					{#snippet option_detection()}
 						Détection
 					{/snippet}
 				</SegmentedGroup>
@@ -595,6 +616,8 @@
 		</ul>
 	{/if}
 
+	<DebugOnly {data} />
+
 	{#snippet footer({ close })}
 		<ButtonSecondary onclick={close}>Annuler</ButtonSecondary>
 		<ButtonPrimary
@@ -662,7 +685,7 @@
 		height: 100%;
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
-		grid-template-rows: 200px 1fr;
+		grid-template-rows: 250px 1fr;
 
 		gap: 2em;
 

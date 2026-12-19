@@ -93,17 +93,17 @@ describe('Sound', () => {
 });
 
 describe('Observation', () => {
-	test('defaults sounds to an empty array', () => {
-		const observation = Observation.assert({
-			id: 'observation1',
-			sessionId: 'session1',
-			label: 'Observation 1',
-			addedAt: '2025-06-15T10:00:00.000Z',
-			metadataOverrides: {},
-			images: ['img_0'],
-		});
-
-		expect(observation.sounds).toEqual([]);
+	test('requires sounds', () => {
+		expect(() =>
+			Observation.assert({
+				id: 'observation1',
+				sessionId: 'session1',
+				label: 'Observation 1',
+				addedAt: '2025-06-15T10:00:00.000Z',
+				metadataOverrides: {},
+				images: ['img_0'],
+			})
+		).toThrow();
 	});
 
 	test('accepts sounds', () => {

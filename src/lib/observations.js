@@ -426,6 +426,7 @@ if (import.meta.vitest) {
 		it('merges metadata from images and observation overrides', () => {
 			const observation = {
 				images: items.slice(0, 2).map(({ id }) => id),
+				sounds: [],
 				metadataOverrides: {
 					[metadatas.enum.id]: {
 						...items[0].metadata.enum,
