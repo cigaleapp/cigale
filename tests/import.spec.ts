@@ -9,6 +9,7 @@ import {
 	expectZipFiles,
 	exportResults,
 	fixtureExists,
+	goToSessionPage,
 	importPhotos,
 	importResults,
 	loadingText,
