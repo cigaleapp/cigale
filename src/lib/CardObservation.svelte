@@ -1,24 +1,36 @@
-<script>
-	import { toTopLeftCoords } from './BoundingBoxes.svelte.js';
+<script lang="ts">
+	import type { Props as CardMediaProps } from './CardMedia.svelte';
+	import type * as DB from '#lib/database.js';
+
+	import { toTopLeftCoords } from '#lib/boundingboxes.js';
+	import { tables } from '#lib/idb.svelte.js';
+	import { isDebugMode } from '#lib/settings.svelte.js';
+	import { uiState } from '#lib/uistate.svelte.js';
+	import { nonnull } from '#lib/utils.js';
+
 	import CardMedia from './CardMedia.svelte';
-	import { tables } from './idb.svelte.js';
-	import { isDebugMode } from './settings.svelte.js';
-	import { uiState } from './uistate.svelte.js';
-	import { nonnull } from './utils.js';
 
-	/**
-	 * @typedef {object} Props
-	 * @property {import('#lib/database.js').Observation} observation
-	 * @property {import('#lib/database.js').Image[]} images the images of the observation
-	 * @property {boolean} [highlighted] - whether this image is highlighted
-	 */
+	interface Props {
+		observation: DB.Observation;
+		/** The images of the observation */
+		images: DB.Image[];
+		/** The sounds of the observation */
+		sounds: DB.Sound[];
+		/** Whether this image is highlighted */
+		highlighted?: boolean;
+	}
 
-	/** @type { Omit< Partial<import('#lib/CardMedia.svelte').Props>, keyof Props> & Props} */
-	const { observation, images, highlighted = false, ...rest } = $props();
+	const {
+		observation,
+		images,
+		sounds,
+		highlighted = false,
+		...rest
+	}: Omit<Partial<CardMediaProps>, keyof Props> & Props = $props();
 
 	const errorMessages = $derived(
-		images.flatMap(({ metadataErrors, id }) => {
-			const otherError = uiState.erroredImages.get(id);
+		[...images, ...sounds].flatMap(({ metadataErrors, id }) => {
+			const otherError = uiState.erroredMedia.get(id);
 			if (otherError) return [otherError];
 
 			return Object.entries(metadataErrors).flatMap(([metadataId, errors]) => {
@@ -31,8 +43,8 @@
 	);
 
 	const status = $derived.by(() => {
-		if (images.some(({ id }) => uiState.queuedImages.has(id))) return 'queued';
-		if (images.some(({ id }) => uiState.loadingImages.has(id))) return 'loading';
+		if ([...images, ...sounds].some(({ id }) => uiState.queuedImages.has(id))) return 'queued';
+		if ([...images, ...sounds].some(({ id }) => uiState.loadingMedia.has(id))) return 'loading';
 		if (errorMessages.length > 0) return 'errored';
 		return 'ok';
 	});
@@ -46,22 +58,30 @@
 			return `${observation.id} @ ${observation.addedAt.toISOString()} [${observation.sessionId}]`;
 	});
 
-	const previewImage = $derived(images.length > 0 ? images[0] : undefined);
+	const previewImage = $derived(images.at(0) ?? sounds.at(0));
+
+	const audiofile = $derived(
+		previewImage?.fileId ? tables.AudioFile.getFromState(previewImage.fileId) : undefined
+	);
 </script>
 
 <CardMedia
 	id={observation.id}
 	title={observation.label}
 	image={previewImage?.fileId ? uiState.getPreviewURL(previewImage.fileId) : undefined}
-	dimensions={previewImage?.dimensions}
+	{audiofile}
+	dimensions={previewImage?._table === 'Image'
+		? previewImage.dimensions
+		: audiofile?.spectrogram.imageDimensions}
+	type={previewImage?._table === 'Sound' ? 'audio/x-unknown' : 'image/x-unknown'}
 	selected={uiState.selection.includes(observation.id)}
-	stacksize={observation.images.length}
+	stacksize={observation.images.length + observation.sounds.length}
 	boxes="apply-first"
 	{tooltip}
 	{status}
 	{highlighted}
 	{...rest}
-	boundingBoxes={images
+	boundingBoxes={[...images, ...sounds]
 		.map((img) => uiState.cropMetadataValueOf(img)?.value)
 		.filter(nonnull)
 		.map((box) => toTopLeftCoords(box))}

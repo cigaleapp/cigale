@@ -1,7 +1,7 @@
 import { type } from 'arktype';
 import { onDestroy, onMount } from 'svelte';
 
-import { centeredBoundingBox } from './BoundingBoxes.svelte.js';
+import { centeredBoundingBox } from './boundingboxes.js';
 import { defineKeyboardShortcuts } from './keyboard.svelte.js';
 
 const OPERATIONS = {

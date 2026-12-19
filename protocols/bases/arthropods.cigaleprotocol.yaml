@@ -41,6 +41,7 @@ metadata:
       neural:
         - name: ArthroNat+flatbug YOLO11 Nano
           model: https://huggingface.co/edgaremy/arthropod-detector/resolve/main/yolo11n_ArthroNat%2Bflatbug.onnx?download=true
+          webgpu: unsupported
           input:
             height: 640
             width: 640
@@ -50,9 +51,9 @@ metadata:
             normalized: false
             shape: [cx, cy, w, h, score]
             layout: attribute-major
-          webgpuReady: false
         - name: ArthroNat+flatbug YOLO11 Large
           model: https://huggingface.co/edgaremy/arthropod-detector/resolve/main/yolo11l_ArthroNat%2Bflatbug.onnx?download=true
+          webgpu: unsupported
           input:
             height: 640
             width: 640

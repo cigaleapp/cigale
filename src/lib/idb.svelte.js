@@ -10,14 +10,14 @@ import {
 	Tables,
 } from './database.js';
 import { recomputeSearchIndex } from './search.js';
-import { displayKeyRange, profiler, safeJSONStringify } from './utils.js';
+import { displayKeyRange, profiler, safeJSONStringify, transformObject } from './utils.js';
 
 /** @type {number | null} */
 export const previewingPrNumber =
 	import.meta.env.previewingPrNumber === 'null' ? null : import.meta.env.previewingPrNumber;
 
 export const databaseName = previewingPrNumber ? `previews/pr-${previewingPrNumber}` : 'database';
-export const databaseRevision = 23;
+export const databaseRevision = 24;
 
 const profile = profiler('Database');
 
@@ -361,9 +361,22 @@ export async function list(tableName, keyRange = undefined) {
 		// @ts-ignore
 		return await db
 			.getAll(tableName, keyRange)
-			.then((values) => values.map((v) => validator.assert(v)).sort(idComparator))
-			.then((result) => {
-				return result;
+			.then((values) =>
+				values
+					.map((v) => {
+						try {
+							return validator.assert(v);
+						} catch (err) {
+							throw new Error(
+								`Error while validating object ${'id' in v ? v.id : ''} in ${tableName}: ${JSON.stringify(v, null, 2)}`,
+								{ cause: err }
+							);
+						}
+					})
+					.sort(idComparator)
+			)
+			.catch((cause) => {
+				throw new Error(`Error while validating data from table ${tableName}`, { cause });
 			});
 	});
 }
@@ -391,8 +404,11 @@ export async function listByIndex(tableName, indexName, keyRange = undefined) {
 					typeof keyRange === 'string' ? IDBKeyRange.only(keyRange) : keyRange
 				)
 				.then((values) => values.map((v) => validator.assert(v)).sort(idComparator))
-				.then((result) => {
-					return result;
+				.catch((cause) => {
+					throw new Error(
+						`Error while validating data from table ${tableName} in index ${indexName} ${displayKeyRange(keyRange)}`,
+						{ cause }
+					);
 				});
 		}
 	);
@@ -412,7 +428,6 @@ export async function countByIndex(tableName, indexName, keyRange = undefined) {
 		{ Index: indexName, 'Key range': displayKeyRange(keyRange) },
 		async () => {
 			const db = await openDatabase();
-			const validator = Tables[tableName];
 			// @ts-ignore
 			return await db.countFromIndex(
 				tableName,
@@ -726,6 +741,22 @@ export async function openDatabase() {
 
 				if (oldVersion < 23) {
 					await rebuildIndexes('MetadataOption');
+				}
+
+				if (oldVersion < 24) {
+					await rebuildIndexes('Observation');
+					await mutateRows('Session', async (session) => {
+						return {
+							...session,
+							neuralModels: transformObject(session.neuralModels, (key, selector) => {
+								if (selector.type !== 'protocol') {
+									return [key, selector];
+								}
+
+								return [key, { ...selector, metadataId: key }];
+							}),
+						};
+					});
 				}
 			}
 

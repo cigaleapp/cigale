@@ -9,8 +9,13 @@ import { imageFileId } from '#lib/images.js';
 import { binaryStorage } from './index.js';
 import {
 	accessBytes,
+	accessImages,
 	byteSizeOfObject,
 	createBytes,
+	deleteObjectWithBytes,
+	findFreeLocatorForObject,
+	locateFileOfObject,
+	locateImagesOfObject,
 	locatorToPath,
 	resolveObjectWithBytes,
 	storeBytes,
@@ -18,6 +23,7 @@ import {
 
 beforeEach(async () => {
 	nukeDatabase();
+	vi.restoreAllMocks();
 	// FIXME: doesnt work...
 	// resetMockOPFS();
 
@@ -172,6 +178,172 @@ describe('resolveObjectWithBytes', () => {
 			bytes,
 		});
 		expect(spy).toHaveBeenCalledWith({
+			area: 'ImageFile',
+			sessionId: 'tung',
+			name: 'feur.png',
+		});
+	});
+});
+
+describe('locateFileOfObject', () => {
+	test('builds a locator from the object', () => {
+		expect(locateFileOfObject('AudioFile', { filename: 'sound.wav', sessionId: 'tung' })).toEqual({
+			area: 'AudioFile',
+			sessionId: 'tung',
+			name: 'sound.wav',
+		});
+	});
+
+	test('omits the session id when the object has none', () => {
+		expect(locateFileOfObject('AudioFile', { filename: 'sound.wav' })).toEqual({
+			area: 'AudioFile',
+			sessionId: undefined,
+			name: 'sound.wav',
+		});
+	});
+});
+
+describe('locateImagesOfObject', () => {
+	test('builds full and preview spectrogram locators', () => {
+		expect(
+			locateImagesOfObject({
+				area: 'AudioFile',
+				sessionId: 'tung',
+				name: 'sound.wav',
+			})
+		).toEqual({
+			full: {
+				area: '.audio_spectrograms/full',
+				sessionId: 'tung',
+				name: 'sound.png',
+			},
+			preview: {
+				area: '.audio_spectrograms/preview',
+				sessionId: 'tung',
+				name: 'sound.png',
+			},
+		});
+	});
+});
+
+describe('findFreeLocatorForObject', () => {
+	test('delegates to binaryStorage.findFree', async () => {
+		const free = { area: 'AudioFile', sessionId: 'tung', name: 'sound_1.wav' };
+		const spy = vi.spyOn(binaryStorage, 'findFree').mockResolvedValueOnce(free);
+
+		expect(
+			await findFreeLocatorForObject('AudioFile', { filename: 'sound.wav', sessionId: 'tung' })
+		).toBe(free);
+		expect(spy).toHaveBeenCalledWith({
+			area: 'AudioFile',
+			sessionId: 'tung',
+			name: 'sound.wav',
+		});
+	});
+});
+
+describe('accessImages', () => {
+	test('reads the full spectrogram', async () => {
+		const bytes = new Uint8Array([1, 2]).buffer;
+		const spy = vi.spyOn(binaryStorage, 'bytes').mockResolvedValueOnce(bytes);
+
+		expect(
+			await accessImages('AudioFile', { sessionId: 'tung', filename: 'sound.wav' }, 'full')
+		).toBe(bytes);
+		expect(spy).toHaveBeenCalledWith({
+			area: '.audio_spectrograms/full',
+			sessionId: 'tung',
+			name: 'sound.png',
+		});
+	});
+
+	test('reads the preview spectrogram', async () => {
+		const bytes = new Uint8Array([3, 4]).buffer;
+		const spy = vi.spyOn(binaryStorage, 'bytes').mockResolvedValueOnce(bytes);
+
+		expect(
+			await accessImages('AudioFile', { sessionId: 'tung', filename: 'sound.wav' }, 'preview')
+		).toBe(bytes);
+		expect(spy).toHaveBeenCalledWith({
+			area: '.audio_spectrograms/preview',
+			sessionId: 'tung',
+			name: 'sound.png',
+		});
+	});
+});
+
+describe('createBytes with audio spectrograms', () => {
+	test('writes full and preview spectrograms when provided', async () => {
+		const full = new File([new Uint8Array([1, 1])], 'sound.png', { type: 'image/png' });
+		const preview = new File([new Uint8Array([2, 2])], 'sound.png', { type: 'image/png' });
+		const writeSpy = vi.spyOn(binaryStorage, 'write');
+
+		await createBytes('AudioFile', {
+			filename: 'sound.wav',
+			sessionId: 'tung',
+			bytes: new Uint8Array([9, 9]).buffer,
+			type: 'audio/wav',
+			images: { full, preview },
+		});
+
+		const spectrogramCalls = writeSpy.mock.calls.filter(
+			([locator]) => String(locator.area).startsWith('.audio_spectrograms')
+		);
+
+		expect(spectrogramCalls.map(([locator]) => locator)).toEqual([
+			{ area: '.audio_spectrograms/full', sessionId: 'tung', name: 'sound.png' },
+			{ area: '.audio_spectrograms/preview', sessionId: 'tung', name: 'sound.png' },
+		]);
+	});
+});
+
+describe('deleteObjectWithBytes', () => {
+	test('deletes the audio spectrograms for an AudioFile', async () => {
+		const db = {
+			get: vi.fn().mockResolvedValueOnce({
+				id: 'abc',
+				filename: 'sound.wav',
+				sessionId: 'tung',
+			}),
+			delete: vi.fn().mockResolvedValueOnce(undefined),
+		} as const;
+		const deleteSpy = vi.spyOn(binaryStorage, 'delete').mockResolvedValue(undefined);
+
+		await deleteObjectWithBytes(db, 'AudioFile', 'abc');
+
+		expect(deleteSpy).toHaveBeenCalledWith({
+			area: 'AudioFile',
+			sessionId: 'tung',
+			name: 'sound.wav',
+		});
+		expect(deleteSpy).toHaveBeenCalledWith({
+			area: '.audio_spectrograms/full',
+			sessionId: 'tung',
+			name: 'sound.png',
+		});
+		expect(deleteSpy).toHaveBeenCalledWith({
+			area: '.audio_spectrograms/preview',
+			sessionId: 'tung',
+			name: 'sound.png',
+		});
+		expect(db.delete).toHaveBeenCalledWith('AudioFile', 'abc');
+	});
+
+	test('does not delete spectrograms for other tables', async () => {
+		const db = {
+			get: vi.fn().mockResolvedValueOnce({
+				id: 'abc',
+				filename: 'feur.png',
+				sessionId: 'tung',
+			}),
+			delete: vi.fn().mockResolvedValueOnce(undefined),
+		} as const;
+		const deleteSpy = vi.spyOn(binaryStorage, 'delete').mockResolvedValue(undefined);
+
+		await deleteObjectWithBytes(db, 'ImageFile', 'abc');
+
+		expect(deleteSpy).toHaveBeenCalledTimes(1);
+		expect(deleteSpy).toHaveBeenCalledWith({
 			area: 'ImageFile',
 			sessionId: 'tung',
 			name: 'feur.png',

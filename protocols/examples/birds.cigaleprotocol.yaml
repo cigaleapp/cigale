@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../static/protocol.schema.json
+
+manifest: v1.0
+id: io.github.cigaleapp.examples.birds
+name: Oiseaux (example)
+
+authors: []
+description: Protocole d'exemple pour les oiseaux
+summary: Protocole d'exemple pour les oiseaux
+
+imports:
+  - from: io.github.cigaleapp.base.birds
+    metadataGroups:
+      - taxonomy
+    metadata:
+      - species
+      - crop
+
+metadata: {}

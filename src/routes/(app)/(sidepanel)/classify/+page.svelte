@@ -7,19 +7,21 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import { fade } from 'svelte/transition';
 
+	import IconLoaded from '~icons/ri/check-line';
 	import AreaObservations from '#lib/AreaObservations.svelte';
 	import ButtonSecondary from '#lib/ButtonSecondary.svelte';
 	import CardImage from '#lib/CardImage.svelte';
 	import CardObservation from '#lib/CardObservation.svelte';
+	import CardSound from '#lib/CardSound.svelte';
 	import { databaseHandle, tables } from '#lib/idb.svelte.js';
-	import { deleteImage, imageBufferWasSaved, imageIsClassified } from '#lib/images.js';
-	import { loadModel } from '#lib/inference.js';
+	import { deleteImageOrSound, mediaBufferWasSaved, mediaIsClassified } from '#lib/images.js';
 	import { defineKeyboardShortcuts } from '#lib/keyboard.svelte.js';
 	import Logo from '#lib/Logo.svelte';
 	import { IsMobile } from '#lib/mobile.svelte.js';
+	import { loadModel } from '#lib/neural/models.js';
 	import {
 		deleteObservation,
-		ensureNoLoneImages,
+		ensureNoLoneImagesOrSounds,
 		observationMetadata,
 	} from '#lib/observations.js';
 	import { goto } from '#lib/paths.js';
@@ -30,12 +32,13 @@
 	import { toasts } from '#lib/toasts.svelte.js';
 	import { uiState } from '#lib/uistate.svelte.js';
 	import { isAbortError, nonnull } from '#lib/utils.js';
-	import IconLoaded from '~icons/ri/check-line';
 
 	type Item = GalleryItem<{
 		image: DB.Image | undefined;
+		sound: DB.Sound | undefined;
 		observation: DB.Observation | undefined;
 		images: DB.Image[];
+		sounds: DB.Sound[];
 	}>;
 
 	seo({ title: 'Classification' });
@@ -53,14 +56,18 @@
 			name: obs.label,
 			metadata: observationMetadata({
 				definitions: tables.Metadata.state,
-				images: obs.images.map((id) => tables.Image.getFromState(id)).filter(nonnull),
 				observation: obs,
+				medias: [
+					...obs.images.map((id) => tables.Image.getFromState(id)).filter(nonnull),
+					...obs.sounds.map((id) => tables.Sound.getFromState(id)).filter(nonnull),
+				],
 			}),
 			virtual: false,
 			data: {
 				image: undefined,
 				observation: obs,
 				images: obs.images.map((id) => tables.Image.getFromState(id)).filter(nonnull),
+				sounds: obs.sounds.map((id) => tables.Sound.getFromState(id)).filter(nonnull),
 			},
 		}))
 	);
@@ -96,20 +103,19 @@
 
 	let modelAbortController = new AbortController();
 	let classifmodelLoaded = $state(false);
-	/** @type {Error|undefined}*/
-	let classifModelLoadingError = $state();
+	let classifModelLoadingError = $state<Error | undefined>();
 
 	function queueClassificationsIfReady() {
 		if (!classifmodelLoaded) return;
 		if (classifModelLoadingError) return;
 		if (!uiState.classificationInferenceAvailable) return;
 
-		const toClassify = tables.Image.state.filter(
-			(image) =>
-				imageBufferWasSaved(image) &&
-				!imageIsClassified(image) &&
-				!uiState.loadingImages.has(image.id) &&
-				uiState.cropMetadataValueOf(image)
+		const toClassify = [...tables.Image.state, ...tables.Sound.state].filter(
+			(media) =>
+				mediaBufferWasSaved(media) &&
+				!mediaIsClassified(media) &&
+				!uiState.loadingMedia.has(media.id) &&
+				uiState.cropMetadataValueOf(media)
 		);
 
 		classifyMore(toClassify.map((i) => i.id));
@@ -148,6 +154,7 @@
 		try {
 			for (const [i, { metadataId, selector }] of modelLoads.entries()) {
 				const sessionId = await loadModel({
+					task: 'classification',
 					alreadyLoadedSessions: uiState.loadedInferenceSessions,
 					db: databaseHandle(),
 					enableWebGPU: await getSetting('enableWebGPU'),
@@ -155,7 +162,7 @@
 					abortSignal: controller.signal,
 					protocolId,
 					metadataId,
-					selector,
+					selector: $state.snapshot(selector),
 					onProgress(p) {
 						modelLoadingProgress = (i + p) / modelLoads.length;
 					},
@@ -199,7 +206,7 @@
 
 	$effect(() => {
 		if (!uiState.setSelection) return;
-		void ensureNoLoneImages();
+		void ensureNoLoneImagesOrSounds();
 	});
 
 	defineKeyboardShortcuts('classification', {
@@ -257,11 +264,12 @@
 {:else}
 	<main class="observations" class:empty={!items.length} in:fade={{ duration: 100 }}>
 		<AreaObservations {items} {unroll} zone="classify">
-			{#snippet item({ observation, image, images }, { id })}
+			{#snippet item({ observation, image, sounds, sound, images }, { id })}
 				{#if observation}
 					<CardObservation
 						{observation}
 						{images}
+						{sounds}
 						boxes="apply-first"
 						loadingStatusText="Analyse…"
 						onstacksizeclick={() => {
@@ -286,24 +294,22 @@
 							});
 						}}
 						onretry={() => {
-							uiState.erroredImages.delete(id);
-							const imageIds = tables.Observation.getFromState(id)?.images;
-							if (imageIds) {
-								imageIds.forEach((id) => uiState.erroredImages.delete(id));
-								classifyMore(imageIds);
-							} else {
-								toasts.error(null, `L'observation ${id} est vide`);
-							}
+							uiState.erroredMedia.delete(id);
+							const mediaIds = [...observation.images, ...observation.sounds];
+							mediaIds.forEach((id) => uiState.erroredMedia.delete(id));
+							classifyMore(mediaIds);
 						}}
 						ondelete={async () => {
 							const imageIds = tables.Observation.getFromState(id)?.images ?? [id];
 							imageIds.forEach((id) => cancelTask(id, 'Cancelled by user'));
 							await deleteObservation(id, { notFoundOk: true, recursive: true });
-							await deleteImage(id, undefined, true);
+							await deleteImageOrSound(id, undefined, true);
 						}}
 					/>
 				{:else if image}
 					<CardImage {image} boxes="apply-first" />
+				{:else if sound}
+					<CardSound {sound} />
 				{/if}
 			{/snippet}
 		</AreaObservations>

@@ -1,3 +1,6 @@
+import type { AppFixture } from './fixtures/app.js';
+import type { Page } from '@playwright/test';
+
 import { ms } from 'convert';
 
 import { Schemas } from '../src/lib/database.js';
@@ -9,12 +12,9 @@ import {
 	getDatabaseRowById,
 	imagesByName,
 	setImageMetadata,
+	setInferenceModels,
 } from './utils/index.js';
 import { controlOrMeta } from './utils/keyboard.js';
-
-/**
- * @import { AppFixture } from './fixtures/app.js';
- */
 
 const CROP_METADATA_ID = `io.github.cigaleapp.base.springtails__crop`;
 
@@ -28,6 +28,9 @@ test.describe('Cropper view', () => {
 		testInfo.setTimeout(ms('2min'));
 		// TODO: disable inference
 		await chooseFirstSession(page);
+		await setInferenceModels(page, {
+			crop: 'Aucune inférence',
+		});
 		await app.tabs.go('import');
 		const allImages = await app.db.image.list();
 		await setImageConfirmedStatusInDB(
@@ -87,18 +90,17 @@ test.describe('Cropper view', () => {
 		await page.getByText('leaf.jpeg', { exact: true }).click();
 		await app.path.wait(`/o/_/crop/${image.fileId}/`);
 		await page.waitForTimeout(1000);
-		await page.keyboard.press('Space');
+		await page.keyboard.press('Enter');
 		await app.path.wait(`/o/_/crop/${image.fileId}/`);
 		await assert(page.getByText('leaf.jpeg', { exact: true })).not.toBeVisible();
 	});
 
 	test.describe('deleting an image', () => {
-		/**
-		 * @param {import('@playwright/test').Page} page
-		 * @param {AppFixture} app
-		 * @param {(page: import('@playwright/test').Page) => Promise<void>} deleteAction
-		 */
-		async function navigateThenAssert(page, app, deleteAction) {
+		async function navigateThenAssert(
+			page: Page,
+			app: AppFixture,
+			deleteAction: (page: Page) => Promise<void>
+		) {
 			const { leaf, lilFella } = await imagesByName(app);
 			const imagesBefore = await app.db.image.list();
 
@@ -141,13 +143,12 @@ test.describe('Cropper view', () => {
 			await page.getByRole('img', { name: 'lil-fella.jpeg' }).click();
 		});
 
-		/**
-		 * Expects that all the images of leaf.jpeg are marked as confirmed or unconfirmed in the database.
-		 * @param {import('@playwright/test').Page} page
-		 * @param {AppFixture} app
-		 * @param {boolean} confirmed
-		 */
-		async function expectAllImagesConfirmedInDatabase(page, app, confirmed) {
+		// Expects that all the images of leaf.jpeg are marked as confirmed or unconfirmed in the database.
+		async function expectAllImagesConfirmedInDatabase(
+			page: Page,
+			app: AppFixture,
+			confirmed: boolean
+		) {
 			const { lilFella: image } = await imagesByName(app);
 			const boxesCount = await boxesInBoxesList(page).count();
 			for (let i = 0; i < boxesCount; i++) {
@@ -160,17 +161,13 @@ test.describe('Cropper view', () => {
 			}
 		}
 
-		/**
-		 * Checks that the ImageFile is confirmed:
-		 * - has the "Confirmé" overlay shown (if `implicit` is true)
-		 * - has the confirmed badge shown
-		 * - has all images marked as confirmed in the database
-		 * - has the "Invalider" button shown
-		 * @param {import('@playwright/test').Page} page
-		 * @param {AppFixture} app
-		 * @param {boolean} implicit also check that the overlay is shown
-		 */
-		async function expectConfirmed(page, app, implicit = false) {
+		// Checks that the ImageFile is confirmed:
+		// - has the "Confirmé" overlay shown (if `implicit` is true)
+		// - has the confirmed badge shown
+		// - has all images marked as confirmed in the database
+		// - has the "Invalider" button shown
+		// `implicit`: also check that the overlay is shown
+		async function expectConfirmed(page: Page, app: AppFixture, implicit: boolean = false) {
 			if (implicit) await assert(confirmedCropOverlay(page)).toBeVisible();
 			await assert(confirmedCropBadge(page)).toBeVisible();
 			await assert(
@@ -190,15 +187,8 @@ test.describe('Cropper view', () => {
 				await page.getByRole('button', { name: 'Glisser-recadrer' }).click();
 			});
 
-			/**
-			 * Make a new cropb box by clicking and dragging from the first point to the second. Assumes the click-and-drag tool is selected.
-			 * @param {import('@playwright/test').Page} page
-			 * @param {number} x1
-			 * @param {number} y1
-			 * @param {number} x2
-			 * @param {number} y2
-			 */
-			async function makeBox(page, x1, y1, x2, y2) {
+			// Make a new cropb box by clicking and dragging from the first point to the second. Assumes the click-and-drag tool is selected.
+			async function makeBox(page: Page, x1: number, y1: number, x2: number, y2: number) {
 				await page.waitForTimeout(500);
 				const changeArea = await page.locator('.change-area').boundingBox();
 				if (!changeArea) throw new Error('Change area not found');
@@ -211,12 +201,12 @@ test.describe('Cropper view', () => {
 
 			test('should create boxes on mouseup', async ({ page }) => {
 				await makeBox(page, 10, 10, 50, 50);
-				await expectBoxInList(page, 2, 245, 245);
+				await expectBoxInList(page, 2, 242, 242);
 				await makeBox(page, 100, 100, 340, 120);
 				// Wait for overlay from the first box to disappear
 				await page.waitForTimeout(500);
 				await assert(confirmedCropOverlay(page)).not.toBeVisible();
-				await expectBoxInList(page, 3, 1143, 653);
+				await expectBoxInList(page, 3, 1129, 645);
 				await assert(boxesInBoxesList(page)).toHaveCount(3);
 			});
 
@@ -226,13 +216,13 @@ test.describe('Cropper view', () => {
 			}) => {
 				await expectAllImagesConfirmedInDatabase(page, app, false);
 				await makeBox(page, 10, 10, 50, 50);
-				await expectBoxInList(page, 2, 245, 245);
+				await expectBoxInList(page, 2, 242, 242);
 				await expectConfirmed(page, app, false);
 			});
 
 			test('undo/redo', async ({ page }) => {
 				await makeBox(page, 10, 10, 50, 50);
-				await expectBoxInList(page, 2, 245, 245);
+				await expectBoxInList(page, 2, 242, 242);
 
 				// Undo box creation
 				await page.keyboard.press(controlOrMeta(page, 'z'));
@@ -240,17 +230,17 @@ test.describe('Cropper view', () => {
 
 				// Redo box creation
 				await page.keyboard.press(controlOrMeta(page, 'Shift+z'));
-				await expectBoxInList(page, 2, 245, 245);
+				await expectBoxInList(page, 2, 242, 242);
 				await assert(boxesInBoxesList(page)).toHaveCount(2);
 			});
 
 			test('dragging outside the crop surface cancels', issue(431), async ({ page, app }) => {
 				await app.settings.set({ debugMode: true });
 				await makeBox(page, 10, 10, 50, -30);
-				await assert(page.locator('.change-area .debug')).toHaveText(
-					/create {2}\(0 0\) × \[0 0\]/
+				await assert(page.locator('.crop-surface .debuginfo')).toHaveText(
+					/create\s+\(0 0\) × \[0 0\]/
 				);
-				await assert(page.locator('.change-area .debug')).not.toHaveText(/ready/);
+				await assert(page.locator('.crop-surface .debuginfo')).not.toHaveText(/ready/);
 				await assert(boxesInBoxesList(page)).toMatchAriaSnapshot(`
 				  - listitem:
 				    - img
@@ -270,15 +260,8 @@ test.describe('Cropper view', () => {
 				await page.getByRole('button', { name: '2 points' }).click();
 			});
 
-			/**
-			 * Make a new cropb box by clicking on two given points. Assumes the 2-point tool is selected.
-			 * @param {import('@playwright/test').Page} page
-			 * @param {number} x1
-			 * @param {number} y1
-			 * @param {number} x2
-			 * @param {number} y2
-			 */
-			async function makeBox(page, x1, y1, x2, y2) {
+			// Make a new cropb box by clicking on two given points. Assumes the 2-point tool is selected.
+			async function makeBox(page: Page, x1: number, y1: number, x2: number, y2: number) {
 				await page.waitForTimeout(500);
 				await page.locator('.change-area').click({
 					position: { x: x1, y: y1 },
@@ -329,19 +312,18 @@ test.describe('Cropper view', () => {
 				await page.getByRole('button', { name: '4 points' }).click();
 			});
 
-			/**
-			 * Make a new cropb box by clicking on four given points. Assumes the 4-point tool is selected.
-			 * @param {import('@playwright/test').Page} page
-			 * @param {number} x1
-			 * @param {number} y1
-			 * @param {number} x2
-			 * @param {number} y2
-			 * @param {number} x3
-			 * @param {number} y3
-			 * @param {number} x4
-			 * @param {number} y4
-			 */
-			async function makeBox(page, x1, y1, x2, y2, x3, y3, x4, y4) {
+			// Make a new cropb box by clicking on four given points. Assumes the 4-point tool is selected.
+			async function makeBox(
+				page: Page,
+				x1: number,
+				y1: number,
+				x2: number,
+				y2: number,
+				x3: number,
+				y3: number,
+				x4: number,
+				y4: number
+			) {
 				const changeArea = page.locator('.change-area');
 				await page.waitForTimeout(500);
 				await changeArea.click({ position: { x: x1, y: y1 } });
@@ -395,15 +377,14 @@ test.describe('Cropper view', () => {
 			await page.waitForTimeout(1000);
 		});
 
-		/**
-		 *
-		 * @param {Page} page
-		 * @param {number} zoom mouse -deltaY
-		 * @param {number} [x]
-		 * @param {number} [y]
-		 * @param {number} [stepsize=100]
-		 */
-		async function zoomAt(page, zoom, x, y, stepsize = 100) {
+		// `zoom` is the mouse -deltaY
+		async function zoomAt(
+			page: Page,
+			zoom: number,
+			x?: number,
+			y?: number,
+			stepsize: number = 100
+		) {
 			if (x && y) {
 				const changeArea = await page.locator('.change-area').boundingBox();
 				if (!changeArea) throw new Error('Change area not found');
@@ -420,34 +401,34 @@ test.describe('Cropper view', () => {
 			await page.waitForTimeout(200);
 		}
 
-		/**
-		 *
-		 * @param {Page} page
-		 * @param {number} scale
-		 * @param {number} [translateX]
-		 * @param {number} [translateY]
-		 */
-		async function checkImageTransforms(page, scale, translateX, translateY) {
+		async function checkImageTransforms(
+			page: Page,
+			scale: number,
+			translateX?: number,
+			translateY?: number
+		) {
 			const image = page.getByTestId('crop-subject-image');
 			assert(image).toBeVisible();
 
-			await expect(image).toHaveCSS('scale', /[0-9]+(\.[0-9]+)?/);
+			const actual = await image.evaluate((el: HTMLElement) => {
+				const { m41, m42, m11, m21, m12, m22 } = new DOMMatrixReadOnly(
+					getComputedStyle(el).transform
+				);
 
-			expect(await image.evaluate((i) => Number(i.style.scale))).toBeCloseTo(scale, 3);
+				return {
+					translateX: m41, // translation is in the last row
+					translateY: m42,
+					scaleX: Math.hypot(m11, m21), // magnitude of first column
+					scaleY: Math.hypot(m12, m22), // magnitude of second column
+				};
+			});
+
+			expect(actual.scaleX).toBeCloseTo(scale, 3);
+			expect(actual.scaleY).toBeCloseTo(scale, 3);
 
 			if (translateX !== undefined && translateY !== undefined) {
-				await expect(image).toHaveCSS('translate', /.+px( .+px)?/);
-
-				const translation = await image.evaluate((i) => {
-					const [x, y] = i.style.translate.split(' ');
-
-					return (y === undefined ? [x, x] : [x, y]).map(Number.parseFloat);
-				});
-
-				expect(translation).toEqual([
-					assert.closeTo(translateX, 2),
-					assert.closeTo(translateY, 2),
-				]);
+				expect(actual.translateX).toBeCloseTo(translateX, 3);
+				expect(actual.translateY).toBeCloseTo(translateY, 3);
 			}
 		}
 
@@ -455,7 +436,7 @@ test.describe('Cropper view', () => {
 			const image = page.getByTestId('crop-subject-image');
 			assert(image).toBeVisible();
 
-			await assert(image).toHaveCSS('scale', '1');
+			await assert(image).toHaveCSS('scale', /^1|none$/);
 
 			await zoomAt(page, 120, 100, 100);
 			await checkImageTransforms(page, 1.728, 255.668, 140.98);
@@ -471,7 +452,7 @@ test.describe('Cropper view', () => {
 			const image = page.getByTestId('crop-subject-image');
 			assert(image).toBeVisible();
 
-			await assert(image).toHaveCSS('scale', '1');
+			await assert(image).toHaveCSS('scale', /^1|none$/);
 
 			await page.keyboard.press('+');
 			await checkImageTransforms(page, 1.4);
@@ -499,17 +480,17 @@ test.describe('Cropper view', () => {
 			const image = page.getByTestId('crop-subject-image');
 			assert(image).toBeVisible();
 
-			await assert(image).toHaveCSS('scale', '1');
+			await assert(image).toHaveCSS('scale', /^1|none$/);
 
 			await zoomAt(page, 120, 100, 100);
-			await checkImageTransforms(page, 1.728, 222.94, 139.978);
+			await checkImageTransforms(page, 1.728, 208.94, 115.75);
 
 			await page.mouse.down({ button: 'middle' });
 			await zoomAt(page, 0, 50, 50);
 			await page.mouse.up({ button: 'middle' });
 			await page.waitForTimeout(200);
 
-			await checkImageTransforms(page, 1.728, 222.94, 139.978);
+			await checkImageTransforms(page, 1.728, 208.94, 115.75);
 
 			// Make sure no box was created
 			await assert(page.getByText(/Boîte #\d+/)).toHaveCount(1);
@@ -518,32 +499,33 @@ test.describe('Cropper view', () => {
 		test('recalls zoom and pan between image changes', async ({ page, app }) => {
 			const images = await imagesByName(app);
 			await zoomAt(page, 120, 100, 100);
-			await checkImageTransforms(page, 1.728, 222.94, 139.978);
+			await checkImageTransforms(page, 1.728, 208.94, 115.75);
 
 			await page.keyboard.press(controlOrMeta(page, 'ArrowLeft'));
 			await app.path.wait(`/o/_/crop/${images.leaf.fileId}/`);
 
 			await checkImageTransforms(page, 1, 0, 0);
 			await zoomAt(page, 40, 150, 150);
-			await checkImageTransforms(page, 1.44, 96.2522, 91.9133);
+			await checkImageTransforms(page, 1.44, 80.08, 80.08);
 
 			await page.keyboard.press(controlOrMeta(page, 'ArrowRight'));
 			await app.path.wait(`/o/_/crop/${images.lilFella.fileId}/`);
 
-			await checkImageTransforms(page, 1.728, 222.94, 139.978);
+			await checkImageTransforms(page, 1.728, 208.94, 115.75);
 		});
 	});
 });
 
-/**
- * Asserts that a box with the given number and dimensions is visible in the list of boxes.
- * @param {import('@playwright/test').Page} page
- * @param {number} number 1-based
- * @param {number} width
- * @param {number} height
- * @param {number} [tolerance=0.1] relative tolerance for pixel count differences for the width and height, relative to the expected width and height (between 0 and 1). Mainly used to account for discrepancies between browser engines.
- */
-async function expectBoxInList(page, number, width, height, tolerance = 0.1) {
+// Asserts that a box with the given number and dimensions is visible in the list of boxes.
+// `number` is 1-based.
+// `tolerance`: relative tolerance for pixel count differences for the width and height, relative to the expected width and height (between 0 and 1). Mainly used to account for discrepancies between browser engines.
+async function expectBoxInList(
+	page: Page,
+	number: number,
+	width: number,
+	height: number,
+	tolerance: number = 0.1
+) {
 	await assert(page.locator('aside').getByText(`Boîte #${number}`)).toBeVisible();
 
 	const box = page
@@ -564,58 +546,38 @@ async function expectBoxInList(page, number, width, height, tolerance = 0.1) {
 		)
 		.map(Number);
 
-	assert(Math.abs((width - actualWidth) / actualWidth)).toBeLessThan(tolerance);
-	assert(Math.abs((height - actualHeight) / actualHeight)).toBeLessThan(tolerance);
+	expect(Math.abs((width - actualWidth) / actualWidth)).toBeLessThan(tolerance);
+	expect(Math.abs((height - actualHeight) / actualHeight)).toBeLessThan(tolerance);
 }
 
-/**
- * Gets the individual boxes in the list of boxes.
- * @param {import('@playwright/test').Page} page
- */
-function boxesInBoxesList(page) {
+// Gets the individual boxes in the list of boxes.
+function boxesInBoxesList(page: Page) {
 	return page
 		.locator('aside')
 		.getByRole('listitem')
 		.filter({ hasText: /Boîte #\d+/ });
 }
 
-/**
- * Gets the "Confirmé" overlay that appears in the cropper view if the current image has been marked as confirmed through implicit means.
- * @param {import('@playwright/test').Page} page
- */
-function confirmedCropOverlay(page) {
+// Gets the "Confirmé" overlay that appears in the cropper view if the current image has been marked as confirmed through implicit means.
+function confirmedCropOverlay(page: Page) {
 	return page.locator('.confirmed-overlay');
 }
 
-/**
- * Gets the badge element that appears in the cropper view's header if the current image has been marked as confirmed.
- * @param {import('@playwright/test').Page} page
- */
-function confirmedCropBadge(page) {
+// Gets the badge element that appears in the cropper view's header if the current image has been marked as confirmed.
+function confirmedCropBadge(page: Page) {
 	return page
 		.getByTestId('fullscreen-header')
 		.getByRole('button', { name: 'Marquer comme non-confirmée' });
 }
 
-/**
- * Gets the confirmed crop status of the image with the given id in the database.
- * @param {AppFixture} app
- * @param {string} id
- */
-async function isImageConfirmedInDatabase(app, id) {
+// Gets the confirmed crop status of the image with the given id in the database.
+async function isImageConfirmedInDatabase(app: AppFixture, id: string) {
 	return Boolean(
 		await app.db.image.byId(id).then((img) => img?.metadata[CROP_METADATA_ID]?.confirmed)
 	);
 }
 
-/**
- *
- * @import { Page } from '@playwright/test';
- * @param {Page} page
- * @param {string[]} ids
- * @param {boolean} [confirmed=true]
- */
-async function setImageConfirmedStatusInDB(page, ids, confirmed = true) {
+async function setImageConfirmedStatusInDB(page: Page, ids: string[], confirmed: boolean = true) {
 	let refreshed = false;
 
 	for (const id of ids) {
