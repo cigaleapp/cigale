@@ -32,7 +32,7 @@ import {
 } from '#lib/utils.js';
 
 import { httpInferencesToRefresh, inferHttp } from './inference/http.js';
-import { serializeMetadataValue } from './serializing.js';
+import { serializeMetadataFullValue, serializeMetadataValue } from './serializing.js';
 
 // TODO: use everywhere
 function metadataOptionDatabaseKey(protocolId: string, metadataId: string, optionKey: string) {
@@ -263,7 +263,7 @@ export async function storeMetadataValue<Type extends DB.MetadataType>({
 		return;
 	}
 
-	let oldValue: DB.MetadataValue | undefined = undefined;
+	let oldValue: typeof DB.Schemas.MetadataValue.inferIn | undefined = undefined;
 
 	/**
 	 * Updates newValue.confidences to take into account the old confidences (if clearConfidences is false)
@@ -271,7 +271,7 @@ export async function storeMetadataValue<Type extends DB.MetadataType>({
 	function processConfidences(
 		target: typeof newValue,
 		oldValue:
-			undefined | { confidences: Record<string, number>; confidence: number; value: unknown }
+			undefined | { confidences: Record<string, number>; confidence: number; value: string }
 	) {
 		clearConfidences ??=
 			oldValue && Object.values(oldValue.confidences).every((score) => score >= 1);
@@ -295,8 +295,8 @@ export async function storeMetadataValue<Type extends DB.MetadataType>({
 		if (target.manuallyModified && confidence === 1 && backupPreviousValue) {
 			console.debug(
 				`Backing up previous value ${metadataId} =`,
-				oldValue.value,
-				`@ ${percent(oldValue.confidence)} into .confidences`,
+				oldValue!.value,
+				`@ ${percent(oldValue!.confidence)} into .confidences`,
 				{ oldValue }
 			);
 
@@ -354,7 +354,7 @@ export async function storeMetadataValue<Type extends DB.MetadataType>({
 
 		await db.put('Sound', sound);
 	} else if (observation) {
-		oldValue = observationMetadata({
+		const values = observationMetadata({
 			observation: Tables.Observation.assert(observation),
 			definitions: [Tables.Metadata.assert(await db.get('Metadata', metadataId))],
 			medias: await Promise.all(
@@ -362,7 +362,11 @@ export async function storeMetadataValue<Type extends DB.MetadataType>({
 					db.get('Image', img).then((i) => Tables.Image.assert(i))
 				)
 			),
-		})[metadataId];
+		});
+
+		if (metadataId in values) {
+			oldValue = serializeMetadataFullValue(values[metadataId]);
+		}
 
 		processConfidences(newValue, oldValue);
 

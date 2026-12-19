@@ -273,7 +273,7 @@ export async function ensureNoEmptyObservations(tx) {
  * @template {DB.MetadataType} [T=DB.MetadataType]
  * @param {object} arg0
  * @param {DB.Metadata[]} arg0.definitions
- * @param {Pick<DB.Observation, 'images' | 'metadataOverrides'>} arg0.observation
+ * @param {Pick<DB.Observation, 'images' | 'sounds' | 'metadataOverrides'>} arg0.observation
  * @param {(DB.Image|DB.Sound)[]} arg0.medias
  * @param {T} [arg0.filterType] If provided, only return values for metadata of this type
  * @returns {Record<NamespacedMetadataID, TypedMetadataValue<T>>}
