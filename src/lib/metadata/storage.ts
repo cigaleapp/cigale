@@ -724,7 +724,7 @@ export async function deleteMetadataValue({
 		delete observation.metadataOverrides[metadataId];
 		db.put('Observation', observation);
 		if (recursive) {
-			for (const imageId of observation.images ?? []) {
+			for (const imageId of observation.images) {
 				await deleteMetadataValue({
 					db,
 					sessionId,
@@ -736,7 +736,7 @@ export async function deleteMetadataValue({
 				});
 			}
 
-			for (const soundId of observation.sounds ?? []) {
+			for (const soundId of observation.sounds) {
 				await deleteMetadataValue({
 					db,
 					sessionId,

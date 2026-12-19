@@ -6,7 +6,7 @@
 	import { toTopLeftCoords } from '#lib/boundingboxes.js';
 	import { promptForFiles } from '#lib/files.js';
 	import * as db from '#lib/idb.svelte.js';
-	import { openTransaction, tables } from '#lib/idb.svelte.js';
+	import { tables } from '#lib/idb.svelte.js';
 	import { deleteImageOrAudioFile, deleteImageOrSound, imageFileId } from '#lib/images.js';
 	import { ACCEPTED_IMPORT_TYPES } from '#lib/import/index.js';
 	import { defineKeyboardShortcuts } from '#lib/keyboard.svelte.js';
@@ -18,12 +18,15 @@
 	import { IsMobile } from '#lib/mobile.svelte.js';
 	import {
 		deleteObservation,
+		deleteSubjects,
 		mergeToObservation,
 		newObservation,
+		splitObservations,
 	} from '#lib/observations.js';
 	import { cancelTask, importMore } from '#lib/queue.svelte.js';
 	import { seo } from '#lib/seo.svelte.js';
 	import { toasts } from '#lib/toasts.svelte.js';
+	import { openTransaction } from '#lib/transactions.js';
 	import { uiState } from '#lib/uistate.svelte.js';
 
 	import TopbarOpenSession from '../TopbarOpenSession.svelte';
@@ -39,41 +42,15 @@
 
 	async function mergeSelection() {
 		const newId = await mergeToObservation(uiState.selection);
+
+		// wait for gallery to have new cards
+		await tick();
+
 		uiState.setSelection?.([newId]);
 	}
 
 	async function splitSelection() {
-		const toselect = [] as string[];
-
-		const protocol = uiState.currentProtocol;
-		if (!protocol) throw new Error('No protocol selected');
-
-		await db.openTransaction(['Image', 'Sound', 'Observation'], { mode: 'readwrite' }, async (tx) => {
-			if (!uiState.currentSession)
-				throw new Error('No session selected, cannot split observations');
-
-			for (const id of uiState.selection) {
-				const obs = tables.Observation.getFromState(id);
-				if (!obs) continue;
-
-				tx.objectStore('Observation').delete(id);
-				for (const imageId of obs.images) {
-					const image = await tx.objectStore('Image').get(imageId);
-					if (!image) continue;
-					const obs = newObservation({ image }, uiState.currentSession);
-					tx.objectStore('Observation').add(obs);
-					toselect.push(obs.id);
-				}
-
-				for (const soundId of obs.sounds) {
-					const sound = await tx.objectStore('Sound').get(soundId);
-					if (!sound) continue;
-					const obs = newObservation({ sound }, uiState.currentSession);
-					tx.objectStore('Observation').add(obs);
-					toselect.push(obs.id);
-				}
-			}
-		});
+		const toselect = await splitObservations(uiState.currentSession!, uiState.selection);
 
 		// wait for gallery to have new cards
 		await tick();
@@ -82,18 +59,8 @@
 	}
 
 	async function deleteSelection() {
-		await openTransaction(
-			['Image', 'Observation', 'ImageFile', 'ImagePreviewFile'],
-			{},
-			async (tx) => {
-				for (const id of uiState.selection) {
-					cancelTask(id, 'Cancelled by user');
-					await deleteObservation(id, { tx, notFoundOk: true, recursive: true });
-					await deleteImageOrAudioFile(id, tx, true);
-					await deleteImageOrSound(id, tx, true);
-				}
-			}
-		);
+		cancelTask(uiState.selection, `L'élément a été supprimé`);
+		await deleteSubjects(uiState.selection);
 		uiState.setSelection?.([]);
 	}
 

@@ -42,7 +42,7 @@ export const Observation = type({
 	metadataOverrides: MetadataValues,
 	metadataErrors: MetadataErrors.default(() => ({})),
 	images: References,
-	sounds: References.default(() => []),
+	sounds: References,
 });
 
 export const ImageFile = type({

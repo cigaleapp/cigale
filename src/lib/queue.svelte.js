@@ -8,7 +8,7 @@ import { sendNotification } from '#lib/notifications.js';
 import { importResultsZip } from '#lib/results.svelte.js';
 import { isSidecar } from '#lib/sidecars.js';
 import { uiState } from '#lib/uistate.svelte.js';
-import { isZip, range } from '#lib/utils.js';
+import { ensureArray, isZip, range } from '#lib/utils.js';
 
 import { processAudioFile } from './import/audio.svelte.js';
 
@@ -348,13 +348,15 @@ export function classifyMore(imageIds) {
 }
 
 /**
- * Cancel a task in the processing queue.
- * @param {string} subjectId
+ * Cancel one or more tasks in the processing queue.
+ * @param {string | string[]} subjectIds
  * @param {string} reason
  * @throws {Error} if the processing queue is not initialized
  */
-export function cancelTask(subjectId, reason) {
-	withQueue((q) => q.cancel(subjectId, reason));
+export function cancelTask(subjectIds, reason) {
+	for (const subjectId of ensureArray(subjectIds)) {
+		withQueue((q) => q.cancel(subjectId, reason));
+	}
 }
 
 /**

@@ -2,6 +2,7 @@
 
 import type { Account, AccountCapability, AuthenticationMethod, LoginData } from './types.js';
 import type * as DB from '#lib/database.js';
+import type { DBIn } from '#lib/database.js';
 import type { DatabaseHandle } from '#lib/idb.svelte.js';
 import type { RuntimeValue } from '#lib/schemas/metadata.js';
 import type { FetchProgressData } from 'fetch-progress';
@@ -18,7 +19,6 @@ import * as YAML from 'yaml';
 import { coordsScaler } from '#lib/boundingboxes.js';
 import { generateId, Schemas, Tables } from '#lib/database.js';
 import { imageFileId, imageId, parseImageId } from '#lib/images.js';
-import { boundingBoxShapeResolver } from '#lib/neural/detection.js';
 import { Channel, concurrently, poll } from '#lib/iterables.js';
 import { resolveMetadataId } from '#lib/metadata/namespacing.js';
 import {
@@ -27,6 +27,7 @@ import {
 	serializeMetadataValue,
 } from '#lib/metadata/serializing.js';
 import { hasRuntimeType } from '#lib/metadata/types.js';
+import { boundingBoxShapeResolver } from '#lib/neural/detection.js';
 import { fallbackObservationLabel } from '#lib/observations.js';
 import { NamespacedMetadataID } from '#lib/schemas/common.js';
 import { MetadataRecord, removeNamespaceFromMetadataId } from '#lib/schemas/metadata.js';
@@ -47,10 +48,6 @@ import {
 	transformObject,
 	unique,
 } from '#lib/utils.js';
-
-type DBIn = {
-	[table in keyof typeof DB.Tables]: (typeof DB.Tables)[table]['inferIn'];
-};
 
 type UploadTask = {
 	mediaId: number | undefined;

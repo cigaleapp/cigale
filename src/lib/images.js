@@ -5,7 +5,7 @@ import { errorMessage, humanFormatName } from '#lib/i18n.js';
 import * as idb from '#lib/idb.svelte.js';
 import { tables } from '#lib/idb.svelte.js';
 import { imageLimits } from '#lib/neural/images.js';
-import { removeFromObservation } from '#lib/observations.js';
+import { OBSERVATION_TABLES, removeFromObservation } from '#lib/observations.js';
 import { RAW_IMAGE_MEDIA_TYPES } from '#lib/raw.js';
 import {
 	accessBytes,
@@ -13,13 +13,15 @@ import {
 	createBytes,
 	deleteObjectWithBytes,
 } from '#lib/storage/utils.js';
+import { openTransaction } from '#lib/transactions.js';
 import { uiState } from '#lib/uistate.svelte.js';
 import { clamp, throwError } from '#lib/utils.js';
 
 /**
- * @import { Image, Protocol } from './database.js';
- * @import { IDBTransactionWithAtLeast } from './idb.svelte';
- * @import * as DB from './database.js';
+ * @import { IDBTransactionWithAtLeast } from '#lib/idb.svelte';
+ * @import * as DB from '#lib/database.js';
+ * @import { DBTransaction } from '#lib/transactions.js';
+ * @import { ObservationTables } from '#lib/observations.js';
  */
 
 /**
@@ -73,7 +75,7 @@ if (import.meta.vitest) {
 /**
  * @param {string} id
  */
-function isValidImageId(id) {
+export function isValidImageId(id) {
 	return /^[0-9A-Z]{26}_\d+$/.test(id);
 }
 
@@ -131,7 +133,7 @@ if (import.meta.vitest) {
 }
 
 /**
- * @param {Protocol|undefined} protocol
+ * @param {DB.Protocol|undefined} protocol
  * @param {string|null} fileId
  */
 export function mediaIsAnalyzed(protocol, fileId) {
@@ -145,7 +147,7 @@ export function mediaIsAnalyzed(protocol, fileId) {
 }
 
 /**
- * @param {DB.Image|DB.Sound} image
+ * @param {DB.Image|DB.Sound} media
  */
 export function mediaIsClassified(media) {
 	const metadataIds = uiState.enabledClassificationMetadata.map((metadata) => metadata.id);
@@ -172,63 +174,58 @@ export function mediaBufferWasSaved(image) {
 /**
  *
  * @param {string} id ImageFile ID
- * @param {IDBTransactionWithAtLeast<["Image", "ImageFile", "ImagePreviewFile"]>} [tx]
- * @param {boolean} [notFoundOk=true]
+ * @param {DBTransaction<ObservationTables, "readwrite">} [tx]
  */
-export async function deleteImageOrAudioFile(id, tx, notFoundOk = true) {
-	const table = (await idb.get('ImageFile', id)) ? 'ImageFile' : 'AudioFile';
+export async function deleteImageOrAudioFile(id, tx) {
+	await openTransaction(OBSERVATION_TABLES, { tx, mode: 'readwrite' }, async (tx, ctx) => {
+		const imagesOfFile = await tx.objectStore('Image').index('fileId').getAll(id);
+		const soundsOfFile = await tx.objectStore('Sound').index('fileId').getAll(id);
 
-	await idb.openTransaction(
-		['Image', 'Sound', 'ImageFile', 'AudioFile', 'ImagePreviewFile', 'Observation'],
-		{ tx, session: uiState.currentSession?.id },
-		async (tx) => {
-			try {
-				const imagesOfFile = await tx.objectStore('Image').index('fileId').getAll(id);
-				const soundsOfFile = await tx.objectStore('Sound').index('fileId').getAll(id);
+		for (const image of imagesOfFile) {
+			tx.objectStore('Image').delete(image.id);
 
-				for (const image of imagesOfFile) {
-					tx.objectStore('Image').delete(image.id);
+			const observations = await tx
+				.objectStore('Observation')
+				.index('images')
+				.getAll(image.id);
 
-					const observations = await tx
-						.objectStore('Observation')
-						.index('images')
-						.getAll(image.id);
-
-					for (const obs of observations) {
-						await removeFromObservation({
-							tx,
-							observation: obs.id,
-							images: [image.id],
-						});
-					}
-				}
-
-				for (const sound of soundsOfFile) {
-					tx.objectStore('Sound').delete(sound.id);
-
-					const observations = await tx
-						.objectStore('Observation')
-						.index('sounds')
-						.getAll(sound.id);
-
-					for (const obs of observations) {
-						await removeFromObservation({
-							tx,
-							observation: obs.id,
-							sounds: [sound.id],
-						});
-					}
-				}
-			} catch (error) {
-				if (!notFoundOk) return Promise.reject(error);
+			for (const obs of observations) {
+				await removeFromObservation({
+					tx,
+					observation: obs.id,
+					images: [image.id],
+				});
 			}
 		}
-	);
 
-	await deleteObjectWithBytes(idb.databaseHandle(), table, id);
-	if (table === 'ImageFile') {
-		await deleteObjectWithBytes(idb.databaseHandle(), 'ImagePreviewFile', id);
-	}
+		for (const sound of soundsOfFile) {
+			tx.objectStore('Sound').delete(sound.id);
+
+			const observations = await tx
+				.objectStore('Observation')
+				.index('sounds')
+				.getAll(sound.id);
+
+			for (const obs of observations) {
+				await removeFromObservation({
+					tx,
+					observation: obs.id,
+					sounds: [sound.id],
+				});
+			}
+		}
+
+		const table = (await tx.objectStore('ImageFile').get(id)) ? 'ImageFile' : 'AudioFile';
+
+		await tx.objectStore(table).delete(id);
+
+		ctx.afterwards(async () => {
+			await deleteObjectWithBytes(idb.databaseHandle(), table, id);
+			if (table === 'ImageFile') {
+				await deleteObjectWithBytes(idb.databaseHandle(), 'ImagePreviewFile', id);
+			}
+		});
+	});
 
 	uiState.erroredMedia.delete(id);
 	uiState.loadingMedia.delete(id);
@@ -249,80 +246,64 @@ export async function deleteImageOrAudioFile(id, tx, notFoundOk = true) {
 /**
  * Delete an image and clean up dangling image files afterwards
  * @param {string} id Image ID
- * @param {IDBTransactionWithAtLeast<["Image", "ImageFile", "ImagePreviewFile"]>} [tx]
- * @param {boolean} [notFoundOk=true]
+ * @param {DBTransaction<ObservationTables, "readwrite">} [tx]
  */
-export async function deleteImageOrSound(id, tx, notFoundOk = true) {
-	await idb.openTransaction(
-		['Image', 'ImageFile', 'ImagePreviewFile', 'Observation', 'Sound', 'AudioFile'],
-		{ tx, session: uiState.currentSessionId },
-		async (tx) => {
-			try {
-				await tx
-					.objectStore('Image')
-					.delete(id)
-					.catch(() => {});
+export async function deleteImageOrSound(id, tx) {
+	await openTransaction(OBSERVATION_TABLES, { tx, mode: 'readwrite' }, async (tx) => {
+		await tx
+			.objectStore('Image')
+			.delete(id)
+			.catch(() => {});
 
-				await tx
-					.objectStore('Sound')
-					.delete(id)
-					.catch(() => {});
+		await tx
+			.objectStore('Sound')
+			.delete(id)
+			.catch(() => {});
 
-				const otherImages = await tx
-					.objectStore('Image')
-					.index('fileId')
-					.count(imageIdToFileId(id));
+		const otherImages = await tx
+			.objectStore('Image')
+			.index('fileId')
+			.count(imageIdToFileId(id));
 
-				const otherSounds = await tx
-					.objectStore('Sound')
-					.index('fileId')
-					.count(imageIdToFileId(id));
+		const otherSounds = await tx
+			.objectStore('Sound')
+			.index('fileId')
+			.count(imageIdToFileId(id));
 
-				if (otherImages === 0) {
-					console.debug(
-						`Deleting image ${id}: image file ${imageIdToFileId(id)} is now empty, deleting it too`
-					);
-					await deleteImageOrAudioFile(imageIdToFileId(id), tx, notFoundOk);
-				}
-
-				if (otherSounds === 0) {
-					console.debug(
-						`Deleting sound ${id}: audio file ${imageIdToFileId(id)} is now empty, deleting it too`
-					);
-					await deleteImageOrAudioFile(imageIdToFileId(id), tx, notFoundOk);
-				}
-
-				const imageObservations = await tx
-					.objectStore('Observation')
-					.index('images')
-					.getAll(id);
-
-				for (const observation of imageObservations) {
-					await removeFromObservation({
-						tx,
-						observation: observation.id,
-						images: [id],
-					});
-				}
-
-				const soundObservations = await tx
-					.objectStore('Observation')
-					.index('sounds')
-					.getAll(id);
-
-				for (const observation of soundObservations) {
-					await removeFromObservation({
-						tx,
-						observation: observation.id,
-						sounds: [id],
-					});
-				}
-			} catch (e) {
-				if (notFoundOk) return;
-				throw e;
-			}
+		if (otherImages === 0) {
+			console.debug(
+				`Deleting image ${id}: image file ${imageIdToFileId(id)} is now empty, deleting it too`
+			);
+			await deleteImageOrAudioFile(imageIdToFileId(id), tx);
 		}
-	);
+
+		if (otherSounds === 0) {
+			console.debug(
+				`Deleting sound ${id}: audio file ${imageIdToFileId(id)} is now empty, deleting it too`
+			);
+			await deleteImageOrAudioFile(imageIdToFileId(id), tx);
+		}
+
+		const imageObservations = await tx.objectStore('Observation').index('images').getAll(id);
+
+		for (const observation of imageObservations) {
+			await removeFromObservation({
+				tx,
+				observation: observation.id,
+				images: [id],
+			});
+		}
+
+		const soundObservations = await tx.objectStore('Observation').index('sounds').getAll(id);
+
+		for (const observation of soundObservations) {
+			await removeFromObservation({
+				tx,
+				observation: observation.id,
+				sounds: [id],
+			});
+		}
+	});
 }
 
 /**
@@ -335,7 +316,6 @@ export async function deleteImageOrSound(id, tx, notFoundOk = true) {
  * @param {string} param0.filename the filename of the image
  * @param {number} param0.width the width of the image
  * @param {number} param0.height the height of the image
- * @param {IDBTransactionWithAtLeast<['Image', 'ImageFile', 'ImagePreviewFile']>} [param0.tx] transaction to use
  * @param {string} [param0.sessionId] session ID to associate the image with
  * @returns the actual filename used (can differ from the one given due to duplicates handling)
  */
@@ -348,7 +328,6 @@ export async function storeImageBytes({
 	filename,
 	width,
 	height,
-	tx,
 }) {
 	const sessionId =
 		sessionIdOverride ?? uiState.currentSessionId ?? throwError('No current session');
@@ -367,7 +346,7 @@ export async function storeImageBytes({
 		type: contentType,
 	});
 
-	await idb.openTransaction(['ImageFile', 'ImagePreviewFile'], { tx }, async (tx) => {
+	await openTransaction(['ImageFile', 'ImagePreviewFile'], { mode: 'readwrite' }, async (tx) => {
 		await tx.objectStore('ImageFile').put({
 			id,
 			contentType,

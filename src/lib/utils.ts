@@ -1844,3 +1844,16 @@ export type Tuple<T, Size extends 1 | 2 | 3 | 4> = Size extends 1
 			: Size extends 4
 				? [T, T, T, T]
 				: never;
+
+// Source - https://stackoverflow.com/a/78664219
+// Posted by JamieGL
+// Retrieved 2026-12-19, License - CC BY-SA 4.0
+export type ExhaustiveTuple<
+	TUnion,
+	TTuple extends readonly any[],
+	TOriginal extends readonly any[] = TTuple,
+> = TTuple extends readonly [infer F, ...infer R]
+	? Exclude<TUnion, F> extends never
+		? TOriginal
+		: ExhaustiveTuple<Exclude<TUnion, F>, R, TOriginal>
+	: never;

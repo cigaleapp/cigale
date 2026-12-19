@@ -24,6 +24,7 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 	import IconExpand from '~icons/ri/arrow-right-s-line';
 	import IconTrash from '~icons/ri/delete-bin-line';
 	import { IsMobile } from '#lib/mobile.svelte.js';
+	import { openTransaction } from '#lib/transactions.js';
 	import { uiState } from '#lib/uistate.svelte.js';
 
 	import ButtonIcon from './ButtonIcon.svelte';
@@ -31,12 +32,11 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 	import DebugOnly from './DebugOnly.svelte';
 	import { DragSelect } from './dragselect.svelte.js';
 	import { galleryItemsGrouper, galleryItemsSorter } from './gallery.js';
-	import { openTransaction } from './idb.svelte.js';
 	import { deleteImageOrSound } from './images.js';
 	import { defineKeyboardShortcuts } from './keyboard.svelte.js';
 	import Logo from './Logo.svelte';
 	import { mutationobserver, resizeobserver } from './mutations.js';
-	import { deleteObservation } from './observations.js';
+	import { deleteObservation, deleteSubjects } from './observations.js';
 	import OverflowableText from './OverflowableText.svelte';
 	import { cancelTask } from './queue.svelte.js';
 	import { isDebugMode } from './settings.svelte.js';
@@ -371,25 +371,9 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 									dangerous
 									help="Suppprimer tout les éléments de ce groupe"
 									onclick={async () => {
-										await openTransaction(
-											[
-												'Image',
-												'Observation',
-												'ImageFile',
-												'ImagePreviewFile',
-											],
-											{},
-											async (tx) => {
-												for (const { id } of items) {
-													cancelTask(id, 'Cancelled by user');
-													await deleteObservation(id, {
-														notFoundOk: true,
-														recursive: true,
-													});
-													await deleteImageOrSound(id, tx, true);
-												}
-											}
-										);
+										const ids = items.map((i) => i.id);
+										cancelTask(ids, 'Cancelled by user');
+										await deleteSubjects(ids);
 									}}
 								>
 									<IconTrash />

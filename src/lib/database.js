@@ -452,6 +452,11 @@ export const idComparator = (a, b) => {
 };
 
 /**
+ * @typedef DBIn
+ * @type {{ [table in keyof typeof Tables]: (typeof Tables)[table]['inferIn'] }}
+ */
+
+/**
  * @typedef  ID
  * @type {typeof ID.infer}
  */

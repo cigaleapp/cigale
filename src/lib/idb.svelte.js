@@ -10,11 +10,14 @@ import {
 	Tables,
 } from './database.js';
 import { recomputeSearchIndex } from './search.js';
+import { DBTransaction, openTransaction } from './transactions.js';
 import { displayKeyRange, profiler, safeJSONStringify, transformObject } from './utils.js';
 
 /** @type {number | null} */
 export const previewingPrNumber =
-	import.meta.env.previewingPrNumber === 'null' ? null : import.meta.env.previewingPrNumber;
+	import.meta.env.previewingPrNumber === 'null'
+		? null
+		: (import.meta.env.previewingPrNumber ?? null);
 
 export const databaseName = previewingPrNumber ? `previews/pr-${previewingPrNumber}` : 'database';
 export const databaseRevision = 24;
@@ -23,6 +26,7 @@ const profile = profiler('Database');
 
 /**
  * @import { NeuralEnumInference } from '#lib/schemas/neural.js'
+ * @import { TransactionExecutor } from '#lib/transactions.js'
  */
 
 /**
@@ -40,6 +44,8 @@ const tableNames = Object.keys(Tables);
 /** @type {{[Table in ReactiveTableNames]: Array<typeof Tables[Table]['infer']>}} */
 export const _tablesState = $state({
 	Image: [],
+	Sound: [],
+	AudioFile: [],
 	Metadata: [],
 	Observation: [],
 	Protocol: [],
@@ -236,16 +242,14 @@ function wrangler(table) {
 		// TODO: two signatures, to allow not providing a abortSignal
 		/**
 		 * Create a read-write transaction, execute `actions` given the transaction's object store for that table, and commit the transaction
-		 * @param {AbortSignal|undefined} abortSignal
-		 * @param {(store: import('idb').IDBPObjectStore<IDBDatabaseType, [Table], Table, "readwrite">, sig: AbortSignal | undefined) => void | Promise<void>} actions
+		 * @param {TransactionExecutor<Table[], "readwrite">} executor
 		 * @returns
 		 */
-		async do(abortSignal, actions) {
+		async do(executor) {
 			const loglabel = `do ${table} #${nanoid()}`;
 			console.debug(loglabel);
-			await openTransaction([table], { mode: 'readwrite', abortSignal }, async (tx, sig) => {
-				await actions(tx.objectStore(table), sig);
-			});
+			const tx = new DBTransaction([table], 'readwrite');
+			await tx.open(executor);
 		},
 		/**
 		 * @param {import('idb').IndexNames<IDBDatabaseType, Table>} [index]
@@ -335,7 +339,7 @@ export async function getMany(tableName, keys) {
 		const results = [];
 		const validator = Tables[tableName];
 
-		await openTransaction([tableName], {}, async (tx) => {
+		await openTransaction([tableName], { mode: 'readonly' }, async (tx) => {
 			for (const key of keys) {
 				const found = await tx.objectStore(tableName).get(key);
 				if (!found) continue;
@@ -487,55 +491,6 @@ export async function* iterator(tableName, index = undefined) {
 export function dependencyURI(tableName, key, ...additionalPath) {
 	// @ts-expect-error
 	return ['idb:/', tableName, key, ...additionalPath].filter(Boolean).join('/');
-}
-
-/**
- * Create a transaction, execute `actions`. Commits the transaction and refreshes reactive tables' state for you
- * @template {Array<keyof typeof Tables>} Tables
- * @template {IDBTransactionMode} [Mode="readwrite"]
- * @param {Tables} tableNames
- * @param {object} param1
- * @param {Mode} [param1.mode="readwrite"]
- * @param {string} [param1.session] current session ID, used to refresh session-dependent reactive tables. Defaults to localStorage's currentSessionId
- * @param {AbortSignal} [param1.abortSignal] if provided, the transaction will be aborted when the signal is aborted. Note that in this case, the transaction is not automatically retried, so it's your responsibility to call openTransaction again if you want to retry the transaction after an abort
- * @param {IDBTransactionWithAtLeast<Tables, Mode>} [param1.tx] already existing transaction to use instead of creating a new one. In that case, the transaction is not committed and the reactive tables' state is not refreshed, since it's assumed that a openTransactions() call higher up in the call stack will already do this
- * @param {(tx: IDBTransactionWithAtLeast<Tables, Mode>, sig: AbortSignal | undefined) => void | Promise<void>} actions
- */
-export async function openTransaction(tableNames, { mode, session, abortSignal }, actions) {
-	// @ts-ignore
-	mode ??= 'readwrite';
-
-	session ??= localStorage.getItem('currentSessionId') || '';
-
-	// IndexedDB transactions are auto-comitted, so we can't reuse them reliably. will maybe find a fix for this.
-	// if (tx) {
-	// 	// @ts-ignore
-	// 	console.debug(`txn reuse ${tx.id}`);
-	// 	await actions(tx);
-	// 	return
-	// }
-
-	const txid = nanoid(8);
-
-	console.debug(`txn open ${txid} tables ${tableNames} mode ${mode}`);
-
-	const db = await openDatabase();
-	const newTx = db.transaction(tableNames, mode);
-
-	// @ts-ignore
-	newTx.id = txid;
-
-	// @ts-ignore
-	await actions(newTx, abortSignal);
-
-	// @ts-ignore
-	console.debug(`txn commit ${txid} `);
-
-	await newTx.done;
-
-	for (const table of tableNames.filter(isReactiveTable)) {
-		await tables[table].refresh(session);
-	}
 }
 
 export function databaseHandle() {
@@ -744,7 +699,9 @@ export async function openDatabase() {
 				}
 
 				if (oldVersion < 24) {
-					await rebuildIndexes('Observation');
+					await mutateRows('Observation', async (observation) => {
+						return { sounds: [], ...observation };
+					});
 					await mutateRows('Session', async (session) => {
 						return {
 							...session,
@@ -757,6 +714,8 @@ export async function openDatabase() {
 							}),
 						};
 					});
+
+					await rebuildIndexes('Observation');
 				}
 			}
 

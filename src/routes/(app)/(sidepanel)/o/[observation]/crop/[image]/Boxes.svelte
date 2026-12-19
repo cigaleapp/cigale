@@ -13,13 +13,10 @@
 </script>
 
 <script lang="ts">
-	import type { SelectedBox } from './+page.svelte';
 	import type { CenteredBoundingBox } from '#lib/boundingboxes.js';
+	import type * as DB from '#lib/database.js';
+	import type { SelectedBox } from './+page.svelte';
 
-	import IconFocus from '~icons/ri/crosshair-line';
-	import IconDelete from '~icons/ri/delete-bin-line';
-	import IconRevert from '~icons/ri/reset-left-fill';
-	import IconNeuralNet from '~icons/ri/sparkling-line';
 	import { spectrogramBoundingBoxDomains } from '#lib/audio/spectrogram.js';
 	import {
 		coordsFitter,
@@ -39,6 +36,10 @@
 	import Tooltip from '#lib/Tooltip.svelte';
 	import { uiState } from '#lib/uistate.svelte.js';
 	import { compareBy, mapValues, round } from '#lib/utils.js';
+	import IconFocus from '~icons/ri/crosshair-line';
+	import IconDelete from '~icons/ri/delete-bin-line';
+	import IconRevert from '~icons/ri/reset-left-fill';
+	import IconNeuralNet from '~icons/ri/sparkling-line';
 
 	import {
 		currentMedias,
@@ -70,6 +71,7 @@
 	const medias = $derived(currentMedias());
 	const focusedImageId = $derived(focusedImage()?.id);
 	const firstMedia = $derived(medias.at(0));
+	const mediasWithBoxes = $derived(medias.filter((media) => media.id in boundingBoxes));
 
 	const boundsDomain = $derived.by(() => {
 		if (!firstMedia?.fileId) return;
@@ -117,6 +119,15 @@
 		const { w, h } = mapValues(scaler(box), Math.round);
 		return [w, h];
 	}
+
+	const compareBoxes = compareBy<DB.Image | DB.Sound>((media) => {
+		switch (media._table) {
+			case 'Image':
+				return media.addedAt.toISOString();
+			case 'Sound':
+				return audioBoxDimensions![media.id]?.timestamp;
+		}
+	});
 </script>
 
 <div class="info">
@@ -152,9 +163,7 @@
 	{/if}
 	<section class="boxes">
 		<ul>
-			{#each medias
-				.filter(({ id }) => id in boundingBoxes)
-				.toSorted(compareBy((m) => boundingBoxes[m.id].x)) as image, i (image.id)}
+			{#each mediasWithBoxes.toSorted(compareBoxes) as image, i (image.id)}
 				{const box = $derived(boundingBoxes[image.id])}
 				{const audio = $derived(audioBoxDimensions?.[image.id])}
 				{const initBox = $derived(initialCrops[image.id])}
