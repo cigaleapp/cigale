@@ -24,7 +24,6 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 	import IconExpand from '~icons/ri/arrow-right-s-line';
 	import IconTrash from '~icons/ri/delete-bin-line';
 	import { IsMobile } from '#lib/mobile.svelte.js';
-	import { openTransaction } from '#lib/transactions.js';
 	import { uiState } from '#lib/uistate.svelte.js';
 
 	import ButtonIcon from './ButtonIcon.svelte';
@@ -32,11 +31,10 @@ The zone where dragging can be performed is defined by the _parent element_ of t
 	import DebugOnly from './DebugOnly.svelte';
 	import { DragSelect } from './dragselect.svelte.js';
 	import { galleryItemsGrouper, galleryItemsSorter } from './gallery.js';
-	import { deleteImageOrSound } from './images.js';
 	import { defineKeyboardShortcuts } from './keyboard.svelte.js';
 	import Logo from './Logo.svelte';
 	import { mutationobserver, resizeobserver } from './mutations.js';
-	import { deleteObservation, deleteSubjects } from './observations.js';
+	import { deleteSubjects } from './observations.js';
 	import OverflowableText from './OverflowableText.svelte';
 	import { cancelTask } from './queue.svelte.js';
 	import { isDebugMode } from './settings.svelte.js';

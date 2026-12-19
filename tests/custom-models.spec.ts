@@ -111,7 +111,7 @@ for (const name of ['local file', 'remote source'] as const) {
 				disposition: '1CHW',
 			},
 			model: [0.68, 0.21, 0.11],
-			classmapping: ['a', 'b', 'c'],
+			classes: ['a', 'b', 'c'],
 			output: { name: 'output' },
 		});
 
@@ -252,7 +252,7 @@ async function addCustomNeuralNetwork({
 	app: AppFixture;
 	onnxmodels: ONNXModelsFixture;
 	context: BrowserContext;
-} & ModelConfig) {
+} & Extract<ModelConfig, { input: { type?: 'image' } }>) {
 	const modal = app.modals.byTitle('Ajouter un réseau neuronal');
 
 	const expectSelectedTab = async (name: string) =>
@@ -324,7 +324,7 @@ async function addCustomNeuralNetwork({
 	await expectSelectedTab(config.input.normalized ? 'Normalisés (0—1)' : 'Bruts (0—255)');
 
 	if (config.purpose === 'classify') {
-		if (!Array.isArray(config.classmapping))
+		if (!config.classes)
 			throw new Error('non-array classmapping not supported because flemme mdr');
 
 		await expectSelectedTab('Classification');
@@ -344,7 +344,7 @@ async function addCustomNeuralNetwork({
 			// 	/Le classmapping comporte 4 entrées mais le réseau semble avoir 3 neurones en sortie/
 			// );
 
-			await classmapping.fill(config.classmapping.join('\n'));
+			await classmapping.fill(config.classes.join('\n'));
 			await classmapping.blur();
 		} else {
 			await modal
@@ -359,7 +359,7 @@ async function addCustomNeuralNetwork({
 			const classmappingUrl = 'https://example.com/classes.txt';
 
 			await mockUrl(page, context, classmappingUrl, {
-				body: (config.classmapping as string[]).join('\n'),
+				body: config.classes.join('\n'),
 			});
 
 			await classmapping.fill(classmappingUrl);

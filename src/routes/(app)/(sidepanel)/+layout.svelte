@@ -7,7 +7,7 @@
 	import { promptForFiles } from '#lib/files.js';
 	import * as db from '#lib/idb.svelte.js';
 	import { tables } from '#lib/idb.svelte.js';
-	import { deleteImageOrAudioFile, deleteImageOrSound, imageFileId } from '#lib/images.js';
+	import { imageFileId } from '#lib/images.js';
 	import { ACCEPTED_IMPORT_TYPES } from '#lib/import/index.js';
 	import { defineKeyboardShortcuts } from '#lib/keyboard.svelte.js';
 	import {
@@ -17,16 +17,13 @@
 	} from '#lib/metadata/index.js';
 	import { IsMobile } from '#lib/mobile.svelte.js';
 	import {
-		deleteObservation,
 		deleteSubjects,
 		mergeToObservation,
-		newObservation,
 		splitObservations,
 	} from '#lib/observations.js';
 	import { cancelTask, importMore } from '#lib/queue.svelte.js';
 	import { seo } from '#lib/seo.svelte.js';
 	import { toasts } from '#lib/toasts.svelte.js';
-	import { openTransaction } from '#lib/transactions.js';
 	import { uiState } from '#lib/uistate.svelte.js';
 
 	import TopbarOpenSession from '../TopbarOpenSession.svelte';

@@ -5,6 +5,11 @@
 	import * as onnx from 'onnxruntime-web/webgpu';
 	import { watch } from 'runed';
 
+	import IconArrowDown from '~icons/ri/arrow-down-line';
+	import IconIsScalar from '~icons/ri/bar-chart-horizontal-line';
+	import IconIsTensor from '~icons/ri/brackets-line';
+	import IconFileModel from '~icons/ri/file-settings-line';
+	import IconFileText from '~icons/ri/file-text-line';
 	import ButtonPrimary from '#lib/ButtonPrimary.svelte';
 	import ButtonSecondary from '#lib/ButtonSecondary.svelte';
 	import { Schemas } from '#lib/database.js';
@@ -26,11 +31,6 @@
 	import { toasts } from '#lib/toasts.svelte.js';
 	import { tooltip } from '#lib/tooltips.js';
 	import { entries, keys, switchValue } from '#lib/utils.js';
-	import IconArrowDown from '~icons/ri/arrow-down-line';
-	import IconIsScalar from '~icons/ri/bar-chart-horizontal-line';
-	import IconIsTensor from '~icons/ri/brackets-line';
-	import IconFileModel from '~icons/ri/file-settings-line';
-	import IconFileText from '~icons/ri/file-text-line';
 
 	type Network = (typeof Schemas.CustomNeuralNetwork)['inferIn'];
 	type RemoteNetwork = Network & { source: 'remote' };
@@ -42,14 +42,16 @@
 	} as const;
 
 	const DEFAULT_DATA: Omit<(typeof Schemas.CustomNeuralNetwork)['inferIn'], 'id'> = {
-		purpose: 'classify',
+		purpose: 'classification',
 		filename: '',
 		name: '',
 		output: {},
 		source: 'local',
 		url: '',
-		webgpuReady: false,
+		webgpu: 'ok',
 		input: {
+			// TODO: support audio networks too
+			type: 'image',
 			width: 0,
 			height: 0,
 			disposition: '1CHW',
@@ -403,7 +405,7 @@
 
 			<Field label="Type de réseau">
 				<SegmentedGroup
-					options={['classify', 'detect'] as const}
+					options={['classification', 'detection'] as const}
 					bind:current={data.purpose}
 				>
 					{#snippet option_classify()}
@@ -415,7 +417,7 @@
 				</SegmentedGroup>
 			</Field>
 
-			{#if data.purpose === 'classify'}
+			{#if data.purpose === 'classification'}
 				{const d = data as ClassifyNetwork}
 
 				<Field

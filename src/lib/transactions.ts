@@ -1,5 +1,4 @@
 import type * as DB from './database.js';
-import type { IDBTransactionWithAtLeast } from './idb.svelte.js';
 import type { IDBPTransaction } from 'idb';
 
 import { nanoid } from 'nanoid';
