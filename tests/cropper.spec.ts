@@ -483,14 +483,14 @@ test.describe('Cropper view', () => {
 			await assert(image).toHaveCSS('scale', /^1|none$/);
 
 			await zoomAt(page, 120, 100, 100);
-			await checkImageTransforms(page, 1.728, 208.94, 115.75);
+			await checkImageTransforms(page, 1.728, 208.936, 115.752);
 
 			await page.mouse.down({ button: 'middle' });
 			await zoomAt(page, 0, 50, 50);
 			await page.mouse.up({ button: 'middle' });
 			await page.waitForTimeout(200);
 
-			await checkImageTransforms(page, 1.728, 208.94, 115.75);
+			await checkImageTransforms(page, 1.728, 208.936, 115.752);
 
 			// Make sure no box was created
 			await assert(page.getByText(/Boîte #\d+/)).toHaveCount(1);
@@ -499,7 +499,7 @@ test.describe('Cropper view', () => {
 		test('recalls zoom and pan between image changes', async ({ page, app }) => {
 			const images = await imagesByName(app);
 			await zoomAt(page, 120, 100, 100);
-			await checkImageTransforms(page, 1.728, 208.94, 115.75);
+			await checkImageTransforms(page, 1.728, 208.936, 115.752);
 
 			await page.keyboard.press(controlOrMeta(page, 'ArrowLeft'));
 			await app.path.wait(`/o/_/crop/${images.leaf.fileId}/`);
@@ -511,7 +511,7 @@ test.describe('Cropper view', () => {
 			await page.keyboard.press(controlOrMeta(page, 'ArrowRight'));
 			await app.path.wait(`/o/_/crop/${images.lilFella.fileId}/`);
 
-			await checkImageTransforms(page, 1.728, 208.94, 115.75);
+			await checkImageTransforms(page, 1.728, 208.936, 115.752);
 		});
 	});
 });
