@@ -131,7 +131,7 @@ test.describe('Camera', () => {
 		await quit(page);
 		await app.path.wait('/(app)/(sidepanel)/import');
 
-		await page.getByRole('button', { name: "Capture d'image ou de son" }).click();
+		await page.getByRole('button', { name: "Capture d'images ou de son" }).click();
 		await app.path.wait('/(app)/capture');
 		await app.loading.maybeWait();
 
@@ -253,7 +253,7 @@ test.describe('Timers', () => {
 			},
 		});
 
-		await page.getByRole('button', { name: "Capture d'image ou de son" }).click();
+		await page.getByRole('button', { name: "Capture d'images ou de son" }).click();
 		await app.path.wait('/(app)/capture');
 		await app.loading.maybeWait();
 	});
