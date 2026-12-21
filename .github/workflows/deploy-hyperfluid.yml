@@ -77,16 +77,12 @@ jobs:
           --public
           --wait
           --wait-timeout 300
-      # TODO: move back to this once quota issue is resolved...
-      - name: Restart app
+      - name: Update app
         if: ${{ !inputs.delete && steps.deployment.outputs.exists == 'true' }}
-        run: hfctl apps restart $APP
-      # - name: Update app
-      #   if: ${{ !inputs.delete && steps.deployment.outputs.exists == 'true' }}
-      #   run: hfctl apps update $APP
-      #     --image $IMAGE
-      #     --wait
-      #     --wait-timeout 300
+        run: hfctl apps update $APP
+          --image $IMAGE
+          --wait
+          --wait-timeout 300
       - name: Get deployment URL
         if: ${{ !inputs.delete }}
         id: deployed

@@ -90,10 +90,7 @@ jobs:
     name: Build docker image
     uses: ./.github/workflows/docker.yml
     with:
-      # XXX: DONT MERGE
-      # cant update the deployed image's tag 
-      # because of a storage quota issue…
-      tag: sha-46cf7489c15f36858cc3379f0028bf7161d414e5
+      tag: sha-${{ github.sha }}
       artifact: ${{ inputs.artifact-web }}
 
   deploy:
