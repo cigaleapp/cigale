@@ -202,7 +202,7 @@
 		"handlebars": "^4.7.9",
 		"idb": "^8.0.3",
 		"jimp": "1.6.0",
-		"jsonata": "^2.2.2",
+		"jsonata": "^2.3.3",
 		"layerchart": "^2.5.1",
 		"libraw-wasm": "^1.6.0",
 		"maplibre-gl": "^6.5.0",

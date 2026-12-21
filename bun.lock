@@ -56,7 +56,7 @@
         "handlebars": "^4.7.9",
         "idb": "^8.0.3",
         "jimp": "1.6.0",
-        "jsonata": "^2.2.2",
+        "jsonata": "^2.3.3",
         "layerchart": "^2.5.1",
         "libraw-wasm": "^1.6.0",
         "maplibre-gl": "^6.5.0",
@@ -2121,7 +2121,7 @@
 
     "json-stringify-safe": ["json-stringify-safe@5.0.1", "", {}, "sha512-ZClg6AaYvamvYEE82d3Iyd3vSSIjQ+odgjaTzRuO3s7toCdFKczob2i0zCh7JE8kWn17yvAWhUVxvqGwUalsRA=="],
 
-    "jsonata": ["jsonata@2.2.2", "", {}, "sha512-XDFH2PuaAXv0AXJEWwElXbqADmKFGKMLMkFb+qOz0EhjQW2EIJ6pgtordLU+4u3IVERyBfqy6bi6kZKEncvRqA=="],
+    "jsonata": ["jsonata@2.3.3", "", {}, "sha512-F7YHWbFEsv0ar9Azybz7H//PnFeLxlTSPaHymY+UkH1CrF/KxDDFMogQuuTPzdkrn9fku/NI9K0K6rk3gb0tVQ=="],
 
     "jsonc-parser": ["jsonc-parser@3.3.1", "", {}, "sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ=="],
 
