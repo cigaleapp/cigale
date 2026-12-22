@@ -35,7 +35,7 @@
 		onerror,
 		placeholder: _placeholder = '',
 		type: inputType = 'text',
-		Type = type.string,
+		Type: Schema = type.string,
 	}: Props = $props();
 
 	const placeholder = $derived(
@@ -62,7 +62,7 @@
 	onblur={async ({ currentTarget }) => {
 		focused = false;
 		try {
-			await onblur(Type.assert(currentTarget.value), (v) => (value = v));
+			await onblur(Schema.assert(currentTarget.value), (v) => (value = v));
 		} catch (err) {
 			onerror?.(err);
 		}
