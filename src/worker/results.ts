@@ -43,6 +43,8 @@ import { toCSV } from '../lib/results.svelte.js';
 import { unlessAborted } from '../lib/utils.js';
 import { openDatabase, swarp } from './index.js';
 
+// TODO: sounds support
+
 swarp.generateResultsExport(
 	async ({ sessionId, include, cropPadding, jsonSchemaURL, format }, notify, { abortSignal }) => {
 		const db = await openDatabase();
@@ -60,6 +62,7 @@ swarp.generateResultsExport(
 		const observations = await db.getAllFromIndex('Observation', 'sessionId', sessionId);
 		abortSignal?.throwIfAborted();
 		const imagesFromDatabase = await db.getAllFromIndex('Image', 'sessionId', sessionId);
+		// const soundsFromDatabase = await db.getAllFromIndex('Sound', 'sessionId', sessionId);
 		abortSignal?.throwIfAborted();
 		const metadataDefinitions = await db
 			.getAll('Metadata')
@@ -130,6 +133,7 @@ swarp.generateResultsExport(
 
 		if (include !== 'metadataonly') {
 			total += observations.flatMap((o) => o.images).length;
+			// TODO: sounds support
 			for (const [observation, imageId] of observations.flatMap((o) =>
 				o.images.map((img) => [o, img] as const)
 			)) {
@@ -654,9 +658,11 @@ async function prepare({
 				protocolMetadataValues('observations+images', protocolUsed, metadata)
 			),
 			images: [],
+			sounds: [],
 		};
 		abortSignal?.throwIfAborted();
 
+		// TODO: sounds
 		for (const [i, imageId] of obs.images.entries()) {
 			const databaseImage = sessionImages.find((i) => i.id === imageId);
 			if (!databaseImage) continue;

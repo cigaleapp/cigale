@@ -235,7 +235,6 @@
 				>
 					{#if analyzingModel}
 						<LoadingSpinner />
-
 						Analyse…
 					{:else}
 						<IconFileModel />
@@ -323,7 +322,7 @@
 					</div>
 				{/if}
 
-				{#snippet layer(layer: onnx.ValueMetadata)}
+				{#snippet layer(layer: import('onnxruntime-web').ValueMetadata)}
 					<li class="layer">
 						<div class="identity">
 							{#if layer.isTensor}
@@ -606,7 +605,9 @@
 		</fieldset>
 	</form>
 
-	{const validation = $derived(Schemas.CustomNeuralNetwork.omit('id')(data))}
+	{const validation = $derived(
+		Schemas.CustomNeuralNetwork.omit('id').and({ input: { type: '"image"' } })(data)
+	)}
 
 	{#if validation instanceof ArkErrors}
 		<ul class="validation-errors">
@@ -614,9 +615,11 @@
 				<li>{line}</li>
 			{/each}
 		</ul>
-	{/if}
 
-	<DebugOnly {data} />
+		<pre>{JSON.stringify(data, null, 2)}</pre>
+	{:else}
+		<DebugOnly {data} />
+	{/if}
 
 	{#snippet footer({ close })}
 		<ButtonSecondary onclick={close}>Annuler</ButtonSecondary>

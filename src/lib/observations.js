@@ -1,15 +1,13 @@
 import { generateId } from '#lib/database.js';
-
-import * as db from './idb.svelte.js';
-import { tables } from './idb.svelte.js';
-import { deleteImageOrAudioFile, deleteImageOrSound, isValidImageId } from './images.js';
+import { tables } from '#lib/idb.svelte.js';
+import { deleteImageOrAudioFile, deleteImageOrSound, isValidImageId } from '#lib/images.js';
 import {
 	mergeMetadataFromMediaAndObservations,
 	serializeMetadataFullValue,
-} from './metadata/index.js';
-import { openTransaction } from './transactions.js';
-import { uiState } from './uistate.svelte.js';
-import { compareBy, entries, mapValues, nonnull, transformObject } from './utils.js';
+} from '#lib/metadata/index.js';
+import { openTransaction } from '#lib/transactions.js';
+import { uiState } from '#lib/uistate.svelte.js';
+import { compareBy, entries, mapValues, nonnull, transformObject } from '#lib/utils.js';
 
 /**
  * @import * as DB from '#lib/database.js'
@@ -323,7 +321,7 @@ export async function ensureNoEmptyObservations(tx) {
 					observation.images.map((imageId) => tx.objectStore('Image').get(imageId))
 				);
 				const sounds = await Promise.all(
-					observation.images.map((imageId) => tx.objectStore('Image').get(imageId))
+					observation.images.map((imageId) => tx.objectStore('Sound').get(imageId))
 				);
 				const existingImages = images.filter(nonnull);
 				const existingSounds = sounds.filter(nonnull);

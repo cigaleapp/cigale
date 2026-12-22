@@ -58,9 +58,9 @@ export const ModelInputAudio = ModelInputBase.merge({
 		"Durée d'un chunk (un batch) envoyée au modèle. On envoie donc des chunks (batches) de samplerate * duration points"
 	),
 	// TODO: support different values
-	batched: 'true',
-	channels: type.enumerated('mono'),
-	precision: type.enumerated('float32'),
+	batched: 'true = true',
+	channels: type.enumerated('mono').default('mono'),
+	precision: type.enumerated('float32').default('float32'),
 });
 
 export const ModelInputImage = ModelInputBase.merge({
@@ -197,7 +197,7 @@ export const NeuralEnumInference = ModelSettingsBase.merge(
  * @typedef {typeof NeuralBoundingBoxInference.infer | typeof NeuralEnumInference.infer} NeuralInference
  */
 
-export const ModelSettings = ModelSettingsBase.omit('model').merge(
+export const ModelSettings = ModelSettingsBase.merge(
 	type.or(
 		NeuralEnumInference.merge({
 			purpose: '"classification"',
@@ -206,7 +206,7 @@ export const ModelSettings = ModelSettingsBase.omit('model').merge(
 			purpose: '"detection"',
 		})
 	)
-);
+).omit('model');
 
 export const CustomNeuralNetworkSchema = ModelSettings.merge({
 	id: ID,
