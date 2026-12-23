@@ -158,7 +158,7 @@ export async function mapClassificationScores({
 	}
 
 	if (!settings?.select) {
-		return results;
+		return results.map((o, i) => ({ ...o, selected: i === 0 }));
 	}
 
 	const selector = settings.select;
