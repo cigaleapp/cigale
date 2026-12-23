@@ -81,6 +81,7 @@ testBasic('can export to a DarwinCore Archive', async ({ page, app }) => {
 	await goToSessionPage(page);
 
 	await app.metadata.textbox('Distance parcourue').fill('1312');
+	await app.metadata.textbox('Hauteur de la strate herbacée').fill('6.7');
 
 	await app.tabs.go('results');
 
