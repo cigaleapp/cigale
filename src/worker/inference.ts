@@ -216,10 +216,12 @@ swarp.classify(async ({ kind, subjectId, metadataIds, inferenceSessionId }, _, t
 				// XXX: DONT MERGE
 				debug: true,
 			})) {
-				const [best, ...others] = scores;
+				const selection = scores.filter((o) => o.selected);
+				const [best, ...others] = selection;
 
 				await storeMetadataValue({
 					db,
+					type: 'enum',
 					abortSignal: tools.abortSignal,
 					metadataId: metadataIds.target,
 					subjectId: subjectId,
@@ -227,7 +229,9 @@ swarp.classify(async ({ kind, subjectId, metadataIds, inferenceSessionId }, _, t
 					confidence: best.score,
 					alternatives: others.map((o) => o.key),
 					confidences: Object.fromEntries(
-						others.map((o) => [serializeMetadataValue(o.key), o.score])
+						scores
+							.filter((o) => o.key === best.key)
+							.map((o) => [serializeMetadataValue(o.key), o.score])
 					),
 				});
 			}
@@ -245,7 +249,7 @@ swarp.classify(async ({ kind, subjectId, metadataIds, inferenceSessionId }, _, t
 				throw new Error(`Fichier audio ${subject.fileId} non trouvé`);
 			}
 
-			const [best, ...others] = await classifyAudio({
+			const results = await classifyAudio({
 				input: { ...input, crop: cropbox },
 				output,
 				audioFile: Tables.AudioFile.from(file),
@@ -255,10 +259,13 @@ swarp.classify(async ({ kind, subjectId, metadataIds, inferenceSessionId }, _, t
 				debug: inferenceSessionId?.includes('|custom|'),
 			});
 
+			const [best, ...others] = results.filter((o) => o.selected);
+
 			if (!best) return {};
 
 			await storeMetadataValue({
 				db,
+				type: "enum",
 				abortSignal: tools.abortSignal,
 				metadataId: metadataIds.target,
 				subjectId,

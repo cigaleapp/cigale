@@ -16,7 +16,7 @@ import { runModel } from './models.js';
 const STD: Tuple<number, 3> = [0.229, 0.224, 0.225]; // valeurs de normalisation pour la classification
 const MEAN: Tuple<number, 3> = [0.485, 0.456, 0.406]; // valeurs de normalisation pour la classification
 
-export type ScoredClass = { key: string; score: number };
+export type ScoredClass = { key: string; score: number; selected?: boolean };
 
 /**
  * @returns  scores for each class in each image
@@ -172,5 +172,5 @@ export async function mapClassificationScores({
 
 	if (!selection) throw new Error("La sélection (output.select) n'a pas renvoyé de résultat");
 
-	return results.filter((result) => selection.includes(result.key));
+	return results.map((result) => ({ ...result, selected: selection.includes(result.key) }));
 }

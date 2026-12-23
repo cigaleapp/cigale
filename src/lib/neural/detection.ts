@@ -95,7 +95,9 @@ export async function* inferAudioBoundingBoxes({
 				abortSignal,
 			});
 
-			const classification = results.at(0) ?? null;
+			const selected = results.filter((o) => o.selected);
+
+			const classification = selected.at(0) ?? null;
 
 			if (!classification) {
 				if (currentBox) yield currentBox;
@@ -121,7 +123,7 @@ export async function* inferAudioBoundingBoxes({
 
 			if (currentBox) yield currentBox;
 			currentBox = {
-				classes: results,
+				classes: selected,
 				coords,
 				score: classification.score,
 				bufferIndex: 0,
