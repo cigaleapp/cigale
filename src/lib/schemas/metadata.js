@@ -2,7 +2,15 @@ import { type } from 'arktype';
 
 import { parseISOSafe } from '../date.js';
 import { EXIF_FIELDS_DETAILS } from '../exiffields.js';
-import { ensureArray, entries, mapValues, nonnull, transformObject, unique } from '../utils.js';
+import {
+	ensureArray,
+	entries,
+	keys,
+	mapValues,
+	nonnull,
+	transformObject,
+	unique,
+} from '../utils.js';
 import {
 	ColorHex,
 	DarwinCoreFieldShorthand,
@@ -66,6 +74,8 @@ export const MetadataType = type.or(
 	type("'file'", '@', METADATA_TYPES.file.help),
 	type("'surface'", '@', METADATA_TYPES.surface.help)
 );
+
+const METADATA_TYPE_NAMES = keys(METADATA_TYPES);
 
 /**
  * @typedef {typeof MetadataType.infer} MetadataType
@@ -151,9 +161,14 @@ export const MetadataValue = type({
 	}),
 });
 
-export const MetadataValueParsed = MetadataValue.merge({
-	value: MetadataRuntimeValueAny,
-});
+export const MetadataValueParsed = type.or(
+	...METADATA_TYPE_NAMES.map((type) =>
+		MetadataValue.merge({
+			value: MetadataRuntimeValue[type],
+			alternatives: MetadataRuntimeValue[type].array(),
+		})
+	)
+);
 
 /**
  * @template {import('arktype').Type} Key
