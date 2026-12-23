@@ -273,13 +273,20 @@ export class CaptureDevice {
 		await this.changeTimerConfig({});
 	}
 
-	async changeTimerConfig(changes: Partial<Record<'sound' | 'photo', number | null>>) {
+	async changeTimerConfig(
+		changes: number | null | Partial<Record<'sound' | 'photo', number | null>>
+	) {
 		if (!uiState.currentSession) return;
 
-		const selections = {
+		let selections = {
 			...uiState.currentSession.captureModeSelectedTimer,
-			...changes,
 		};
+
+		if (typeof changes === 'number' || changes === null) {
+			selections[this.selectedType] = changes;
+		} else {
+			selections = { ...selections, ...changes };
+		}
 
 		const index = selections[this.selectedType];
 
