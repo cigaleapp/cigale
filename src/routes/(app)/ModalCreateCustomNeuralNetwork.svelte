@@ -606,7 +606,7 @@
 	</form>
 
 	{const validation = $derived(
-		Schemas.CustomNeuralNetwork.omit('id').and({ input: { type: '"image"' } })(data)
+		Schemas.CustomNeuralNetwork.in.omit('id').and({ input: { type: '"image"' } })(data)
 	)}
 
 	{#if validation instanceof ArkErrors}
@@ -624,7 +624,7 @@
 	{#snippet footer({ close })}
 		<ButtonSecondary onclick={close}>Annuler</ButtonSecondary>
 		<ButtonPrimary
-			disabled={nameAlreadyTaken || !Schemas.CustomNeuralNetwork.allows({ ...data, id: '_' })}
+			disabled={nameAlreadyTaken || !Schemas.CustomNeuralNetwork.in.allows({ ...data, id: '_' })}
 			onclick={async () => {
 				if (data.source === 'local') {
 					if (!onnxFile) return;
