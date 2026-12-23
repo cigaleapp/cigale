@@ -19,7 +19,7 @@
 		onerror?: (_err: unknown) => void;
 		onblur?: (
 			_newValue: T['infer'],
-			_setValueTo: (v: T['inferIn']) => void
+			_setValueTo: (_v: T['inferIn']) => void
 		) => void | Promise<void>;
 	}
 
