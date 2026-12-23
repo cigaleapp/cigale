@@ -16,10 +16,10 @@
 		placeholder?: string | { idle: string; focused: string };
 		Type?: T;
 		type?: 'email' | 'text' | 'password';
-		onerror?: (err: unknown) => void;
+		onerror?: (_err: unknown) => void;
 		onblur?: (
-			newValue: T['infer'],
-			setValueTo: (v: T['inferIn']) => void
+			_newValue: T['infer'],
+			_setValueTo: (v: T['inferIn']) => void
 		) => void | Promise<void>;
 	}
 
