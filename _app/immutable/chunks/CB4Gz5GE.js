@@ -1,0 +1,1 @@
+import"./YVUGD8ik.js";import{B as e,C as t,Kt as n,Y as r,q as i,xt as a}from"./D_wATf8j.js";import{t as o}from"./Ga6lyl7Z.js";var s=r(`<div class="badge svelte-qm4qgq"><!></div>`);function c(r,c){var l=s(),u=a(l);e(u,()=>c.children),n(l),t(l,(e,t)=>o?.(e,t),()=>c.tooltip),i(r,l)}export{c as t};

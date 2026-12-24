@@ -1,0 +1,1 @@
+import{n as e}from"../chunks/9C0vUP4u.js";import{Bt as t,Cn as n,Lt as r,S as i}from"../chunks/BqYmfJvk.js";import{t as a}from"../chunks/C1nZK7pa.js";var o=e({load:()=>s});async function s({params:e,parent:a,depends:o}){let s=await a(),c=n(e.id,e.metadata);return o(t(`Metadata`,c,`options`)),{...s,options:await i(r(),c)}}export{a as component,o as universal};

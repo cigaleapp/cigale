@@ -1,0 +1,1 @@
+import{t as e}from"./BUj-qtoH.js";function t(t,n,...r){return typeof t==`object`&&t&&typeof t!=`function`?{...t,class:e(n,...r,t.class)}:{class:e(n,...r)}}export{t};
