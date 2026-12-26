@@ -2,6 +2,8 @@ import { BirdNetZenodo } from '../datasources/birdnet.js';
 import { NameProvider } from '../lib/modules.js';
 import { logger } from '../lib/progress.js';
 
+const IGNORED_TAXON_GROUPS = ['Anthropogenic', 'Geophony', 'Music'];
+
 export class BirdNetClassmapping implements NameProvider {
 	name = 'birdnet' as const;
 
@@ -13,10 +15,13 @@ export class BirdNetClassmapping implements NameProvider {
 
 	async *scan() {
 		for (const row of await this.zenodo.one('classmapping', {
-			record: 'https://zenodo.org/records/20703646',
-			file: 'BirdNET+_V3.0-preview3.1_Global_11K_Labels.csv',
+			record: 'https://zenodo.org/records/24362980',
+			file: 'BirdNET+_V3.0_Global_12K_Labels.csv',
 		})) {
-			const name = row.sci_name
+			// Filter out non-animal sounds
+			if (IGNORED_TAXON_GROUPS.includes(row.taxon_group)) continue;
+
+			const name = row.scientific_name
 				.replace(/ \(Domestic type\)$/, '')
 				.replace(/ f\. domestica$/, '')
 				.replace(/^(\w+ \w+) x \w+$/, '$1');
@@ -26,7 +31,7 @@ export class BirdNetClassmapping implements NameProvider {
 			const clade = { 1: 'genus', 2: 'species', 3: 'subspecies' }[wordcount];
 
 			if (!clade) {
-				logger.warn(`skipping ${row.sci_name} because its clade is unclear`);
+				logger.warn(`skipping ${row.scientific_name} because its clade is unclear`);
 				continue;
 			}
 
@@ -43,7 +48,16 @@ export class BirdNetClassmapping implements NameProvider {
 					{
 						priority: 1,
 						extra: {
-							extraKeys: [`birdnet:${row.id}`],
+							synonyms: [row.common_name_en, row.common_name_fr]
+								.map((syn) => syn.trim())
+								.filter(Boolean),
+							extraKeys: Object.entries({
+								birdnet: row.birdnet_id,
+								ebird: row.ebird_code,
+								inaturalist: row.inat_id,
+							})
+								.filter(([, id]) => Boolean(id.trim()))
+								.map(([label, id]) => `${label}/${id}`.trim()),
 						},
 					},
 				],

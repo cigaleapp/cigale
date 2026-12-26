@@ -11,16 +11,11 @@ import { loadLocale } from 'wuchale/load-utils';
 
 // oxlint-disable-next-line import/default
 import { localeFromNavigator } from '#lib/i18n.js';
-import {
-	databaseHandle,
-	databaseName,
-	databaseRevision,
-	openTransaction,
-	tables,
-} from '#lib/idb.svelte.js';
+import { databaseHandle, databaseName, databaseRevision, tables } from '#lib/idb.svelte.js';
 import { autoUpdateProtocols } from '#lib/protocols.js';
 import { getSetting } from '#lib/settings.svelte.js';
 import { toasts } from '#lib/toasts.svelte.js';
+import { openTransaction } from '#lib/transactions.js';
 import { isLocalhost, profiler, progressSplitter, switchValue } from '#lib/utils.js';
 import { LOCAL_STORAGE, PROCEDURES } from '#worker/procedures.js';
 import WebWorker from '#worker/start.js?worker';
@@ -221,7 +216,7 @@ export async function load({ url }) {
 
 async function initializeSettings() {
 	setLoadingMessage('Initialisation des réglages par défaut…');
-	await openTransaction(['Metadata', 'Protocol', 'Settings'], {}, async (tx) => {
+	await openTransaction(['Settings'], { mode: 'readwrite' }, async (tx) => {
 		await tx.objectStore('Settings').put({
 			id: 'defaults',
 			protocols: [],

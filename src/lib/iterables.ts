@@ -41,6 +41,10 @@ export class Channel<T> {
 	#closed = false;
 	#pushedCount = 0;
 
+	#reader: ReadableStreamDefaultReader<T> | null = null;
+	#aborted = false;
+	#abortReason: unknown;
+
 	BUSYWAIT_INITIAL_INTERVAL = 5;
 
 	#busywaitInterval = this.BUSYWAIT_INITIAL_INTERVAL;
@@ -75,12 +79,15 @@ export class Channel<T> {
 	}
 
 	async push(item: T) {
+		if (this.#aborted) throw this.#abortReason;
+
 		await this.withWriter(async (writer) => {
 			if (this.#closed) {
 				console.warn('attempted to push', item, 'to closed stream, ignoring');
 				return;
 			}
 
+			// rejects with the abort reason if abort() is called while writing
 			await writer.write(item);
 			this.#pushedCount++;
 		});
@@ -92,7 +99,7 @@ export class Channel<T> {
 	}
 
 	async close() {
-		if (this.#closed) return;
+		if (this.#closed || this.#aborted) return;
 		await this.withWriter(async (writer) => {
 			await writer.close();
 			this.#closed = true;
@@ -147,11 +154,25 @@ export class Channel<T> {
 		return binder((data) => this.push(data)).finally(() => this.close());
 	}
 
-	async *[Symbol.asyncIterator](): AsyncIterator<T> {
-		const reader = this.#stream.readable.getReader();
+	/**
+	 * Abandon the channel. Pending and future pushes reject with `reason`, and
+	 * the iterator throws `reason` once the underlying stream drains.
+	 *
+	 * Uses reader.cancel() deliberately: writer.abort() deadlocks while a write is
+	 * pending and unread, while reader.cancel() rejects the pending write with the
+	 * reason and ends the stream cleanly.
+	 */
+	async abort(reason: unknown = new Error('Channel aborted')) {
+		if (this.#closed || this.#aborted) return;
+		this.#aborted = true;
+		this.#abortReason = reason;
+		if (this.#reader) await this.#reader.cancel(reason).catch(() => {});
+	}
 
+	async *[Symbol.asyncIterator](): AsyncIterator<T> {
+		this.#reader = this.#stream.readable.getReader();
 		while (true) {
-			const { value, done } = await reader.read();
+			const { value, done } = await this.#reader.read();
 
 			if (done) {
 				break;
@@ -159,6 +180,8 @@ export class Channel<T> {
 				yield value;
 			}
 		}
+
+		if (this.#aborted) throw this.#abortReason;
 	}
 }
 

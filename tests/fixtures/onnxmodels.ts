@@ -6,8 +6,10 @@ import { nanoid } from 'nanoid';
 
 import { mockUrl } from '#e2e/utils/core.js';
 
-type ModelConfig =
-	(typeof NeuralEnumInference)['inferIn'] | (typeof NeuralBoundingBoxInference)['inferIn'];
+type ModelConfig = Extract<
+	(typeof NeuralEnumInference)['inferIn'] | (typeof NeuralBoundingBoxInference)['inferIn'],
+	{ input: { type?: 'image' } }
+>;
 
 export type ONNXModelsFixture = {
 	/** Returns a URL string */

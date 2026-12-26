@@ -111,8 +111,9 @@ describe('Zoom', () => {
 	});
 
 	describe('update()', () => {
-		const mockElement = {
-			getBoundingClientRect: () => ({
+		const mockElement = document.createElement('img');
+		mockElement.getBoundingClientRect = () =>
+			({
 				x: 0,
 				y: 0,
 				width: 400,
@@ -122,10 +123,7 @@ describe('Zoom', () => {
 				bottom: 300,
 				right: 400,
 				toJSON: () => ({}),
-			}),
-			offsetHeight: 300,
-			offsetWidth: 400,
-		} as HTMLImageElement;
+			}) as DOMRect;
 
 		describe('wheel event', () => {
 			it('should zoom in on wheel up (negative deltaY)', () => {

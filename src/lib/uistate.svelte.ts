@@ -13,7 +13,8 @@ import { isSessionDependentReactiveTable, Tables } from './database.js';
 import { tables } from './idb.svelte.js';
 import { getMetadataValue } from './metadata/index.js';
 import { defaultClassificationMetadata, defaultCropMetadata } from './protocols.js';
-import { keys, mapValues, omit, pick, sleep, transformObject } from './utils.js';
+import { getCurrentSessionId, setCurrentSessionId } from './sessions.js';
+import { keys, mapValues, omit, pick, sleep, switchConditions, transformObject } from './utils.js';
 
 type NeuralModelSelector = (typeof NeuralModelSelector)['infer'];
 
@@ -72,27 +73,25 @@ export class UIState {
 			imagePreviouslyOpenedInCropper: this.imagePreviouslyOpenedInCropper,
 			previewURLs: Object.fromEntries(this.previewURLs.entries()),
 			globalPreviewURLs: Object.fromEntries(this.globalPreviewURLs.entries()),
-			erroredImages: Object.fromEntries(this.erroredImages.entries()),
-			loadingImages: Array.from(this.loadingImages),
+			erroredImages: Object.fromEntries(this.erroredMedia.entries()),
+			loadingImages: Array.from(this.loadingMedia),
 			queuedImages: Array.from(this.queuedImages),
+			currentSessionId: this.currentSessionId,
+			currentProtocol: this.currentProtocol ? pick(this.currentProtocol, 'id', 'name') : null,
+			cropMetadata: this.cropMetadata ? pick(this.cropMetadata, 'id', 'infer') : null,
+			classificationModels: this.classificationModels,
+			cropModels: this.cropModels,
+			selectedCropModel: this.selectedCropModel,
+			cropInferenceAvailable: this.cropInferenceAvailable,
+			classificationInferenceAvailable: this.classificationInferenceAvailable,
+			allClassificationModels: this.allClassificationModels,
+			allClassificationMetadata: this.allClassificationMetadata,
+			currentSession: this.currentSession ? omit(this.currentSession, 'metadata') : null,
 			keybinds: mapValues(this.keybinds, (bind) =>
 				transformObject(bind, (key, value) =>
 					value instanceof Function ? undefined : [key, value]
 				)
 			),
-			currentSessionId: this.currentSessionId,
-			currentSession: this.currentSession ? omit(this.currentSession, 'metadata') : null,
-			currentProtocol: this.currentProtocol ? pick(this.currentProtocol, 'id', 'name') : null,
-			classificationMetadata: this.classificationMetadata
-				? pick(this.classificationMetadata, 'id', 'infer')
-				: null,
-			cropMetadata: this.cropMetadata ? pick(this.cropMetadata, 'id', 'infer') : null,
-			classificationModels: this.classificationModels,
-			cropModels: this.cropModels,
-			selectedCropModel: this.selectedCropModel,
-			selectedClassificationModel: this.selectedClassificationModel,
-			cropInferenceAvailable: this.cropInferenceAvailable,
-			classificationInferenceAvailable: this.classificationInferenceAvailable,
 		});
 	}
 
@@ -147,8 +146,8 @@ export class UIState {
 	globalPreviewURLs = new SvelteMap<string, string>();
 	/**  Persisted set of inference session IDs loaded on the client */
 	loadedInferenceSessions = new SvelteSet<string>();
-	erroredImages = new SvelteMap<string, string>();
-	loadingImages = new SvelteSet<string>();
+	erroredMedia = new SvelteMap<string, string>();
+	loadingMedia = new SvelteSet<string>();
 	queuedImages = new SvelteSet<string>();
 	keybinds: Keymap = $state({});
 	cropperZoomStates = new SvelteMap<string, ZoomState>();
@@ -156,16 +155,11 @@ export class UIState {
 	_currentSessionId = $state<string | null>(null);
 
 	currentSessionId: string | null = $derived(
-		this._currentSessionId || localStorage.getItem('currentSessionId') || null
+		this._currentSessionId || getCurrentSessionId() || null
 	);
 
 	async setCurrentSession(id: string | null) {
-		if (id === null) {
-			localStorage.removeItem('currentSessionId');
-		} else {
-			localStorage.setItem('currentSessionId', id);
-		}
-
+		setCurrentSessionId(id);
 		this._currentSessionId = id;
 	}
 
@@ -178,6 +172,18 @@ export class UIState {
 	currentProtocol: DB.Protocol | undefined = $derived(
 		tables.Protocol.state.find((p) => p.id === this.currentProtocolId)
 	);
+
+	acceptedMediaType = $derived.by(() => {
+		const types = this.currentProtocol?.media.types ?? [];
+
+		const kind = switchConditions({
+			both: types.length === 2,
+			audio: types[0] === 'audio',
+			image: types[0] === 'image',
+		});
+
+		return kind ?? 'both';
+	});
 
 	/**
 	 * @deprecated we dont have a single classification metadata anymore
@@ -201,8 +207,8 @@ export class UIState {
 
 	cropMetadataId = $derived<NamespacedMetadataID>(this.cropMetadata?.id ?? 'backbone__crop');
 
-	cropMetadataValueOf(image: DB.Image): TypedMetadataValue<'boundingbox'> | undefined {
-		return getMetadataValue(image, 'boundingbox', this.cropMetadataId);
+	cropMetadataValueOf(media: DB.Image | DB.Sound): TypedMetadataValue<'boundingbox'> | undefined {
+		return getMetadataValue(media, 'boundingbox', this.cropMetadataId);
 	}
 
 	/**
@@ -272,11 +278,11 @@ export class UIState {
 	allClassificationMetadata: DB.Metadata[] = $derived.by(() => {
 		const protocol = this.currentProtocol;
 		if (!protocol) return [];
-		const inferenceMetadata = tables.Metadata.state
+
+		return tables.Metadata.state
 			.filter((m) => m.type === 'enum')
 			.filter((m) => protocol.metadata.includes(m.id))
 			.filter((m) => m.infer && 'neural' in m.infer);
-		return inferenceMetadata;
 	});
 
 	/**
@@ -305,6 +311,7 @@ export class UIState {
 			for (const metadata of this.allClassificationMetadata) {
 				result[metadata.id] = this.currentSession?.neuralModels[metadata.id] ?? {
 					kind: 'protocol',
+					metadataId: metadata.id,
 					i: 0,
 				};
 			}
@@ -325,7 +332,9 @@ export class UIState {
 		if (!this.currentProtocolId) return DISABLED;
 		const metadataId = this.cropMetadataId;
 		if (!metadataId) return DISABLED;
-		return this.currentSession?.neuralModels[metadataId] ?? { kind: 'protocol', i: 0 };
+		return (
+			this.currentSession?.neuralModels[metadataId] ?? { kind: 'protocol', metadataId, i: 0 }
+		);
 	});
 
 	selectedCropModelSettings = $derived.by(() => {
@@ -337,7 +346,7 @@ export class UIState {
 			case 'custom': {
 				const network = tables.CustomNeuralNetwork.getFromState(this.selectedCropModel.id);
 				if (!network) return undefined;
-				if (network.purpose !== 'detect') return undefined;
+				if (network.purpose !== 'detection') return undefined;
 				return network;
 			}
 		}
@@ -408,7 +417,7 @@ export class UIState {
 			case 'custom':
 				return tables.CustomNeuralNetwork.getFromState(selector.id);
 			case 'protocol': {
-				return tables.Metadata.getFromState(metadataId).infer?.neural?.[selector.i];
+				return tables.Metadata.getFromState(metadataId)?.infer?.neural?.[selector.i];
 			}
 		}
 	}

@@ -73,7 +73,7 @@ test.describe('Camera', () => {
 			},
 		});
 
-		await page.getByRole('button', { name: 'Prendre des photos' }).click();
+		await page.getByRole('button', { name: "Capture d'images ou de son" }).click();
 		await app.path.wait('/(app)/capture');
 		// The capture page's loading indicator is tied to the camera being
 		// ready. The mocked camera can become ready before we start waiting,
@@ -131,7 +131,7 @@ test.describe('Camera', () => {
 		await quit(page);
 		await app.path.wait('/(app)/(sidepanel)/import');
 
-		await page.getByRole('button', { name: 'Prendre des photos' }).click();
+		await page.getByRole('button', { name: "Capture d'images ou de son" }).click();
 		await app.path.wait('/(app)/capture');
 		await app.loading.maybeWait();
 
@@ -158,6 +158,8 @@ test.describe('Camera', () => {
 		await expect(app.gallery.card(null)).toHaveCount(0);
 	});
 });
+
+test.describe('Microphone', () => {});
 
 test.describe('Timers', () => {
 	test.use({ permissions: ['geolocation'], geolocation: { latitude: 67, longitude: 69 } });
@@ -251,7 +253,7 @@ test.describe('Timers', () => {
 			},
 		});
 
-		await page.getByRole('button', { name: 'Prendre des photos' }).click();
+		await page.getByRole('button', { name: "Capture d'images ou de son" }).click();
 		await app.path.wait('/(app)/capture');
 		await app.loading.maybeWait();
 	});

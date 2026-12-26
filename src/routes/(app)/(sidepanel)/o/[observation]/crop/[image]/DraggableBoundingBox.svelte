@@ -4,12 +4,18 @@
 	import { watch } from 'runed';
 	import { tick } from 'svelte';
 
-	import { coordsScaler, withinBoundingBox } from '#lib/BoundingBoxes.svelte.js';
+	import { page } from '$app/state';
+	import {
+		coordsFitter,
+		coordsNormalizer,
+		coordsScaler,
+		domainFromDimensions,
+		withinBoundingBox,
+	} from '#lib/boundingboxes.js';
 	import { imageIdToFileId } from '#lib/images.js';
 	import { isDebugMode } from '#lib/settings.svelte.js';
 	import { Fingers } from '#lib/touch/fingers.svelte.js';
 	import { mapValues } from '#lib/utils.js';
-	import { page } from '$app/state';
 
 	import { fittedImageRect, NewBoundingBox } from './DraggableBoundingBox.svelte.js';
 
@@ -28,12 +34,13 @@
 		// eslint-disable-next-line no-unused-vars
 		oncreate: (box: Rect) => Promise<string | null> | string | null;
 		transformable: boolean;
-		cursor?: string;
+		cursor?: string | undefined;
 		createMode: 'clickanddrag' | '2point' | '4point' | 'off';
 		movable: boolean;
 		disabled?: boolean;
 		zoom: Zoom;
 		imageFileID?: string;
+		subjectFitMode: 'contain' | 'cover' | 'fill';
 	}
 
 	let {
@@ -48,6 +55,7 @@
 		createMode,
 		zoom,
 		imageFileID,
+		subjectFitMode,
 	}: Props = $props();
 
 	// Using a writable $derived here causes the state to not update until onmouseup, idk why
@@ -115,24 +123,15 @@
 
 	const imageRect = $derived(
 		fittedImageRect(
+			subjectFitMode,
 			{ clientHeight, clientWidth, naturalHeight, naturalWidth, clientTop, clientLeft },
 			zoom
 		)
 	);
 
-	const toPixel = $derived(
-		coordsScaler({
-			x: imageRect.width,
-			y: imageRect.height,
-		})
-	);
-
-	const fromPixel = $derived(
-		coordsScaler({
-			x: 1 / imageRect.width,
-			y: 1 / imageRect.height,
-		})
-	);
+	const pixelsDomain = $derived(domainFromDimensions(imageRect));
+	const toPixel = $derived(coordsFitter(pixelsDomain));
+	const fromPixel = $derived(coordsNormalizer(pixelsDomain));
 
 	// eslint-disable-next-line no-unused-vars
 	const boundingBoxesPixels = $derived(mapValues(boundingBoxes, toPixel as (box: Rect) => Rect));
@@ -195,45 +194,7 @@
 		},
 	});
 
-	$effect(() => {
-		if (fingers.none && createMode === 'clickanddrag') {
-			draggingCorner.setAll(false);
-			creatingBoundingBox = false;
-			newBoundingBox.reset();
-		}
-	});
-</script>
-
-<svelte:window
-	// Handles cancellation when dragging out of bounds
-	onpointermove={({ target }) => {
-		if (!(target instanceof Element)) return;
-		if (!creatingBoundingBox) return;
-		if (createMode !== 'clickanddrag') return;
-
-		if (target.closest('.change-area') !== changeAreaRef) {
-			// Bail out if we were dragging a new bounding box, but we left the image (change area)
-			console.warn('Dragging has gone outside change area, bailing out. Target is', target);
-			fingers.reset();
-			draggingCorner.setAll(false);
-			creatingBoundingBox = false;
-			newBoundingBox.reset();
-		}
-	}}
-/>
-
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div
-	bind:this={changeAreaRef}
-	class="change-area"
-	class:debug={isDebugMode()}
-	class:precise={!movable && !transformable}
-	style:left="{imageRect.x}px"
-	style:top="{imageRect.y}px"
-	style:width="{imageRect.width}px"
-	style:height="{imageRect.height}px"
-	style:cursor
-	onpointerup={async ({ button }) => {
+	async function handleChangeAreaPointerUp({ button }: Pick<PointerEvent, 'button'>) {
 		if (disabled) return;
 		// Don't react to mousewheel clicks, those pan around
 		if (button === 1) return;
@@ -250,8 +211,15 @@
 			await onchange?.(draggingImageId, boundingBoxes[draggingImageId]);
 		}
 		draggingImageId = '';
-	}}
-	onpointerdown={({ clientX, clientY, currentTarget, button }) => {
+	}
+
+	function handleChangeAreaPointerDown({
+		clientX,
+		clientY,
+		currentTarget,
+		button,
+	}: PointerEvent) {
+		if (!(currentTarget instanceof Element)) return;
 		if (disabled) return;
 		// Don't react to mousewheel clicks, those pan around
 		if (button === 1) return;
@@ -268,9 +236,10 @@
 			return;
 		creatingBoundingBox = true;
 		newBoundingBox.registerPoint(x, y);
-	}}
+	}
+
 	// Handles starting an interaction
-	onpointermove={({ movementX, movementY, button }) => {
+	function handleChangeAreaPointerMove({ movementX, movementY, button }: PointerEvent) {
 		// Multi-finger gestures are not handled here
 		// but rather at CropSurface, since it's for zooming & panning around
 		if (fingers.multiple) return;
@@ -338,10 +307,34 @@
 			boundingBox.width += dx;
 			boundingBox.height += dy;
 		}
+	}
+</script>
+
+<svelte:window
+	// Handles cancellation when dragging out of bounds
+	onpointermove={async (event) => {
+		const { target } = event;
+		if (!(target instanceof Element)) return;
+		if (createMode !== 'clickanddrag') return;
+
+		if (target.closest('.change-area') !== changeAreaRef) {
+			await handleChangeAreaPointerMove(event);
+		}
 	}}
->
-	{#if isDebugMode()}
-		<code class="debug" style:color="red">
+	onpointerup={async (event) => {
+		const { target } = event;
+		if (!(target instanceof Element)) return;
+		if (createMode !== 'clickanddrag') return;
+
+		if (target.closest('.change-area') !== changeAreaRef) {
+			await handleChangeAreaPointerUp(event);
+		}
+	}}
+/>
+
+{#if isDebugMode()}
+	<div class="debuginfo" style:color="red">
+		<code>
 			{fingers.count} fingers <br />
 			{#snippet point(x: number, y: number)}
 				{Math.round(x)} {Math.round(y)}
@@ -368,7 +361,24 @@
 				{/each}
 			{/if}
 		</code>
-	{/if}
+	</div>
+{/if}
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+	bind:this={changeAreaRef}
+	class="change-area"
+	class:debug={isDebugMode()}
+	class:precise={!movable && !transformable}
+	style:left="{imageRect.x}px"
+	style:top="{imageRect.y}px"
+	style:width="{imageRect.width}px"
+	style:height="{imageRect.height}px"
+	style:cursor
+	onpointerup={handleChangeAreaPointerUp}
+	onpointerdown={handleChangeAreaPointerDown}
+	onpointermove={handleChangeAreaPointerMove}
+>
 	{#if createMode === '2point' || createMode === '4point'}
 		{#each newBoundingBox.points as { x, y }, i (i)}
 			{#if x !== 0 && y !== 0}
@@ -467,9 +477,18 @@
 
 	.change-area.debug {
 		outline: 2px dashed red;
-		font-size: 0.7rem;
+	}
 
-		.debug {
+	.debuginfo {
+		position: absolute;
+		display: inline-block;
+		top: 0;
+		left: 0;
+		z-index: 10;
+		font-size: 0.7rem;
+		pointer-events: none;
+
+		code {
 			background: rgba(0 0 0 / 0.66);
 		}
 	}

@@ -1,25 +1,28 @@
-<script generics="T extends import('arktype').Type = typeof import('arktype').type.string">
+<script lang="ts" generics="T extends Type = typeof type.string">
+	import type { Type } from 'arktype';
+
 	import { type } from 'arktype';
 
 	import { tooltip } from './tooltips.js';
 
-	/**
-	 * @typedef {object} Props
-	 * @property {string} label
-	 * @property {string} value
-	 * @property {string} [help] shows a tooltip. supersedes label when discreet
-	 * @property {boolean} [required=false]
-	 * @property {boolean} [disabled=false]
-	 * @property {boolean} [discreet=false] don't show bottom border until hover/focus, show tooltip on hover if no placeholder is set (even if help is not set, using label as tooltip content)
-	 * @property {boolean} [monospace] use a monospace font
-	 * @property {string | { idle: string; focused: string }} [placeholder] give an object to have a different placeholder when focused
-	 * @property {T} [Type=type.string] arktype Type for the value
-	 * @property {'email' | 'text' | 'password'} [type='text'] input type
-	 * @property {(newValue: T['infer'], setValueTo: (v: string) => void) => void | Promise<void>} [onblur] also triggered on component unmount
-	 * @property {(err: unknown) => void} [onerror] called if onblur throws
-	 */
+	interface Props {
+		label: string;
+		value: string;
+		help?: string;
+		required?: boolean;
+		disabled?: boolean;
+		discreet?: boolean;
+		monospace?: boolean;
+		placeholder?: string | { idle: string; focused: string };
+		Type?: T;
+		type?: 'email' | 'text' | 'password';
+		onerror?: (_err: unknown) => void;
+		onblur?: (
+			_newValue: T['infer'],
+			_setValueTo: (_v: T['inferIn']) => void
+		) => void | Promise<void>;
+	}
 
-	/** @type {Props} */
 	let {
 		label,
 		discreet,
@@ -32,8 +35,8 @@
 		onerror,
 		placeholder: _placeholder = '',
 		type: inputType = 'text',
-		Type = type.string,
-	} = $props();
+		Type: Schema = type.string,
+	}: Props = $props();
 
 	const placeholder = $derived(
 		typeof _placeholder === 'string'
@@ -59,7 +62,7 @@
 	onblur={async ({ currentTarget }) => {
 		focused = false;
 		try {
-			await onblur(Type.assert(currentTarget.value), (v) => (value = v));
+			await onblur(Schema.assert(currentTarget.value), (v) => (value = v));
 		} catch (err) {
 			onerror?.(err);
 		}

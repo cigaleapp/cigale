@@ -46,7 +46,7 @@ export async function importPhotos({ page, wait = true, additionalWaitTime = 0 }
 			page.getByRole('button', {
 				// Once we have at least a card, the centered button disappears
 				// and the sidepanel shows
-				name: i === 0 ? 'Choisir des fichiers' : "Plus d'images",
+				name: i === 0 ? 'Choisir des fichiers' : 'Importer plus',
 			}),
 			...batch
 		);

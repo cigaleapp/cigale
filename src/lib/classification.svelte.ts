@@ -4,24 +4,30 @@ import type { CancelablePromise, SwarpcClient } from 'swarpc';
 import { RequestCancelledError } from 'swarpc';
 
 import { databaseHandle, tables } from '#lib/idb.svelte.js';
-import { inferenceModelId } from '#lib/inference.js';
 import { storeMetadataErrors } from '#lib/metadata/storage.js';
+import { inferenceModelId, modelSettings } from '#lib/neural/models.js';
 import { metadataDefinitionComparator } from '#lib/protocols.js';
-import { ModelInput } from '#lib/schemas/neural.js';
 import { uiState } from '#lib/uistate.svelte.js';
-import { safeJSONStringify } from '#lib/utils.js';
+import { safeJSONStringify, switchValue } from '#lib/utils.js';
 
 /**
  * Classifies an image using the current protocol with all configured classification models.
  */
-export async function classifyImage(
+export async function classifyMedia(
 	swarpc: SwarpcClient<typeof PROCEDURES>,
-	id: string,
+	subjectId: string,
 	cancellers: undefined | Map<string, CancelablePromise['cancel']>
 ) {
 	if (!uiState.currentProtocol) {
 		throw new Error('Aucun protocole sélectionné');
 	}
+
+	const kind = Boolean(await tables.Sound.get(subjectId)) ? 'audio' : 'image';
+
+	const table = switchValue(kind, {
+		audio: tables.Sound,
+		image: tables.Image,
+	});
 
 	// Get all classification metadata for the current protocol
 	const allClassificationMetadata = uiState.enabledClassificationMetadata
@@ -49,43 +55,27 @@ export async function classifyImage(
 			continue;
 		}
 
-		const allModels = uiState.allClassificationModels[metadata.id];
-
-		const settings = $state.snapshot(
-			selector.kind === 'protocol'
-				? allModels[selector.i]
-				: tables.CustomNeuralNetwork.getFromState(selector.id)
+		// Generate the inference session ID based on the protocol and model
+		const inferenceSessionId = await inferenceModelId(
+			databaseHandle(),
+			'classification',
+			selector
 		);
 
-		if (!settings) {
-			throw new Error(
-				`Impossible d'inférer ${metadata.id} avec ${JSON.stringify(selector)}: modèle introuvable`
+		// Get what type of media the model accepts
+		const settings = await modelSettings(databaseHandle(), selector);
+		const modelInputType = settings?.input.type ?? 'image';
+
+		if (modelInputType !== kind) {
+			console.warn(
+				`Not classifying ${subjectId} with model ${settings?.name} since it takes ${modelInputType} media, not ${kind}`
 			);
+			continue;
 		}
-
-		if ('purpose' in settings && settings.purpose !== 'classify') {
-			throw new Error(`Le modèle ${settings.name} n'est pas fait pour la classification`);
-		}
-
-		// Generate the inference session ID based on the protocol and model
-		const inferenceSessionId = inferenceModelId(uiState.currentProtocol.id, settings);
-
-		const taskSettings = {
-			input: ModelInput.merge({ '+': 'delete' }).from(settings.input),
-			output: {
-				name: settings.output?.name ?? 'output0',
-				select:
-					// XXX: $state.snapshot turns the type of output.select into a string, idk why cuz at runtime it isnt
-					// TODO: allow custom protocols to define a selector?
-					selector.kind === 'protocol'
-						? allModels[selector.i].output?.select?.toJSON()
-						: undefined,
-			},
-		};
 
 		const { cancel, request: done } = swarpc.classify.cancelable({
-			imageId: id,
-			taskSettings,
+			kind,
+			subjectId,
 			inferenceSessionId,
 			metadataIds: {
 				cropbox: uiState.cropMetadataId,
@@ -93,7 +83,7 @@ export async function classifyImage(
 			},
 		});
 
-		cancellers?.set(`${id}:${metadata.id}`, cancel);
+		cancellers?.set(`${subjectId}:${metadata.id}`, cancel);
 
 		try {
 			await done;
@@ -104,7 +94,7 @@ export async function classifyImage(
 			await storeMetadataErrors(
 				{
 					db: databaseHandle(),
-					subjectId: id,
+					subjectId,
 					sessionId: uiState.currentSessionId,
 					metadataId: metadata.id,
 				},
@@ -114,14 +104,14 @@ export async function classifyImage(
 					stack: error instanceof Error ? (error.stack ?? '') : '',
 					ignored: false,
 					details: {
-						taskSettings,
-						image: await tables.Image.get(id),
 						fullError: safeJSONStringify(error),
+						settings: await modelSettings(databaseHandle(), selector),
+						subject: await table.get(subjectId),
 					},
 				}
 			);
 		}
 	}
 
-	await tables.Image.refresh(uiState.currentSessionId);
+	await table.refresh(uiState.currentSessionId);
 }

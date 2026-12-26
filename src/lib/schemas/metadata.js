@@ -2,13 +2,21 @@ import { type } from 'arktype';
 
 import { parseISOSafe } from '../date.js';
 import { EXIF_FIELDS_DETAILS } from '../exiffields.js';
-import { boundingBoxResolver } from '../inference_utils.js';
-import { ensureArray, entries, mapValues, nonnull, transformObject, unique } from '../utils.js';
+import {
+	ensureArray,
+	entries,
+	keys,
+	mapValues,
+	nonnull,
+	transformObject,
+	unique,
+} from '../utils.js';
 import {
 	ColorHex,
 	DarwinCoreFieldShorthand,
 	FileSize,
 	ID,
+	MediaKind,
 	MIMEType,
 	NamespacedMetadataID,
 	NamespacedMetadataOptionID,
@@ -66,6 +74,8 @@ export const MetadataType = type.or(
 	type("'file'", '@', METADATA_TYPES.file.help),
 	type("'surface'", '@', METADATA_TYPES.surface.help)
 );
+
+const METADATA_TYPE_NAMES = keys(METADATA_TYPES);
 
 /**
  * @typedef {typeof MetadataType.infer} MetadataType
@@ -151,9 +161,14 @@ export const MetadataValue = type({
 	}),
 });
 
-export const MetadataValueParsed = MetadataValue.merge({
-	value: MetadataRuntimeValueAny,
-});
+export const MetadataValueParsed = type.or(
+	...METADATA_TYPE_NAMES.map((type) =>
+		MetadataValue.merge({
+			value: MetadataRuntimeValue[type],
+			alternatives: MetadataRuntimeValue[type].array(),
+		})
+	)
+);
 
 /**
  * @template {import('arktype').Type} Key
@@ -479,6 +494,9 @@ const MetadataBase = type({
 	description: type('string')
 		.describe('Description, pour aider à comprendre la métadonnée')
 		.default(''),
+	'on?': MediaKind.array().describe(
+		'Types de média sur lesquels cette métadonnée est applicable. Si la métadonnée est applicable à tous les types de média, ne pas mettre ce champ. Ignoré pour une métadonnée de session.'
+	),
 	images: URLString.array()
 		.describe(
 			"Liste d'images illustrant cette métadonnée. Utile pour aider les utilisateurs à comprendre ce que représente la métadonnée"
@@ -720,18 +738,7 @@ const MetadataBoundingbox = MetadataBase.and({
 						/** @type {const} */
 						([shape, type('0 <= number <= 1').optional()])
 				),
-			})
-				.array()
-				.pipe((boxes) =>
-					boxes.map((box) => {
-						const atoms = entries(box).filter(([_, value]) => value !== undefined);
-						const resolver = boundingBoxResolver(atoms.map(([shape]) => shape));
-						return resolver(
-							0,
-							atoms.map(([_, value]) => value ?? 0)
-						);
-					})
-				)
+			}).array()
 		).partial()
 	),
 });
