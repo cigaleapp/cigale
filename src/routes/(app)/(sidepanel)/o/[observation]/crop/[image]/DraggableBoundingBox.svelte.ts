@@ -215,6 +215,18 @@ export class NewBoundingBox {
 			this.clickanddrag.width += dx;
 			this.clickanddrag.height -= dy;
 		}
+
+		const clamped = this.clamp({
+			x: this.clickanddrag.x,
+			y: this.clickanddrag.y,
+			width: this.clickanddrag.width,
+			height: this.clickanddrag.height,
+		});
+
+		this.clickanddrag.x = clamped.x;
+		this.clickanddrag.y = clamped.y;
+		this.clickanddrag.width = clamped.width;
+		this.clickanddrag.height = clamped.height;
 	}
 
 	rect() {

@@ -5,7 +5,13 @@
 	import { tick } from 'svelte';
 
 	import { page } from '$app/state';
-	import { coordsScaler, withinBoundingBox } from '#lib/boundingboxes.js';
+	import {
+		coordsFitter,
+		coordsNormalizer,
+		coordsScaler,
+		domainFromDimensions,
+		withinBoundingBox,
+	} from '#lib/boundingboxes.js';
 	import { imageIdToFileId } from '#lib/images.js';
 	import { isDebugMode } from '#lib/settings.svelte.js';
 	import { Fingers } from '#lib/touch/fingers.svelte.js';
@@ -123,19 +129,9 @@
 		)
 	);
 
-	const toPixel = $derived(
-		coordsScaler({
-			x: imageRect.width,
-			y: imageRect.height,
-		})
-	);
-
-	const fromPixel = $derived(
-		coordsScaler({
-			x: 1 / imageRect.width,
-			y: 1 / imageRect.height,
-		})
-	);
+	const pixelsDomain = $derived(domainFromDimensions(imageRect));
+	const toPixel = $derived(coordsFitter(pixelsDomain));
+	const fromPixel = $derived(coordsNormalizer(pixelsDomain));
 
 	// eslint-disable-next-line no-unused-vars
 	const boundingBoxesPixels = $derived(mapValues(boundingBoxes, toPixel as (box: Rect) => Rect));
@@ -198,77 +194,7 @@
 		},
 	});
 
-	$effect(() => {
-		if (fingers.none && createMode === 'clickanddrag') {
-			draggingCorner.setAll(false);
-			creatingBoundingBox = false;
-			newBoundingBox.reset();
-		}
-	});
-</script>
-
-<svelte:window
-	// Handles cancellation when dragging out of bounds
-	onpointermove={({ target }) => {
-		if (!(target instanceof Element)) return;
-		if (!creatingBoundingBox) return;
-		if (createMode !== 'clickanddrag') return;
-
-		if (target.closest('.change-area') !== changeAreaRef) {
-			// Bail out if we were dragging a new bounding box, but we left the image (change area)
-			console.warn('Dragging has gone outside change area, bailing out. Target is', target);
-			fingers.reset();
-			draggingCorner.setAll(false);
-			creatingBoundingBox = false;
-			newBoundingBox.reset();
-		}
-	}}
-/>
-
-{#if isDebugMode()}
-	<div class="debuginfo" style:color="red">
-		<code>
-			{fingers.count} fingers <br />
-			{#snippet point(x: number, y: number)}
-				{Math.round(x)} {Math.round(y)}
-			{/snippet}
-			{#snippet bb({ x, y, width, height }: Rect)}
-				({@render point(x, y)}) × [{@render point(width, height)}]
-			{/snippet}
-			{#each Object.entries(boundingBoxesPixels) as [imageId, box] (imageId)}
-				@{imageId.replace(`${page.params.image}_`, '')} {@render bb(box)}<br />
-			{/each}
-			create {newBoundingBox.ready ? 'ready ' : ''}
-			{#if createMode === 'clickanddrag'}
-				{@render bb(newBoundingBox.clickanddrag)}
-				<br /> &nbsp;&nbsp;&nbsp;dir {@render point(
-					newBoundingBox.clickanddrag.dragDirection.x,
-					newBoundingBox.clickanddrag.dragDirection.y
-				)}
-			{:else if createMode === 'off'}
-				off
-			{:else}
-				<br />
-				{#each newBoundingBox.points as { x, y }, i (i)}
-					#{i} {@render point(x, y)} <br />
-				{/each}
-			{/if}
-		</code>
-	</div>
-{/if}
-
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div
-	bind:this={changeAreaRef}
-	class="change-area"
-	class:debug={isDebugMode()}
-	class:precise={!movable && !transformable}
-	style:left="{imageRect.x}px"
-	style:top="{imageRect.y}px"
-	style:width="{imageRect.width}px"
-	style:height="{imageRect.height}px"
-	style:cursor
-	onpointerup={async ({ button }) => {
+	async function handleChangeAreaPointerUp({ button }: Pick<PointerEvent, 'button'>) {
 		if (disabled) return;
 		// Don't react to mousewheel clicks, those pan around
 		if (button === 1) return;
@@ -285,8 +211,15 @@
 			await onchange?.(draggingImageId, boundingBoxes[draggingImageId]);
 		}
 		draggingImageId = '';
-	}}
-	onpointerdown={({ clientX, clientY, currentTarget, button }) => {
+	}
+
+	function handleChangeAreaPointerDown({
+		clientX,
+		clientY,
+		currentTarget,
+		button,
+	}: PointerEvent) {
+		if (!(currentTarget instanceof Element)) return;
 		if (disabled) return;
 		// Don't react to mousewheel clicks, those pan around
 		if (button === 1) return;
@@ -303,9 +236,10 @@
 			return;
 		creatingBoundingBox = true;
 		newBoundingBox.registerPoint(x, y);
-	}}
+	}
+
 	// Handles starting an interaction
-	onpointermove={({ movementX, movementY, button }) => {
+	function handleChangeAreaPointerMove({ movementX, movementY, button }: PointerEvent) {
 		// Multi-finger gestures are not handled here
 		// but rather at CropSurface, since it's for zooming & panning around
 		if (fingers.multiple) return;
@@ -373,7 +307,77 @@
 			boundingBox.width += dx;
 			boundingBox.height += dy;
 		}
+	}
+</script>
+
+<svelte:window
+	// Handles cancellation when dragging out of bounds
+	onpointermove={async (event) => {
+		const { target } = event;
+		if (!(target instanceof Element)) return;
+		if (createMode !== 'clickanddrag') return;
+
+		if (target.closest('.change-area') !== changeAreaRef) {
+			await handleChangeAreaPointerMove(event);
+		}
 	}}
+	onpointerup={async (event) => {
+		const { target } = event;
+		if (!(target instanceof Element)) return;
+		if (createMode !== 'clickanddrag') return;
+
+		if (target.closest('.change-area') !== changeAreaRef) {
+			await handleChangeAreaPointerUp(event);
+		}
+	}}
+/>
+
+{#if isDebugMode()}
+	<div class="debuginfo" style:color="red">
+		<code>
+			{fingers.count} fingers <br />
+			{#snippet point(x: number, y: number)}
+				{Math.round(x)} {Math.round(y)}
+			{/snippet}
+			{#snippet bb({ x, y, width, height }: Rect)}
+				({@render point(x, y)}) × [{@render point(width, height)}]
+			{/snippet}
+			{#each Object.entries(boundingBoxesPixels) as [imageId, box] (imageId)}
+				@{imageId.replace(`${page.params.image}_`, '')} {@render bb(box)}<br />
+			{/each}
+			create {newBoundingBox.ready ? 'ready ' : ''}
+			{#if createMode === 'clickanddrag'}
+				{@render bb(newBoundingBox.clickanddrag)}
+				<br /> &nbsp;&nbsp;&nbsp;dir {@render point(
+					newBoundingBox.clickanddrag.dragDirection.x,
+					newBoundingBox.clickanddrag.dragDirection.y
+				)}
+			{:else if createMode === 'off'}
+				off
+			{:else}
+				<br />
+				{#each newBoundingBox.points as { x, y }, i (i)}
+					#{i} {@render point(x, y)} <br />
+				{/each}
+			{/if}
+		</code>
+	</div>
+{/if}
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+	bind:this={changeAreaRef}
+	class="change-area"
+	class:debug={isDebugMode()}
+	class:precise={!movable && !transformable}
+	style:left="{imageRect.x}px"
+	style:top="{imageRect.y}px"
+	style:width="{imageRect.width}px"
+	style:height="{imageRect.height}px"
+	style:cursor
+	onpointerup={handleChangeAreaPointerUp}
+	onpointerdown={handleChangeAreaPointerDown}
+	onpointermove={handleChangeAreaPointerMove}
 >
 	{#if createMode === '2point' || createMode === '4point'}
 		{#each newBoundingBox.points as { x, y }, i (i)}
