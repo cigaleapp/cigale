@@ -19,6 +19,7 @@ export type DatasourceName =
 	| 'birdnet'
 	| 'frencharthro'
 	| 'small-collemboles'
+	| 'plantnet'
 	| `debug-${string}`;
 
 export type DatasourceExpirations<Query extends string> = {

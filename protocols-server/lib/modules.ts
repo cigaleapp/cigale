@@ -12,6 +12,7 @@ export type ModuleName =
 	| 'small-collemboles'
 	| 'andrena-model'
 	| 'gdrive'
+	| 'plantnet'
 	// identifiers
 	| 'colxr'
 	// taxonomizers
@@ -31,6 +32,7 @@ export type ModuleName =
 	| 'springtails'
 	| 'bees'
 	| 'lepidoptera'
+	| 'plants'
 	// metadata builders
 	| 'idmybee-characters'
 	// debug stuff

@@ -1,0 +1,149 @@
+# yaml-language-server: $schema=../../static/protocol.schema.json
+
+manifest: v1.0
+id: io.github.cigaleapp.base.plants
+name: Plantes (base)
+
+version: 1
+updates: automatic
+
+source: http://localhost:3000/bases/plants.cigaleprotocol.yaml
+
+usable: false
+summary: Protocole de base pour les plantes
+description: Protocole de base pour les plantes
+
+authors:
+  - name: PlantNet Contributors
+  - name: Gwenn Le Bihan
+    email: gwenn.lebihan7@gmail.com
+
+metadataGroups:
+  taxonomy:
+    name: Taxonomie
+    description: Classification taxonomique de l'espèce
+    # TODO: order here!
+
+metadata:
+  crop:
+    type: boundingbox
+    label: ''
+    required: true
+    description: ''
+    mergeMethod: union
+    groupable: true
+    # TODO: neural inference here?
+
+  species:
+    type: enum
+    label: Espèce
+    required: true
+    description: ''
+    mergeMethod: max
+    groupable: true
+    presentation: dropdown
+    externalOptions:
+      - at: http://localhost:3000/options/plants/species.jsonl
+        format: json-lines
+    infer:
+      neural:
+        - name: Pl@ntCLEF 2024 MobileNetV4-Hybrid-M
+          model: https://huggingface.co/PlantNet/mobilenetv4-hybrid-m-plantclef2024/resolve/main/onnx/model.onnx?download=true
+          input:
+            height: 512
+            width: 512
+            normalized: true
+            # TODO(#2349): normalization params
+            # normalized:
+            #   mean: [0.485, 0.456, 0.406]
+            #   stddev: [0.229, 0.224, 0.225]
+            disposition: 1CHW
+          classmapping: 
+            at: https://huggingface.co/PlantNet/mobilenetv4-hybrid-m-plantclef2024/raw/main/labels.json
+            # TODO(#2344) plain json classmappings
+            format: json-array
+            ref: extraKeys
+            postprocess: |
+              {
+                "neuron": line.index,
+                "value": "plantnet/" & line.parsed.species_id
+              }
+            
+
+  kingdom:
+    type: enum
+    group: taxonomy
+    label: Règne
+    required: true
+    description: ''
+    mergeMethod: max
+    groupable: true
+    presentation: dropdown
+    externalOptions:
+      - at: http://localhost:3000/options/plants/kingdom.jsonl
+        format: json-lines
+
+  phylum:
+    type: enum
+    group: taxonomy
+    label: Phylum
+    required: true
+    description: ''
+    mergeMethod: max
+    groupable: true
+    presentation: dropdown
+    externalOptions:
+      - at: http://localhost:3000/options/plants/phylum.jsonl
+        format: json-lines
+
+  class:
+    type: enum
+    group: taxonomy
+    label: Classe
+    required: true
+    description: ''
+    mergeMethod: max
+    groupable: true
+    presentation: dropdown
+    externalOptions:
+      - at: http://localhost:3000/options/plants/class.jsonl
+        format: json-lines
+
+  order:
+    type: enum
+    group: taxonomy
+    label: Ordre
+    required: true
+    description: ''
+    mergeMethod: max
+    groupable: true
+    presentation: dropdown
+    externalOptions:
+      - at: http://localhost:3000/options/plants/order.jsonl
+        format: json-lines
+
+  family:
+    type: enum
+    group: taxonomy
+    label: Famille
+    required: true
+    description: ''
+    mergeMethod: max
+    groupable: true
+    presentation: dropdown
+    externalOptions:
+      - at: http://localhost:3000/options/plants/family.jsonl
+        format: json-lines
+
+  genus:
+    type: enum
+    group: taxonomy
+    label: Genre
+    required: true
+    description: ''
+    mergeMethod: max
+    groupable: true
+    presentation: dropdown
+    externalOptions:
+      - at: http://localhost:3000/options/plants/genus.jsonl
+        format: json-lines
