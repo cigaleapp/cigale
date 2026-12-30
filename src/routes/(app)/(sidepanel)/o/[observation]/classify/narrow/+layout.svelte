@@ -415,12 +415,12 @@
 						<KeyboardHint shortcut="$mod+F" />
 
 						{#if narrowingState.search[tab].query}
-							<span class="count"
-								>{plural(narrowingState.search[tab].resultsCount, [
+							<span class="count">
+								{plural(narrowingState.search[tab].resultsCount, [
 									'# résultat',
 									'# résultats',
-								])}</span
-							>
+								])}
+							</span>
 						{/if}
 					</search>
 					<SegmentedGroup

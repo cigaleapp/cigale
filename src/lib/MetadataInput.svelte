@@ -128,6 +128,46 @@
 		return valueUnit ?? definition.unit;
 	});
 
+	/**
+	 * Numeric inputs display their value through the protocol's `display.format` JSONata
+	 * expression, which evaluates asynchronously. We compute the formatted string in an
+	 * effect rather than with `await` in the template, so this component doesn't require
+	 * Svelte's `experimental.async` compiler option.
+	 */
+	let formattedNumericValue = $state('');
+
+	$effect(() => {
+		if (definition.type !== 'integer' && definition.type !== 'float') return;
+
+		const raw = temporaryValue;
+		const format = definition.display?.format;
+
+		if (raw === undefined) {
+			formattedNumericValue = '';
+			return;
+		}
+
+		if (!format) {
+			formattedNumericValue = raw.toString();
+			return;
+		}
+
+		let cancelled = false;
+		format.evaluate({ value: raw as number }).then(
+			(formatted) => {
+				if (!cancelled) formattedNumericValue = formatted;
+			},
+			() => {
+				// the expression already logged the error, fall back to the raw value
+				if (!cancelled) formattedNumericValue = raw.toString();
+			}
+		);
+
+		return () => {
+			cancelled = true;
+		};
+	});
+
 	let options = $derived(precomputedOptions ?? []);
 	const loadingOptions = $derived(
 		definition.type === 'enum' && !precomputedOptions && options.length === 0
@@ -364,11 +404,7 @@
 
 							await onblur(parsedValue, selectedUnit);
 						}}
-						value={(temporaryValue ?? val) === undefined
-							? ''
-							: display?.format
-								? await display.format.evaluate({ value: temporaryValue ?? val })
-								: (temporaryValue ?? val)!.toString()}
+						value={formattedNumericValue}
 					/>
 					{#if display?.suffix}
 						<div class="suffix">{display.suffix.replaceAll(' ', '\u00A0')}</div>

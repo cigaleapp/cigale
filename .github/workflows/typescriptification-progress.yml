@@ -147,6 +147,101 @@ jobs:
             const jsFiles = (process.env.JS_FILES || "").trim();
             const tsFiles = (process.env.TS_FILES || "").trim();
 
+            // Each edit's diff is the body produced by that edit.
+            const edits = [];
+            let cursor = null;
+            do {
+              const result = await github.graphql(
+                `
+                  query($owner: String!, $repo: String!, $issueNumber: Int!, $cursor: String) {
+                    repository(owner: $owner, name: $repo) {
+                      issue(number: $issueNumber) {
+                        userContentEdits(first: 100, after: $cursor) {
+                          nodes { editedAt diff }
+                          pageInfo { hasNextPage endCursor }
+                        }
+                      }
+                    }
+                  }
+                `,
+                {
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issueNumber: issue_number,
+                  cursor
+                }
+              );
+              const connection = result.repository.issue.userContentEdits;
+              edits.push(...connection.nodes.filter(Boolean));
+              cursor = connection.pageInfo.hasNextPage ? connection.pageInfo.endCursor : null;
+            } while (cursor);
+
+            const progressRegex = /\*\*Progress:\*\* \d+\/\d+ \((\d+(?:\.\d+)?)%\)/;
+            const reports = edits
+              .map((edit) => {
+                const match = edit.diff?.match(progressRegex);
+                return match ? { date: edit.editedAt, percent: Number(match[1]) } : null;
+              })
+              .filter((point) => point !== null)
+              .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+
+            const currentPercent = Number(process.env.PERCENT);
+            if (reports.length === 0 || reports[reports.length - 1].percent !== currentPercent) {
+              reports.push({ date: new Date().toISOString(), percent: currentPercent });
+            }
+            const changes = reports.filter(
+              (point, index) => index === 0 || point.percent !== reports[index - 1].percent
+            );
+            // Keep only the latest report in each calendar month.
+            const months = new Map();
+            const monthInitials = 'JFMAMJJASOND';
+            for (const report of reports) {
+              const date = new Date(report.date);
+              const year = date.getUTCFullYear();
+              const month = date.getUTCMonth();
+              const key = `${year}-${month}`;
+              months.set(key, {
+                date: report.date,
+                percent: report.percent,
+                label: `${monthInitials[month]} '${String(year).slice(-2)}`
+              });
+            }
+            const firstReportDate = new Date(reports[0].date);
+            const extraMonthDate = new Date(
+              Date.UTC(firstReportDate.getUTCFullYear(), firstReportDate.getUTCMonth() - 1, 1)
+            );
+            const extraMonth = {
+              date: extraMonthDate.toISOString(),
+              percent: reports[0].percent,
+              label: 'start'
+            };
+            const chartPoints = [extraMonth, ...months.values()].sort(
+              (a, b) => Date.parse(a.date) - Date.parse(b.date)
+            );
+            const minPercent = Math.min(...chartPoints.map((point) => point.percent));
+            const yMin = Math.max(0, Math.min(95, Math.floor(minPercent / 5) * 5));
+            const chartLabels = chartPoints.map((point) => JSON.stringify(point.label));
+            const chart = [
+              '#### Progress over time',
+              '',
+              '```mermaid',
+              '---',
+              'config:',
+              '  themeVariables:',
+              '    xyChart:',
+              "      plotColorPalette: '#0969da'",
+              '---',
+              'xychart',
+              '    title "TypeScript migration progress"',
+              `    x-axis [${chartLabels.join(', ')}]`,
+              `    y-axis "TypeScript (%)" ${yMin} --> 100`,
+              `    line [${chartPoints.map((point) => point.percent).join(', ')}]`,
+              '```',
+              '',
+              `*Generated from ${changes.length} percentage changes in the issue body edit history; monthly latest values plus one initial month at the earliest known value.*`,
+              ''
+            ].join('\n');
+
             const section = `
             <!-- ts-progress:start -->
             ## TypeScript Migration Progress
@@ -159,6 +254,7 @@ jobs:
 
             **Progress:** ${process.env.TS}/${process.env.TOTAL} (${process.env.PERCENT}%)
 
+            ${chart}
             <details>
             <summary>JavaScript files (${process.env.JS})</summary>
 
@@ -191,9 +287,11 @@ jobs:
               body += "\n\n" + section;
             }
 
-            await github.rest.issues.update({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number,
-              body
-            });
+            if (body !== issue.body) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number,
+                body
+              });
+            }

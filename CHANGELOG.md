@@ -911,6 +911,7 @@ All notable changes to this project will be documented in this file, on a monthl
 - Add messages to make initial load screen more interesting
 - Allow deleting images from cropper view (Closes #389)
 - Disable crop padding UI when export doesnt include cropped images
+- Don't close import URL-preselected protocol modal until import finishes
 - Don't throw inside a catch handler
 - Hide "no inference" indicator icons in navbar when no protocol is selected
 - Hide native titlebar
