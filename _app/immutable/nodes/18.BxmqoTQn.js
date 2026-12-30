@@ -1,0 +1,1 @@
+import{n as e}from"../chunks/9C0vUP4u.js";import{t}from"../chunks/C4TuSCgw.js";import"../chunks/HFOTzf2w.js";import"../chunks/DKaDBjN-.js";import"../chunks/DLCuAXeW.js";var n=e({load:()=>r});async function r({params:e}){await t(`/(app)/(sidepanel)/o/[observation]/classify/narrow/describe`,e)}function i(e){}export{i as component,n as universal};

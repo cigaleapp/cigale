@@ -1,0 +1,1 @@
+import{bt as e,ht as t}from"./DLCuAXeW.js";import{t as n}from"./CBKNlL_n.js";import{Et as r}from"./Ch5ZytpR.js";r();function i({title:i}){(function(n){t()?n():e(()=>{n()})})(()=>{let e=n.currentSession?.name??`C.I.G.A.L.E.`,t=r();document.title=i?t(888,[i,e]):e})}export{i as t};

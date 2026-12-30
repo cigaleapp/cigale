@@ -1,0 +1,1 @@
+import{n as e}from"../chunks/9C0vUP4u.js";import{n as t}from"../chunks/1BAZvF4-.js";import{r as n}from"../chunks/DyZimP2A.js";import"../chunks/mtsr2LRA.js";var r=e({load:()=>i});async function i({url:e}){let r=new URL(n(`sessions/`),e.origin);r.search=e.search,t(307,r)}export{r as universal};

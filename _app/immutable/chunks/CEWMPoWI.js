@@ -1,0 +1,1 @@
+var e;{let t=e||={};t.Heavy=`HEAVY`,t.Medium=`MEDIUM`,t.Light=`LIGHT`}var t;{let e=t||={};e.Success=`SUCCESS`,e.Warning=`WARNING`,e.Error=`ERROR`}export{t as n,e as t};
