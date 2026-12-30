@@ -316,10 +316,9 @@
 										>
 											<DropdownMenu.Group>
 												{#if i.submenu.label}
-													<DropdownMenu.GroupHeading
-														>{i.submenu
-															.label}</DropdownMenu.GroupHeading
-													>
+													<DropdownMenu.GroupHeading>
+														{i.submenu.label}
+													</DropdownMenu.GroupHeading>
 												{/if}
 
 												{#each i.submenu.items as j (j.label)}

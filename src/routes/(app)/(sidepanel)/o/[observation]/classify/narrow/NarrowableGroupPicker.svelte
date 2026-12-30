@@ -57,9 +57,9 @@
 		<button {...props}>
 			<div class="text">
 				<span class="label">Éliminer avec</span>
-				<span class="currently" class:empty={!narrowableGroup}
-					>{narrowableGroup?.name ?? 'Aucun'}</span
-				>
+				<span class="currently" class:empty={!narrowableGroup}>
+					{narrowableGroup?.name ?? 'Aucun'}
+				</span>
 			</div>
 			<IconChoose />
 		</button>

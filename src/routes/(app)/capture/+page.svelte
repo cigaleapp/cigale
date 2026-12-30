@@ -559,8 +559,10 @@
 
 						<svelte:element
 							this={stopwatchPattern.test(formatted) ? 'code' : 'div'}
-							class="line">{formatted}</svelte:element
+							class="line"
 						>
+							{formatted}
+						</svelte:element>
 					{/each}
 				</div>
 			{:else if uiState.currentSession}

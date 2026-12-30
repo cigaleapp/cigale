@@ -66,8 +66,10 @@
 						'/(app)/(sidepanel)/o/[observation]/classify/narrow/describe/',
 						page.params
 					);
-				}}>Décrire</ButtonSecondary
+				}}
 			>
+				Décrire
+			</ButtonSecondary>
 		</div>
 	{/if}
 </main>

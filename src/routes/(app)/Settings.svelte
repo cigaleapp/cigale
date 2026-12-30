@@ -496,7 +496,8 @@
 						onclick={() => {
 							window.location.reload();
 						}}
-						><IconReload />
+					>
+						<IconReload />
 					</ButtonIcon>
 				</div>
 			{:else}

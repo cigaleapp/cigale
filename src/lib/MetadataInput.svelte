@@ -153,17 +153,15 @@
 		}
 
 		let cancelled = false;
-		format
-			.evaluate({ value: raw as number })
-			.then(
-				(formatted) => {
-					if (!cancelled) formattedNumericValue = formatted;
-				},
-				() => {
-					// the expression already logged the error, fall back to the raw value
-					if (!cancelled) formattedNumericValue = raw.toString();
-				}
-			);
+		format.evaluate({ value: raw as number }).then(
+			(formatted) => {
+				if (!cancelled) formattedNumericValue = formatted;
+			},
+			() => {
+				// the expression already logged the error, fall back to the raw value
+				if (!cancelled) formattedNumericValue = raw.toString();
+			}
+		);
 
 		return () => {
 			cancelled = true;
