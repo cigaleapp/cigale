@@ -32,23 +32,36 @@
 			.catch(() => false);
 	}
 
+	/**
+	 * Fetches JSON from the GitHub API, throwing on error responses (e.g. rate limiting).
+	 * Without this, error payloads (which lack the expected fields) would crash rendering.
+	 * @param {string} url
+	 */
+	async function fetchGithubJSON(url) {
+		const res = await fetch(url);
+		if (!res.ok) throw new Error(`GitHub API responded with ${res.status}`);
+		return res.json();
+	}
+
 	const prLink = $derived(`https://github.com/cigaleapp/cigale/pull/${previewingPrNumber}`);
 </script>
 
 {#snippet githubUser(
-	/** @type {{ url: string; html_url: string; login: string; avatar_url: string }} */ user
+	/** @type {{ url: string; html_url: string; login: string; avatar_url: string } | undefined} */ user
 )}
-	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-	<a class="github-user" href={user.html_url} title={`@${user.login}`}>
-		<img src={user.avatar_url} alt="Avatar de {user.login}" />
-		{#await fetch(user.url).then((res) => res.json())}
-			{user.login}
-		{:then { name }}
-			{name || user.login}
-		{:catch _}
-			{user.login}
-		{/await}
-	</a>
+	{#if user}
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+		<a class="github-user" href={user.html_url} title={`@${user.login}`}>
+			<img src={user.avatar_url} alt="Avatar de {user.login}" />
+			{#await fetchGithubJSON(user.url)}
+				{user.login}
+			{:then { name }}
+				{name || user.login}
+			{:catch _}
+				{user.login}
+			{/await}
+		</a>
+	{/if}
 {/snippet}
 
 <Modal
@@ -56,17 +69,19 @@
 	bind:open
 	title="Déploiement de preview pour la PR #{previewingPrNumber}"
 >
-	{#await fetch(`https://api.github.com/repos/cigaleapp/cigale/pulls/${previewingPrNumber}`).then( (res) => res.json() )}
+	{#await fetchGithubJSON(`https://api.github.com/repos/cigaleapp/cigale/pulls/${previewingPrNumber}`)}
 		<p>
 			Déploiement de preview pour la <a href={prLink}>PR #{previewingPrNumber}</a>
 		</p>
 	{:then { title, user, body }}
 		{@const issueNumber = /(Closes|Fixes) #(\d+)/i.exec(body)?.[2]}
 		{#if buildCommit}
-			{#await fetch(`https://api.github.com/repos/cigaleapp/cigale/commits/${buildCommit}`).then( (res) => res.json() )}
+			{#await fetchGithubJSON(`https://api.github.com/repos/cigaleapp/cigale/commits/${buildCommit}`)}
 				<span class="build-date">Chargement…</span>
 			{:then { commit: { committer: { date } } }}
 				<Datetime value={date} show="both" />
+			{:catch _}
+				<!-- no build date available (GitHub API errored) -->
 			{/await}
 		{/if}
 		<p>Ceci est un déploiement de preview</p>
@@ -78,11 +93,13 @@
 			</li>
 			{#if issueNumber}
 				<li>
-					{#await fetch(`https://api.github.com/repos/cigaleapp/cigale/issues/${issueNumber}`).then( (res) => res.json() ) then { title, number, user, html_url }}
+					{#await fetchGithubJSON(`https://api.github.com/repos/cigaleapp/cigale/issues/${issueNumber}`) then { title, number, user, html_url }}
 						<!-- @wc-context: continuation of sentence "deployment PR for..." -->
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 						pour l'issue <a href={html_url}>#{number} {title}</a> de
 						{@render githubUser(user)}
+					{:catch _}
+						<!-- issue unavailable (GitHub API errored) -->
 					{/await}
 				</li>
 			{/if}
