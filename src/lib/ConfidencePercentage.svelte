@@ -19,8 +19,6 @@
 		'show-hundred'?: boolean;
 	}
 
-	// False positive for no-fallback and show-hundred
-	// eslint-disable-next-line svelte/no-unused-props
 	const {
 		value,
 		children,

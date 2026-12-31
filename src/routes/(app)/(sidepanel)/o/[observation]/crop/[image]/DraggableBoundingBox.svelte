@@ -8,7 +8,6 @@
 	import {
 		coordsFitter,
 		coordsNormalizer,
-		coordsScaler,
 		domainFromDimensions,
 		withinBoundingBox,
 	} from '#lib/boundingboxes.js';
