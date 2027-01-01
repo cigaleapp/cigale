@@ -32,8 +32,15 @@ test('basic functionality', async ({ page, app }) => {
 	await importPhotos({ page }, 'lil-fella.jpeg');
 
 	await expect
-		.poll(() => app.db.image.byFilename('lil-fella.jpeg'), { timeout: 60_000 })
-		.toBeDefined();
+		.poll(() => page.evaluate(() => window.uiState?.processing.total ?? 0), { timeout: 10_000 })
+		.toBeGreaterThan(0);
+	await expect
+		.poll(() => page.evaluate(() => window.uiState?.processing.task), {
+			timeout: 60_000,
+			intervals: [1000],
+		})
+		.toBe('');
+	expect(await app.db.image.byFilename('lil-fella.jpeg')).toBeDefined();
 	await app.tabs.go('crop');
 	await app.loading.wait();
 
