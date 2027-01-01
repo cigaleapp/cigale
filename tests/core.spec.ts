@@ -31,6 +31,9 @@ test('basic functionality', async ({ page, app }) => {
 
 	await importPhotos({ page }, 'lil-fella.jpeg');
 
+	await expect
+		.poll(() => app.db.image.byFilename('lil-fella.jpeg'), { timeout: 60_000 })
+		.toBeDefined();
 	await app.tabs.go('crop');
 	await app.loading.wait();
 

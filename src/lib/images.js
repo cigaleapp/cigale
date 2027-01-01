@@ -356,9 +356,8 @@ export function errorMessageImageTooLarge() {
  * @returns {Promise<[[number, number], ArrayBuffer]>} [[original width, original height], resized image data]
  */
 export async function resizeToMaxSize({ source }) {
-	// For some reason top-level import fails
-	const { resize } = await import('pica-gpu');
-	const originalImage = await createImageBitmap(source).catch((error) => {
+	/** @param {unknown} error */
+	const onError = (error) => {
 		throw new Error(
 			ALWAYS_SUPPORTED_TYPES.includes(source.type)
 				? errorMessage(error)
@@ -366,32 +365,35 @@ export async function resizeToMaxSize({ source }) {
 					? `Les fichiers ${humanFormatName(source.type)} ne sont pas encore supportés`
 					: `Le format de fichier ${humanFormatName(source.type)} n'est pas supporté`
 		);
-	});
-	const { width, height } = originalImage;
+	};
 
-	if (width * height > imageLimits.maxResolutionInMP * 1e6) {
-		throw new Error(errorMessageImageTooLarge());
+	const url = URL.createObjectURL(source);
+	try {
+		const image = new Image();
+		image.src = url;
+		await image.decode().catch(onError);
+		const { naturalWidth: width, naturalHeight: height } = image;
+
+		if (width * height > imageLimits.maxResolutionInMP * 1e6) {
+			throw new Error(errorMessageImageTooLarge());
+		}
+
+		const resizedCanvas = document.createElement('canvas');
+		resizedCanvas.width = MAXWIDTH;
+		resizedCanvas.height = MAXHEIGHT({ width, height });
+		resizedCanvas
+			.getContext('2d')
+			?.drawImage(image, 0, 0, MAXWIDTH, MAXHEIGHT({ width, height }));
+
+		return await new Promise((resolve) => {
+			resizedCanvas.toBlob((blob) => {
+				if (!blob) throw new Error('Failed to resize image');
+				blob.arrayBuffer().then((buf) => resolve([[width, height], buf]));
+			}, source.type);
+		});
+	} finally {
+		URL.revokeObjectURL(url);
 	}
-
-	const originalCanvas = document.createElement('canvas');
-	originalCanvas.width = width;
-	originalCanvas.height = height;
-	originalCanvas.getContext('2d')?.drawImage(originalImage, 0, 0);
-
-	const resizedCanvas = document.createElement('canvas');
-	resizedCanvas.width = MAXWIDTH;
-	resizedCanvas.height = MAXHEIGHT(originalImage);
-	resize(originalCanvas, resizedCanvas, {
-		targetWidth: MAXWIDTH,
-		targetHeight: MAXHEIGHT(originalImage),
-		filter: 'mks2013',
-	});
-	return new Promise((resolve) => {
-		resizedCanvas.toBlob((blob) => {
-			if (!blob) throw new Error('Failed to resize image');
-			blob.arrayBuffer().then((buf) => resolve([[width, height], buf]));
-		}, source.type);
-	});
 }
 
 /**
