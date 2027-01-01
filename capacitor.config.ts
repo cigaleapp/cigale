@@ -49,6 +49,8 @@ const config: CapacitorConfig = {
 		},
 		CapacitorUpdater: {
 			autoUpdate: 'atBackground',
+			// CI bundle versions are independent of the native app version.
+			builtinMinimum: false,
 		},
 		CapacitorHttp: {
 			enabled: true,
