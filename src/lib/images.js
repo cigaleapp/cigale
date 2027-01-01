@@ -1,3 +1,5 @@
+// @ts-expect-error exif-parser does not ship type declarations
+import * as exifParser from 'exif-parser';
 import { ulid } from 'ulid';
 
 import { uiState } from '#lib/uistate.svelte.js';
@@ -356,9 +358,8 @@ export function errorMessageImageTooLarge() {
  * @returns {Promise<[[number, number], ArrayBuffer]>} [[original width, original height], resized image data]
  */
 export async function resizeToMaxSize({ source }) {
-	// For some reason top-level import fails
-	const { resize } = await import('pica-gpu');
-	const originalImage = await createImageBitmap(source).catch((error) => {
+	/** @param {unknown} error */
+	const onError = (error) => {
 		throw new Error(
 			ALWAYS_SUPPORTED_TYPES.includes(source.type)
 				? errorMessage(error)
@@ -366,32 +367,70 @@ export async function resizeToMaxSize({ source }) {
 					? `Les fichiers ${humanFormatName(source.type)} ne sont pas encore supportés`
 					: `Le format de fichier ${humanFormatName(source.type)} n'est pas supporté`
 		);
-	});
-	const { width, height } = originalImage;
+	};
+
+	const { width, height, bitmap: originalBitmap } = await readOriginalImage(source, onError);
 
 	if (width * height > imageLimits.maxResolutionInMP * 1e6) {
+		originalBitmap?.close();
 		throw new Error(errorMessageImageTooLarge());
 	}
 
-	const originalCanvas = document.createElement('canvas');
-	originalCanvas.width = width;
-	originalCanvas.height = height;
-	originalCanvas.getContext('2d')?.drawImage(originalImage, 0, 0);
+	// For unrotated JPEGs, let the browser downscale while decoding. This avoids
+	// allocating a full-resolution canvas and GPU textures in WebKit. Other
+	// images use the temporary bitmap returned by readOriginalImage instead.
+	const image =
+		originalBitmap ??
+		(await createImageBitmap(source, {
+			resizeWidth: MAXWIDTH,
+			resizeHeight: MAXHEIGHT({ width, height }),
+		}).catch(onError));
 
-	const resizedCanvas = document.createElement('canvas');
-	resizedCanvas.width = MAXWIDTH;
-	resizedCanvas.height = MAXHEIGHT(originalImage);
-	resize(originalCanvas, resizedCanvas, {
-		targetWidth: MAXWIDTH,
-		targetHeight: MAXHEIGHT(originalImage),
-		filter: 'mks2013',
-	});
-	return new Promise((resolve) => {
-		resizedCanvas.toBlob((blob) => {
-			if (!blob) throw new Error('Failed to resize image');
-			blob.arrayBuffer().then((buf) => resolve([[width, height], buf]));
-		}, source.type);
-	});
+	try {
+		const resizedCanvas = document.createElement('canvas');
+		resizedCanvas.width = MAXWIDTH;
+		resizedCanvas.height = MAXHEIGHT({ width, height });
+		resizedCanvas
+			.getContext('2d')
+			?.drawImage(image, 0, 0, resizedCanvas.width, resizedCanvas.height);
+
+		return await new Promise((resolve, reject) => {
+			resizedCanvas.toBlob((blob) => {
+				if (!blob) {
+					reject(new Error('Failed to resize image'));
+					return;
+				}
+				blob.arrayBuffer().then((buf) => resolve([[width, height], buf]), reject);
+			}, source.type);
+		});
+	} finally {
+		image.close();
+	}
+}
+
+/**
+ * Read the original image, using the JPEG header when orientation doesn't require
+ * a full decode. The caller owns and must close the returned bitmap, if present.
+ * @param {Blob} source
+ * @param {(error: unknown) => never} onError
+ * @returns {Promise<{ width: number; height: number; bitmap: ImageBitmap | undefined }>}
+ */
+async function readOriginalImage(source, onError) {
+	if (source.type === 'image/jpeg') {
+		try {
+			const result = exifParser.create(await source.arrayBuffer()).parse();
+			const dimensions = result.getImageSize();
+			const orientation = result.tags.Orientation;
+			if (dimensions && (orientation === undefined || orientation === 1)) {
+				return { ...dimensions, bitmap: undefined };
+			}
+		} catch {
+			// Let the browser decoder report malformed images with the usual error.
+		}
+	}
+
+	const bitmap = await createImageBitmap(source).catch(onError);
+	return { width: bitmap.width, height: bitmap.height, bitmap };
 }
 
 /**
