@@ -60,6 +60,7 @@ export async function processImageFile({ file, id: fileId, sidecars, extraExif }
 	}
 
 	let originalBytes = await file.arrayBuffer();
+	console.debug('[debug] import bytes', file.name, originalBytes.byteLength);
 
 	if (originalBytes.byteLength > imageLimits.maxMemoryUsageInMB * Math.pow(2, 20)) {
 		toasts.error(null, errorMessageImageTooLarge());
@@ -83,9 +84,12 @@ export async function processImageFile({ file, id: fileId, sidecars, extraExif }
 	if (transcoded.type === 'image/jpeg') {
 		originalBytes = setExifFields(originalBytes, { Orientation: 1 }).buffer;
 		transcoded = new File([originalBytes], transcoded.name, { type: transcoded.type });
+		console.debug('[debug] exif rewritten', originalBytes.byteLength);
 	}
 
+	console.debug('[debug] before resize', transcoded.type, transcoded.size);
 	const [[width, height], resizedBytes] = await resizeToMaxSize({ source: transcoded });
+	console.debug('[debug] after resize', width, height, resizedBytes.byteLength);
 
 	const actualFilename = await storeImageBytes({
 		id: fileId,
@@ -96,6 +100,7 @@ export async function processImageFile({ file, id: fileId, sidecars, extraExif }
 		width,
 		height,
 	});
+	console.debug('[debug] after store', actualFilename);
 
 	const image = await tables.Image.set({
 		id: imageId(fileId, 0),

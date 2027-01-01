@@ -370,7 +370,9 @@ export async function resizeToMaxSize({ source }) {
 		);
 	};
 
+	console.debug('[debug] resize start', source.type, source.size);
 	const { width, height, bitmap: originalBitmap } = await readOriginalImage(source, onError);
+	console.debug('[debug] dimensions', width, height, Boolean(originalBitmap));
 
 	if (width * height > imageLimits.maxResolutionInMP * 1e6) {
 		originalBitmap?.close();
@@ -381,12 +383,14 @@ export async function resizeToMaxSize({ source }) {
 		// For unrotated JPEGs, let the browser downscale while decoding. This avoids
 		// allocating a full-resolution canvas and GPU textures in WebKit. Other
 		// images use the temporary bitmap returned by readOriginalImage instead.
+		console.debug('[debug] native bitmap start', Boolean(originalBitmap));
 		const image =
 			originalBitmap ??
 			(await createImageBitmap(source, {
 				resizeWidth: MAXWIDTH,
 				resizeHeight: MAXHEIGHT({ width, height }),
 			}));
+		console.debug('[debug] native bitmap done');
 
 		try {
 			const resizedCanvas = document.createElement('canvas');
@@ -401,10 +405,12 @@ export async function resizeToMaxSize({ source }) {
 			image.close();
 		}
 	} catch (error) {
+		console.debug('[debug] native bitmap failed', error);
 		// WebKit can run out of memory decoding large JPEGs even with resize
 		// options. Jimp uses its own decoder and works in the inference pipeline.
 		if (source.type === 'image/jpeg') {
 			try {
+				console.debug('[debug] Jimp fallback start');
 				return await resizeJpegWithJimp(source, width, height);
 			} catch (fallbackError) {
 				onError(fallbackError);
@@ -441,7 +447,9 @@ async function resizeJpegWithJimp(source, width, height) {
 	const image = await Jimp.fromBuffer(await source.arrayBuffer(), {
 		'image/jpeg': imageLimits,
 	});
+	console.debug('[debug] Jimp decoded', image.width, image.height);
 	image.resize({ w: MAXWIDTH, h: MAXHEIGHT({ width, height }) });
+	console.debug('[debug] Jimp resized', image.width, image.height);
 
 	const canvas = document.createElement('canvas');
 	canvas.width = image.width;
@@ -468,6 +476,7 @@ async function readOriginalImage(source, onError) {
 			const result = exifParser.create(await source.arrayBuffer()).parse();
 			const dimensions = result.getImageSize();
 			const orientation = result.tags.Orientation;
+			console.debug('[debug] JPEG metadata', dimensions, orientation);
 			if (dimensions && (orientation === undefined || orientation === 1)) {
 				return { ...dimensions, bitmap: undefined };
 			}
