@@ -1,6 +1,6 @@
 import type { PendingStorage } from './pendingstorage.svelte.js';
 
-import { CameraPreview } from '@capacitor-community/camera-preview';
+import { CameraPreview } from '@capgo/camera-preview';
 import { Capacitor } from '@capacitor/core';
 
 import { getCurrentLocation } from '#lib/geolocation.js';
@@ -29,8 +29,8 @@ export type CameraState = {
  */
 export async function cameraStarted(fallback: boolean) {
 	if (!Capacitor.isNativePlatform()) return fallback;
-	const started = await CameraPreview.isCameraStarted();
-	return started.value;
+	const { isRunning } = await CameraPreview.isRunning();
+	return isRunning;
 }
 export async function startCamera(webElement: HTMLElement | null, state: CameraState) {
 	state.failure = '';

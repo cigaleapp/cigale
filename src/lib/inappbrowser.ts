@@ -1,6 +1,6 @@
-import type { OpenWebViewOptions } from '@capgo/inappbrowser';
+import type { OpenWebViewOptions } from '@capgo/capacitor-inappbrowser';
 
-import { InAppBrowser } from '@capgo/inappbrowser';
+import { InAppBrowser } from '@capgo/capacitor-inappbrowser';
 
 type OpenInAppBrowserOptions = {
 	title?: string;
@@ -45,11 +45,11 @@ export async function openInAppBrowser(url: string | URL, options?: OpenInAppBro
 	await InAppBrowser.addListener('urlChangeEvent', async (event) => {
 		if (event.id === instance.id) {
 			instance.currentUrl = event.url;
-			await options.onUrlChange?.(instance, event.url);
+			await options?.onUrlChange?.(instance, event.url);
 		}
 	});
 
-	await instance.open(url, { title: options?.title });
+	await instance.open(url, options?.title === undefined ? {} : { title: options.title });
 }
 
 class InAppBrowserInstance {
@@ -64,18 +64,20 @@ class InAppBrowserInstance {
 	async open(url: string | URL, options?: Omit<OpenWebViewOptions, 'url'>) {
 		try {
 			const webview = await InAppBrowser.openWebView({
-				url,
+				url: url.toString(),
 				...options,
 			});
 
 			this.id = webview.id;
-			this.currentUrl = url;
+			this.currentUrl = url.toString();
 		} catch (error) {
 			console.error('Failed to open URL in in-app browser', error);
 		}
 	}
 
 	async clearCookies() {
+		if (!this.currentUrl) return;
+
 		try {
 			await InAppBrowser.clearCookies({ url: this.currentUrl });
 		} catch (error) {
@@ -84,18 +86,22 @@ class InAppBrowserInstance {
 	}
 
 	async close() {
+		const options = this.id === undefined ? {} : { id: this.id };
+
 		try {
-			await InAppBrowser.close({ id: this.id });
+			await InAppBrowser.close(options);
 		} catch (err) {
 			console.error(
 				'Failed to close in-app browser, it might have already been closed. Calling .hide',
 				err
 			);
-			await InAppBrowser.hide({ url: this.currentUrl });
+			await InAppBrowser.hide(options);
 		}
 	}
 
 	async cookie(key: string) {
+		if (!this.currentUrl) return null;
+
 		const cookies = await InAppBrowser.getCookies({
 			url: this.currentUrl,
 			includeHttpOnly: true,

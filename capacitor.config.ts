@@ -44,6 +44,8 @@ const config: CapacitorConfig = {
 			// Hidden in load() in file://./src/routes/(app)/+layout.js
 			// See https://capacitorjs.com/docs/apis/splash-screen#hiding-the-splash-screen
 			launchAutoHide: false,
+			// Preserve the Capacitor 8 fade-out behavior (the Capacitor 9 default is 0).
+			launchFadeOutDuration: 200,
 		},
 		CapacitorUpdater: {
 			autoUpdate: 'atBackground',

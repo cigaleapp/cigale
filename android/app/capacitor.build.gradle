@@ -7,9 +7,7 @@ android {
   }
 }
 
-apply from: "../capacitor-cordova-android-plugins/cordova.variables.gradle"
 dependencies {
-    implementation project(':capacitor-community-camera-preview')
     implementation project(':capacitor-app')
     implementation project(':capacitor-file-viewer')
     implementation project(':capacitor-filesystem')
@@ -21,9 +19,10 @@ dependencies {
     implementation project(':capawesome-capacitor-device-info')
     implementation project(':capawesome-capacitor-file-picker')
     implementation project(':capawesome-capacitor-keep-awake')
+    implementation project(':capgo-camera-preview')
+    implementation project(':capgo-capacitor-inappbrowser')
     implementation project(':capgo-capacitor-shake')
     implementation project(':capgo-capacitor-updater')
-    implementation project(':capgo-inappbrowser')
 
 }
 
