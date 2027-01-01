@@ -29,6 +29,7 @@ import {
 } from './raw.js';
 import { NeuralBoundingBoxInference } from './schemas/neural.js';
 import { ACCEPTED_SIDECAR_TYPES, processSidecars } from './sidecars.js';
+import { binaryStorage } from './storage/index.js';
 
 export const ACCEPTED_IMPORT_TYPES = [
 	'image/jpeg',
@@ -58,6 +59,14 @@ export async function processImageFile({ file, id: fileId, sidecars, extraExif }
 		toasts.error(null, 'Aucun session active');
 		return;
 	}
+
+	console.debug('[debug] initialize storage');
+	await binaryStorage.resolvePath({
+		area: 'ImageFile',
+		sessionId: uiState.currentSession.id,
+		name: file.name,
+	});
+	console.debug('[debug] storage initialized');
 
 	let originalBytes = await file.arrayBuffer();
 	console.debug('[debug] import bytes', file.name, originalBytes.byteLength);
