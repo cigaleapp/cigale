@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import type { BrowserContext, Page } from '@playwright/test';
 
@@ -57,7 +57,7 @@ export async function setInferenceModels(
  */
 export type PredownloadedModel = {
 	url: string;
-	body: Buffer<ArrayBufferLike>;
+	path: string;
 };
 
 /**
@@ -79,16 +79,20 @@ export async function loadPredownloadedModels(): Promise<PredownloadedModel[]> {
 	const mapping = JSON.parse(raw) as Record<string, string>;
 	const models: PredownloadedModel[] = [];
 	for (const [url, filename] of Object.entries(mapping)) {
-		const body = await readFile(path.join('models', filename)).catch(() => {
+		const filePath = path.join('models', filename);
+		const exists = await stat(filePath).then(
+			() => true,
+			() => false
+		);
+		if (!exists) {
 			if (process.env.CI) {
 				console.warn(
 					`Warning: cannot find '${filename}' in models/. Tests will use the network to fetch ${url}.`
 				);
 			}
-
-			return null;
-		});
-		if (body) models.push({ url, body });
+			continue;
+		}
+		models.push({ url, path: filePath });
 	}
 
 	return models;
@@ -102,7 +106,7 @@ export async function mockPredownloadedModels(
 	context: BrowserContext,
 	models: readonly PredownloadedModel[]
 ) {
-	for (const { url, body } of models) {
+	for (const { url, path: filePath } of models) {
 		// Model requests add a cache marker for the service worker. Ignore it when
 		// matching the original predownloaded URL.
 		await mockUrl(
@@ -112,7 +116,7 @@ export async function mockPredownloadedModels(
 				u.searchParams.delete('x-cigale-cache-as');
 				return new URLPattern(url).test(u);
 			},
-			{ body }
+			{ path: filePath }
 		);
 	}
 }
