@@ -100,6 +100,13 @@ export async function restoreOPFSState(page: Page, input: OPFSTestArg) {
 
 			if (isWebkit) {
 				const { mockOPFS }: typeof import('idb-opfs') = await importModuleSource(idbopfs);
+				// WebKit exposes navigator.storage even when OPFS is unavailable.
+				// mockOPFS only installs when storage is missing, so clear it first.
+				Object.defineProperty(navigator, 'storage', {
+					configurable: true,
+					writable: true,
+					value: undefined,
+				});
 				await mockOPFS({ debug: true });
 			}
 
@@ -173,6 +180,11 @@ export async function mockOPFSOnWebWorkers(page: Page) {
 		const idbopfs: typeof import('idb-opfs') = await import(url);
 		URL.revokeObjectURL(url);
 
+		Object.defineProperty(navigator, 'storage', {
+			configurable: true,
+			writable: true,
+			value: undefined,
+		});
 		await idbopfs.mockOPFS({ debug: true });
 	};
 

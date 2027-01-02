@@ -156,8 +156,8 @@
 				<footer>
 					<LoadingText value={Loading} />
 				</footer>
-			</div></Card
-		>
+			</div>
+		</Card>
 	{/snippet}
 	{#snippet loading()}
 		<div class="error-screen" in:fade={{ duration: 500 }}>

@@ -141,7 +141,6 @@ export default defineConfig({
 
 		sveltekit({
 			extensions: ['.svelte', '.svx'],
-			compilerOptions: { experimental: { async: true } },
 			version: { name: env.BUILD_COMMIT },
 			adapter: adapter({
 				pages: env.ELECTRON_BUILD ? '.vite/build/sveltekit' : 'public',

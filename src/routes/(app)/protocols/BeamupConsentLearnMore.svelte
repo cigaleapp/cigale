@@ -42,9 +42,9 @@
 
 	<p>
 		Pour cela, si vous activez cette option, et quand ce protocole est sélectionné, Cigale
-		enverra les données suivantes au <a target="_blank" href={config.origin}
-			>serveur BeamUp à {domain}</a
-		>
+		enverra les données suivantes au <a target="_blank" href={config.origin}>
+			serveur BeamUp à {domain}
+		</a>
 	</p>
 
 	<ul>
