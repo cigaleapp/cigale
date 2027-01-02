@@ -103,8 +103,8 @@
 							{#each keys(EXIF_FIELDS) as field (field)}
 								<option value={field}>{EXIF_FIELDS[field]}</option>
 							{/each}
-						</datalist></label
-					>
+						</datalist>
+					</label>
 				</div>
 			{/if}
 		{/snippet}

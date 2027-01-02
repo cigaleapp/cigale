@@ -2,7 +2,7 @@ import { tz } from '@date-fns/tz';
 import { ms } from 'convert';
 import { differenceInMinutes, format as formatDate } from 'date-fns';
 
-import { assert, exampleProtocol, expect, test, testKitchensink } from './fixtures.js';
+import { assert, expect, test, testKitchensink } from './fixtures.js';
 import {
 	chooseFirstSession,
 	chooseInDropdown,

@@ -12,7 +12,6 @@ import { defineNetworkFixture } from '@msw/playwright';
 import { test as base } from '@playwright/test';
 import { http, HttpResponse } from 'msw';
 
-import lightProtocol from '../examples/arthropods.light.cigaleprotocol.json' with { type: 'json' };
 import { FixturePaths } from './filepaths.js';
 import { app } from './fixtures/app.js';
 import { forEachTest, forEachWorker } from './fixtures/foreachtest.js';
@@ -95,7 +94,5 @@ export const testKitchensink = _test.extend({
 	storageState: 'tests/fixtures/storage-states/kitchen-sink.json',
 	opfsState: 'tests/fixtures/opfs-states/kitchen-sink.json',
 });
-
-export { lightProtocol as exampleProtocol };
 
 export { assert, expect } from './assertions.js';

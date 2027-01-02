@@ -219,8 +219,8 @@
 								{round(meters * 1e-3, 2)} km
 							{:else}
 								{meters} m
-							{/if}</span
-						>
+							{/if}
+						</span>
 					</Marker>
 				{/each}
 			</GeoJSON>

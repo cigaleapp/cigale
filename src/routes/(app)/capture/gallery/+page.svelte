@@ -98,7 +98,10 @@
 								title={name}
 								image={src}
 								status="ok"
-								dimensions={{ height: windowHeight, width: windowWidth }}
+								dimensions={{
+									height: windowHeight.current ?? 0,
+									width: windowWidth.current ?? 0,
+								}}
 							/>
 						{/snippet}
 						{#snippet content()}

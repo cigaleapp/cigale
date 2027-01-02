@@ -27,7 +27,7 @@
 		remoteExporter.compatibleAccounts.length > 0 ? 'platforms' : 'local'
 	);
 
-	let collapsedExportPanel = $derived((windowWidth ?? 0) <= 1400);
+	let collapsedExportPanel = $derived((windowWidth.current ?? 0) <= 1400);
 </script>
 
 <section class="export" pw-testid="export-results" class:collapsed={collapsedExportPanel}>

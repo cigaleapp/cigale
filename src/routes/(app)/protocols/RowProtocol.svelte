@@ -260,9 +260,9 @@
 		{/if}
 
 		<section class="id">
-			<Tooltip text="Identifiant du protocole"
-				><OverflowableText tag="code" text={id} /></Tooltip
-			>
+			<Tooltip text="Identifiant du protocole">
+				<OverflowableText tag="code" text={id} />
+			</Tooltip>
 		</section>
 	</details>
 </li>

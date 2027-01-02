@@ -198,8 +198,10 @@
 							'fg-warning',
 							'fg-error'
 						)}
-						class="differences-count">{changes.length}{hasMore ? '+' : ''}</span
+						class="differences-count"
 					>
+						{changes.length}{hasMore ? '+' : ''}
+					</span>
 				{/if}
 				Différences avec la version publiée
 			</h3>

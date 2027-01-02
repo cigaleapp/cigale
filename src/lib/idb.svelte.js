@@ -17,9 +17,13 @@ export const previewingPrNumber =
 	import.meta.env.previewingPrNumber === 'null' ? null : import.meta.env.previewingPrNumber;
 
 export const databaseName = previewingPrNumber ? `previews/pr-${previewingPrNumber}` : 'database';
-export const databaseRevision = 21;
+export const databaseRevision = 23;
 
 const profile = profiler('Database');
+
+/**
+ * @import { NeuralEnumInference } from '#lib/schemas/neural.js'
+ */
 
 /**
  * @typedef {typeof import('./database.js').NO_REACTIVE_STATE_TABLES[number]} NonReactiveTableNames
@@ -590,6 +594,25 @@ export async function openDatabase() {
 				}
 			};
 
+			/**
+			 * @param {keyof typeof Tables} tableName
+			 */
+			const createMissingIndexes = async (tableName) => {
+				const schema = Tables[tableName];
+				if (!schema.meta.table) return;
+				const store = tx.objectStore(tableName);
+
+				// Recreate indexes
+				for (const index of schema.meta.table.indexes.slice(1)) {
+					const multiEntry = index.endsWith('[]');
+					const indexName = multiEntry ? index.slice(0, -2) : index;
+
+					if (store.indexNames.contains(indexName)) continue;
+
+					store.createIndex(indexName, indexName, { multiEntry });
+				}
+			};
+
 			if (oldVersion > 0) {
 				// No clean migration path for 1 -> 2, just drop everything
 				if (oldVersion < 2) {
@@ -678,10 +701,37 @@ export async function openDatabase() {
 					await rebuildIndexes('ImageFile');
 					await rebuildIndexes('ImagePreviewFile');
 				}
+
+				if (oldVersion < 22) {
+					await mutateRows('Metadata', async (metadata) => {
+						if (metadata.type !== 'enum') return metadata;
+						if (!metadata.infer?.neural) return metadata;
+						metadata.infer.neural = metadata.infer.neural.map(
+							/**
+							 * @param {typeof NeuralEnumInference.infer & { classmapping: string[] | typeof NeuralEnumInference.infer['classmapping'] }} model
+							 */
+							(model) => {
+								if (model.classmapping && Array.isArray(model.classmapping)) {
+									const { classmapping, ...rest } = model;
+									return { ...rest, classes: classmapping };
+								}
+
+								return model;
+							}
+						);
+
+						return metadata;
+					});
+				}
+
+				if (oldVersion < 23) {
+					await rebuildIndexes('MetadataOption');
+				}
 			}
 
 			for (const [tableName, schema] of tablesByName) {
 				await createTable(tableName, schema);
+				await createMissingIndexes(tableName);
 			}
 		},
 	});

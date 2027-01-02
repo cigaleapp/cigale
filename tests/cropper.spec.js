@@ -2,7 +2,7 @@ import { ms } from 'convert';
 
 import { Schemas } from '../src/lib/database.js';
 import { issue } from './annotations.js';
-import { assert, exampleProtocol, expect, test } from './fixtures.js';
+import { assert, expect, test } from './fixtures.js';
 import {
 	browserConsole,
 	chooseFirstSession,
