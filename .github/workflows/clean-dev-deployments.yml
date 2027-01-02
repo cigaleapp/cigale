@@ -105,7 +105,12 @@ jobs:
           open_prs=$(gh -R ${{ github.repository }} pr list --state open --json number --jq '.[].number')
           echo Open PRs: $open_prs
 
-          directories=$(rclone lsd dataterra:"$BUCKET_NAME"/ | awk '{print $5}')
+          if ! directories=$(rclone lsd dataterra:"$BUCKET_NAME"/ | awk '{print $5}'); then
+            echo "❌ Could not list '$BUCKET_NAME' on the Data Terra gateway."
+            echo "Buckets visible with these credentials:"
+            rclone lsd dataterra: || true
+            exit 1
+          fi
           echo Directories to check: $directories
 
           for directory in $directories; do
