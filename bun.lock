@@ -66,6 +66,7 @@
         "natural-regex": "^0.5.0",
         "onnxruntime-web": "^1.30.0",
         "opfs-mock": "^2.8.0",
+        "pica-gpu": "^0.2.0",
         "piexifjs": "^1.0.6",
         "runed": "^0.37.1",
         "svelte-bottom-sheet": "^2.3.1",
@@ -2475,6 +2476,8 @@
     "pegjs": ["pegjs@0.10.0", "", { "bin": { "pegjs": "bin/pegjs" } }, "sha512-qI5+oFNEGi3L5HAxDwN2LA4Gg7irF70Zs25edhjld9QemOgp0CbvMtbFcMvFtEo1OityPrcCzkQFB8JP/hxgow=="],
 
     "pend": ["pend@1.2.0", "", {}, "sha512-F3asv42UuXchdzt+xXqfW1OGlVBe+mxa2mqI0pg5yAHZPvFmY3Y6drSf/GQ1A86WgWEN9Kzh/WrgKa6iGcHXLg=="],
+
+    "pica-gpu": ["pica-gpu@0.2.0", "", {}, "sha512-vu8rWPXQ1cYiDUv98mjgtgi1S0Wivxd6P7ySp2D6wHyTGhCGcskt6H0i36Q0/UGBAQYa4bF2O6El9Yt9U3wr/w=="],
 
     "picocolors": ["picocolors@1.1.1", "", {}, "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA=="],
 

@@ -1,6 +1,3 @@
-// @ts-expect-error exif-parser does not ship type declarations
-import * as exifParser from 'exif-parser';
-import { Jimp } from 'jimp';
 import { ulid } from 'ulid';
 
 import { uiState } from '#lib/uistate.svelte.js';
@@ -359,8 +356,9 @@ export function errorMessageImageTooLarge() {
  * @returns {Promise<[[number, number], ArrayBuffer]>} [[original width, original height], resized image data]
  */
 export async function resizeToMaxSize({ source }) {
-	/** @param {unknown} error */
-	const onError = (error) => {
+	// For some reason top-level import fails
+	const { resize } = await import('pica-gpu');
+	const originalImage = await createImageBitmap(source).catch((error) => {
 		throw new Error(
 			ALWAYS_SUPPORTED_TYPES.includes(source.type)
 				? errorMessage(error)
@@ -368,125 +366,32 @@ export async function resizeToMaxSize({ source }) {
 					? `Les fichiers ${humanFormatName(source.type)} ne sont pas encore supportés`
 					: `Le format de fichier ${humanFormatName(source.type)} n'est pas supporté`
 		);
-	};
-
-	console.debug('[debug] resize start', source.type, source.size);
-	const { width, height, bitmap: originalBitmap } = await readOriginalImage(source, onError);
-	console.debug('[debug] dimensions', width, height, Boolean(originalBitmap));
+	});
+	const { width, height } = originalImage;
 
 	if (width * height > imageLimits.maxResolutionInMP * 1e6) {
-		originalBitmap?.close();
 		throw new Error(errorMessageImageTooLarge());
 	}
 
-	try {
-		// For unrotated JPEGs, let the browser downscale while decoding. This avoids
-		// allocating a full-resolution canvas and GPU textures in WebKit. Other
-		// images use the temporary bitmap returned by readOriginalImage instead.
-		console.debug('[debug] native bitmap start', Boolean(originalBitmap));
-		const image =
-			originalBitmap ??
-			(await createImageBitmap(source, {
-				resizeWidth: MAXWIDTH,
-				resizeHeight: MAXHEIGHT({ width, height }),
-			}));
-		console.debug('[debug] native bitmap done');
+	const originalCanvas = document.createElement('canvas');
+	originalCanvas.width = width;
+	originalCanvas.height = height;
+	originalCanvas.getContext('2d')?.drawImage(originalImage, 0, 0);
 
-		try {
-			const resizedCanvas = document.createElement('canvas');
-			resizedCanvas.width = MAXWIDTH;
-			resizedCanvas.height = MAXHEIGHT({ width, height });
-			resizedCanvas
-				.getContext('2d')
-				?.drawImage(image, 0, 0, resizedCanvas.width, resizedCanvas.height);
-
-			return [[width, height], await canvasToArrayBuffer(resizedCanvas, source.type)];
-		} finally {
-			image.close();
-		}
-	} catch (error) {
-		console.debug('[debug] native bitmap failed', error);
-		// WebKit can run out of memory decoding large JPEGs even with resize
-		// options. Jimp uses its own decoder and works in the inference pipeline.
-		if (source.type === 'image/jpeg') {
-			try {
-				console.debug('[debug] Jimp fallback start');
-				return await resizeJpegWithJimp(source, width, height);
-			} catch (fallbackError) {
-				onError(fallbackError);
-			}
-		}
-		onError(error);
-	}
-}
-
-/**
- * @param {HTMLCanvasElement} canvas
- * @param {string} type
- * @returns {Promise<ArrayBuffer>}
- */
-function canvasToArrayBuffer(canvas, type) {
-	return new Promise((resolve, reject) => {
-		canvas.toBlob((blob) => {
-			if (!blob) {
-				reject(new Error('Failed to resize image'));
-				return;
-			}
-			blob.arrayBuffer().then(resolve, reject);
-		}, type);
+	const resizedCanvas = document.createElement('canvas');
+	resizedCanvas.width = MAXWIDTH;
+	resizedCanvas.height = MAXHEIGHT(originalImage);
+	resize(originalCanvas, resizedCanvas, {
+		targetWidth: MAXWIDTH,
+		targetHeight: MAXHEIGHT(originalImage),
+		filter: 'mks2013',
 	});
-}
-
-/**
- * @param {Blob} source
- * @param {number} width
- * @param {number} height
- * @returns {Promise<[[number, number], ArrayBuffer]>}
- */
-async function resizeJpegWithJimp(source, width, height) {
-	const image = await Jimp.fromBuffer(await source.arrayBuffer(), {
-		'image/jpeg': imageLimits,
+	return new Promise((resolve) => {
+		resizedCanvas.toBlob((blob) => {
+			if (!blob) throw new Error('Failed to resize image');
+			blob.arrayBuffer().then((buf) => resolve([[width, height], buf]));
+		}, source.type);
 	});
-	console.debug('[debug] Jimp decoded', image.width, image.height);
-	image.resize({ w: MAXWIDTH, h: MAXHEIGHT({ width, height }) });
-	console.debug('[debug] Jimp resized', image.width, image.height);
-
-	const canvas = document.createElement('canvas');
-	canvas.width = image.width;
-	canvas.height = image.height;
-	const context = canvas.getContext('2d');
-	if (!context) throw new Error('Failed to resize image');
-	const imageData = context.createImageData(image.width, image.height);
-	imageData.data.set(image.bitmap.data);
-	context.putImageData(imageData, 0, 0);
-
-	return [[width, height], await canvasToArrayBuffer(canvas, source.type)];
-}
-
-/**
- * Read the original image, using the JPEG header when orientation doesn't require
- * a full decode. The caller owns and must close the returned bitmap, if present.
- * @param {Blob} source
- * @param {(error: unknown) => never} onError
- * @returns {Promise<{ width: number; height: number; bitmap: ImageBitmap | undefined }>}
- */
-async function readOriginalImage(source, onError) {
-	if (source.type === 'image/jpeg') {
-		try {
-			const result = exifParser.create(await source.arrayBuffer()).parse();
-			const dimensions = result.getImageSize();
-			const orientation = result.tags.Orientation;
-			console.debug('[debug] JPEG metadata', dimensions, orientation);
-			if (dimensions && (orientation === undefined || orientation === 1)) {
-				return { ...dimensions, bitmap: undefined };
-			}
-		} catch {
-			// Let the browser decoder report malformed images with the usual error.
-		}
-	}
-
-	const bitmap = await createImageBitmap(source).catch(onError);
-	return { width: bitmap.width, height: bitmap.height, bitmap };
 }
 
 /**

@@ -29,7 +29,6 @@ import {
 } from './raw.js';
 import { NeuralBoundingBoxInference } from './schemas/neural.js';
 import { ACCEPTED_SIDECAR_TYPES, processSidecars } from './sidecars.js';
-import { binaryStorage } from './storage/index.js';
 
 export const ACCEPTED_IMPORT_TYPES = [
 	'image/jpeg',
@@ -60,16 +59,7 @@ export async function processImageFile({ file, id: fileId, sidecars, extraExif }
 		return;
 	}
 
-	console.debug('[debug] initialize storage');
-	await binaryStorage.resolvePath({
-		area: 'ImageFile',
-		sessionId: uiState.currentSession.id,
-		name: file.name,
-	});
-	console.debug('[debug] storage initialized');
-
 	let originalBytes = await file.arrayBuffer();
-	console.debug('[debug] import bytes', file.name, originalBytes.byteLength);
 
 	if (originalBytes.byteLength > imageLimits.maxMemoryUsageInMB * Math.pow(2, 20)) {
 		toasts.error(null, errorMessageImageTooLarge());
@@ -93,12 +83,9 @@ export async function processImageFile({ file, id: fileId, sidecars, extraExif }
 	if (transcoded.type === 'image/jpeg') {
 		originalBytes = setExifFields(originalBytes, { Orientation: 1 }).buffer;
 		transcoded = new File([originalBytes], transcoded.name, { type: transcoded.type });
-		console.debug('[debug] exif rewritten', originalBytes.byteLength);
 	}
 
-	console.debug('[debug] before resize', transcoded.type, transcoded.size);
 	const [[width, height], resizedBytes] = await resizeToMaxSize({ source: transcoded });
-	console.debug('[debug] after resize', width, height, resizedBytes.byteLength);
 
 	const actualFilename = await storeImageBytes({
 		id: fileId,
@@ -109,7 +96,6 @@ export async function processImageFile({ file, id: fileId, sidecars, extraExif }
 		width,
 		height,
 	});
-	console.debug('[debug] after store', actualFilename);
 
 	const image = await tables.Image.set({
 		id: imageId(fileId, 0),
