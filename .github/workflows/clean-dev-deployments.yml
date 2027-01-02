@@ -16,7 +16,7 @@ jobs:
     name: Clean
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      pull-requests: read
     steps:
       - name: Install gh CLI
         run: sudo apt-get install gh -y
@@ -55,7 +55,7 @@ jobs:
           REPO_PR_URL: ${{ github.event.repository.html_url }}/pull
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -o pipefail
+          set -euo pipefail
 
           open_prs=$(gh -R ${{ github.repository }} pr list --state open --json number --jq '.[].number')
           echo Open PRs: $open_prs
@@ -65,7 +65,7 @@ jobs:
 
           for directory in $directories; do
             number=$(basename "$directory" | cut -d'-' -f2)
-            if ! echo "$open_prs" | grep -q "$number"; then
+            if ! echo "$open_prs" | grep -qxF "$number"; then
               echo "💢 $REPO_PR_URL/$number: $directory removed, as $number does not match any open PR"
               ssh dev-deployments "rm -rf $directory"
             else
@@ -77,7 +77,7 @@ jobs:
     name: Clean S3 bucket
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      pull-requests: read
     steps:
       - name: Setup Rclone
         uses: AnimMouse/setup-rclone@v1
@@ -98,12 +98,14 @@ jobs:
         env:
           REPO_PR_URL: ${{ github.event.repository.html_url }}/pull
           GH_TOKEN: ${{ github.token }}
-          BUCKET_NAME: cigale-dev-deployments
+          BUCKET_NAME: ${{ secrets.DATATERRA_DEV_DEPLOYS_BUCKET_NAME }}
         run: |
+          set -euo pipefail
+
           open_prs=$(gh -R ${{ github.repository }} pr list --state open --json number --jq '.[].number')
           echo Open PRs: $open_prs
 
-          directories=$(rclone lsd dataterra:$BUCKET_NAME/ | awk '{print $5}')
+          directories=$(rclone lsd dataterra:"$BUCKET_NAME"/ | awk '{print $5}')
           echo Directories to check: $directories
 
           for directory in $directories; do
@@ -113,9 +115,9 @@ jobs:
               continue
             fi
             number=$(echo "$name" | cut -d'-' -f2)
-            if ! echo "$open_prs" | grep -q "$number"; then
+            if ! echo "$open_prs" | grep -qxF "$number"; then
               echo "💢 $REPO_PR_URL/$number: $directory removed, as $number does not match any open PR"
-              rclone purge dataterra:$BUCKET_NAME/$directory
+              rclone purge dataterra:"$BUCKET_NAME"/"$directory"
             else
               echo "⏭️ $REPO_PR_URL/$number: $directory kept as $number is still open"
             fi
