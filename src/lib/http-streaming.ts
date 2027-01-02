@@ -1,7 +1,7 @@
 import type { NetworkStreamedLinesConfig } from './schemas/network.js';
 import type { Type } from 'arktype';
 
-import { NetworkStreamedLines, NetworkStreamedLinesHeader } from './schemas/network.js';
+import { NetworkStreamedLinesHeader } from './schemas/network.js';
 import { switchValue } from './utils.ts';
 
 interface StreamRequestInit extends RequestInit {
@@ -15,9 +15,8 @@ export async function* httpStreamProcessLines<Schema extends Type>(
 	config: string | NetworkStreamedLinesConfig<Schema>,
 	init?: StreamRequestInit
 ): AsyncIterable<StreamedLine<Schema['infer'], { object: unknown }>> {
-	const { at, postprocess, format } = NetworkStreamedLines(schema).from(
-		typeof config === 'string' ? { at: config, format: 'txt' } : config
-	);
+	const { at, postprocess, format } =
+		typeof config === 'string' ? { at: config, format: 'txt' as const } : config;
 
 	let total: number | undefined;
 	const csv = {
@@ -70,12 +69,12 @@ export async function* httpStreamProcessLines<Schema extends Type>(
 					line: object,
 				});
 
-				yield line.with({ parsed });
+				yield line.with({ context: { object }, parsed });
 			} else {
-				yield line.with({ parsed: schema.assert(object) });
+				yield line.with({ context: { object }, parsed: schema.assert(object) });
 			}
 		} catch (error) {
-			yield line.with({ error, context: { object } });
+			yield line.with({ context: { object }, error });
 		}
 	}
 }
@@ -92,6 +91,7 @@ export async function* httpStreamProcessLines<Schema extends Type>(
  * @param options.signal an AbortSignal to cancel the stream
  * @yields unknown the parsed JSON of each line
  */
+// TODO: figure out a way to cache this offline
 export async function* httpStreamLines(
 	input: string | URL | Request,
 	{ chunkSize = 1024 * 1024, fallback, ...init }: StreamRequestInit = {}

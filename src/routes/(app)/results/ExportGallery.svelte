@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type * as DB from '#lib/database.js';
 
-	import { FULL_IMAGE_CROPBOX, toRelativeCoords } from '#lib/BoundingBoxes.svelte.js';
+	import { FULL_IMAGE_CROPBOX, toRelativeCoords } from '#lib/boundingboxes.js';
 	import CroppedImg from '#lib/CroppedImg.svelte';
 	import { tables } from '#lib/idb.svelte.js';
 	import { uiState } from '#lib/uistate.svelte.js';

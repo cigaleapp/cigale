@@ -1,13 +1,16 @@
-import { classifyImage } from '#lib/classification.svelte.js';
+import { classifyMedia } from '#lib/classification.svelte.js';
+import { inferBoundingBoxes } from '#lib/detection.svelte.js';
 import { errorMessage, plural } from '#lib/i18n.js';
 import { imageFileId } from '#lib/images.js';
-import { inferBoundingBoxes, processImageFile } from '#lib/import.svelte.js';
+import { processImageFile } from '#lib/import/images.svelte.js';
 import { Channel } from '#lib/iterables.js';
 import { sendNotification } from '#lib/notifications.js';
 import { importResultsZip } from '#lib/results.svelte.js';
 import { isSidecar } from '#lib/sidecars.js';
 import { uiState } from '#lib/uistate.svelte.js';
-import { isZip, range } from '#lib/utils.js';
+import { ensureArray, isZip, range } from '#lib/utils.js';
+
+import { processAudioFile } from './import/audio.svelte.js';
 
 /**
  * @type {undefined | ProcessingQueue}
@@ -23,7 +26,7 @@ let processingQueue;
  * @property {object} [detection]
  * @property {string} detection.fileId
  * @property {object} [classification]
- * @property {string} classification.imageId
+ * @property {string} classification.subjectId
  * @property {() => Promise<void>} [ondone] called when the task is done (success or failure)
  */
 
@@ -36,7 +39,7 @@ class ProcessingQueue {
 
 	/**
 	 * @param {object} param0
-	 * @param {import('swarpc').SwarpcClient<typeof import('#worker//procedures.js').PROCEDURES>} param0.swarpc
+	 * @param {import('swarpc').SwarpcClient<typeof import('#worker/procedures.js').PROCEDURES>} param0.swarpc
 	 * @param {Map<string, import("swarpc").CancelablePromise["cancel"]>} [param0.cancellers]
 	 * @param {number} [param0.parallelism]
 	 */
@@ -137,7 +140,7 @@ class ProcessingQueue {
 	 */
 	#drained() {
 		this.log(null, 'Queue was drained');
-		uiState.loadingImages.clear();
+		uiState.loadingMedia.clear();
 		uiState.queuedImages.clear();
 		document.dispatchEvent(new CustomEvent('processing-queue-drained'));
 		setTimeout(() => {
@@ -159,7 +162,7 @@ class ProcessingQueue {
 		}
 
 		if (task.classification) {
-			return task.classification.imageId;
+			return task.classification.subjectId;
 		}
 
 		throw new Error('Task must have either importing, detection or classification');
@@ -225,7 +228,7 @@ class ProcessingQueue {
 		this.tasks = this.tasks.filter((t) => this.taskSubjectId(t) !== taskSubjectId);
 		uiState.processing.removeFile(taskSubjectId);
 		uiState.queuedImages.delete(taskSubjectId);
-		uiState.loadingImages.delete(taskSubjectId);
+		uiState.loadingMedia.delete(taskSubjectId);
 		uiState.processing.total--;
 	}
 
@@ -253,7 +256,7 @@ class ProcessingQueue {
 		this.taskIds.delete(this.taskId(task));
 
 		uiState.queuedImages.delete(this.taskSubjectId(task));
-		uiState.loadingImages.add(this.taskSubjectId(task));
+		uiState.loadingMedia.add(this.taskSubjectId(task));
 
 		const { detection, classification, importing } = task;
 
@@ -264,21 +267,23 @@ class ProcessingQueue {
 				const { file, id } = importing;
 				if (isZip(file.type)) {
 					await importResultsZip(file, id);
+				} else if (file.type.startsWith('audio/')) {
+					await processAudioFile(this.swarpc, importing);
 				} else {
 					await processImageFile(importing);
 				}
 			} else if (detection) {
-				await inferBoundingBoxes(this.swarpc, this.cancellers, detection.fileId);
+				await inferBoundingBoxes(this.swarpc, detection.fileId, this.cancellers);
 			} else if (classification) {
-				await classifyImage(this.swarpc, classification.imageId, this.cancellers);
+				await classifyMedia(this.swarpc, classification.subjectId, this.cancellers);
 			}
 
 			uiState.processing.removeFile(this.taskSubjectId(task));
 		} catch (error) {
 			console.error(`While doing ${this.taskId(task)}: `, { error, task });
-			uiState.erroredImages.set(this.taskSubjectId(task), errorMessage(error));
+			uiState.erroredMedia.set(this.taskSubjectId(task), errorMessage(error));
 		} finally {
-			uiState.loadingImages.delete(this.taskSubjectId(task));
+			uiState.loadingMedia.delete(this.taskSubjectId(task));
 
 			const subscribers = this.#subscribers.get(this.taskId(task)) ?? [];
 			void Promise.all(subscribers.map((sub) => sub()));
@@ -333,7 +338,7 @@ export function detectMore(fileIds) {
  */
 export function classifyMore(imageIds) {
 	scheduleBatch(
-		imageIds.map((imageId) => ({ classification: { imageId } })),
+		imageIds.map((subjectId) => ({ classification: { subjectId } })),
 		{
 			title: 'Classification terminée',
 			body: plural(imageIds.length, ['1 image classée', `# images classées`]),
@@ -343,13 +348,15 @@ export function classifyMore(imageIds) {
 }
 
 /**
- * Cancel a task in the processing queue.
- * @param {string} subjectId
+ * Cancel one or more tasks in the processing queue.
+ * @param {string | string[]} subjectIds
  * @param {string} reason
  * @throws {Error} if the processing queue is not initialized
  */
-export function cancelTask(subjectId, reason) {
-	withQueue((q) => q.cancel(subjectId, reason));
+export function cancelTask(subjectIds, reason) {
+	for (const subjectId of ensureArray(subjectIds)) {
+		withQueue((q) => q.cancel(subjectId, reason));
+	}
 }
 
 /**
@@ -393,7 +400,7 @@ function assertQueueInitialized(queue) {
 /**
  * Initialize the processing queue. Must be called in a root $effect (during component initialization).
  * @param {object} arg0
- * @param {import('swarpc').SwarpcClient<typeof import('#worker//procedures.js').PROCEDURES>} arg0.swarpc
+ * @param {import('swarpc').SwarpcClient<typeof import('#worker/procedures.js').PROCEDURES>} arg0.swarpc
  * @param {Map<string, import("swarpc").CancelablePromise["cancel"]>} [arg0.cancellers]
  * @param {number} [arg0.parallelism]
  */

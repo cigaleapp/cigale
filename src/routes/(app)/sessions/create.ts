@@ -87,7 +87,10 @@ export async function createSession() {
 										if (
 											await satisfiesHardwareRequirements(model.requirements)
 										) {
-											return [metadata.id, { kind: 'protocol', i }] as const;
+											return [
+												metadata.id,
+												{ kind: 'protocol', metadataId: metadata.id, i },
+											] as const;
 										}
 									}
 

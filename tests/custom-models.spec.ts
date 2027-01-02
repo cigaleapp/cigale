@@ -8,14 +8,31 @@ import {
 	NeuralEnumInference,
 } from '../src/lib/schemas/neural.js';
 import { assert, expect, test } from './fixtures.js';
-import { chooseInDropdown, clickInDropdown, mockUrl } from './utils/core.js';
+import { chooseInDropdown, clickInDropdown, mockUrl, pickFiles } from './utils/core.js';
 import { goHome } from './utils/navigation.js';
 import { importPhotos } from './utils/photos.js';
 import { importProtocol } from './utils/protocols.js';
 import { chooseFirstSession, newSession } from './utils/sessions.js';
 
-type ModelConfigEnum = Omit<(typeof NeuralEnumInference)['inferIn'], 'model'> & { model: number[] };
-type ModelConfigBox = Omit<(typeof NeuralBoundingBoxInference)['inferIn'], 'model'> & {
+type ModelConfigEnum = Omit<
+	Extract<
+		(typeof NeuralEnumInference)['inferIn'],
+		{
+			input: { type?: 'image' };
+		}
+	>,
+	'model'
+> & { model: number[] };
+
+type ModelConfigBox = Omit<
+	Extract<
+		(typeof NeuralBoundingBoxInference)['inferIn'],
+		{
+			input: { type?: 'image' };
+		}
+	>,
+	'model'
+> & {
 	model: number[];
 };
 
@@ -111,7 +128,7 @@ for (const name of ['local file', 'remote source'] as const) {
 				disposition: '1CHW',
 			},
 			model: [0.68, 0.21, 0.11],
-			classmapping: ['a', 'b', 'c'],
+			classes: ['a', 'b', 'c'],
 			output: { name: 'output' },
 		});
 
@@ -265,18 +282,9 @@ async function addCustomNeuralNetwork({
 
 		await modal.getByRole('tab', { name: 'Fichier .onnx' }).click();
 
-		const filechooser = page.waitForEvent('filechooser');
-
-		await modal.getByRole('button', { name: 'Ajouter un fichier .onnx' }).click();
-
-		await filechooser.then((chooser) =>
-			chooser.setFiles([
-				{
-					name: 'test.onnx',
-					mimeType: 'application/octet-stream',
-					buffer: Buffer.from(bytes),
-				},
-			])
+		await pickFiles(
+			modal.getByRole('button', { name: 'Ajouter un fichier .onnx' }),
+			new File([bytes], 'test.onnx')
 		);
 
 		await expect(modal.getByRole('textbox', { name: 'Nom du modèle' })).toHaveValue(
@@ -324,7 +332,7 @@ async function addCustomNeuralNetwork({
 	await expectSelectedTab(config.input.normalized ? 'Normalisés (0—1)' : 'Bruts (0—255)');
 
 	if (config.purpose === 'classify') {
-		if (!Array.isArray(config.classmapping))
+		if (!config.classes)
 			throw new Error('non-array classmapping not supported because flemme mdr');
 
 		await expectSelectedTab('Classification');
@@ -344,7 +352,7 @@ async function addCustomNeuralNetwork({
 			// 	/Le classmapping comporte 4 entrées mais le réseau semble avoir 3 neurones en sortie/
 			// );
 
-			await classmapping.fill(config.classmapping.join('\n'));
+			await classmapping.fill(config.classes.join('\n'));
 			await classmapping.blur();
 		} else {
 			await modal
@@ -359,7 +367,7 @@ async function addCustomNeuralNetwork({
 			const classmappingUrl = 'https://example.com/classes.txt';
 
 			await mockUrl(page, context, classmappingUrl, {
-				body: (config.classmapping as string[]).join('\n'),
+				body: config.classes.join('\n'),
 			});
 
 			await classmapping.fill(classmappingUrl);

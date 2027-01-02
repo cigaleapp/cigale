@@ -88,21 +88,16 @@ jobs:
           echo "urls=$urls" >> $GITHUB_OUTPUT
 
           huggingface_repos=""
-          non_huggingface_urls=""
           for url in $urls; do
             if echo $url | grep -q 'huggingface.co'; then
               repo=$(echo $url | sed -E 's#https://huggingface.co/([^/]+/[^/]+)/.+#\1#')
               huggingface_repos="$huggingface_repos $repo"
-            else
-              non_huggingface_urls="$non_huggingface_urls $url"
             fi
           done
 
           huggingface_repos=$(printf '%s\n' $huggingface_repos | sort -u | tr '\n' ' ')
-          non_huggingface_urls=$(printf '%s\n' $non_huggingface_urls | sort -u | tr '\n' ' ')
 
           echo "huggingface-repos=$huggingface_repos" >> $GITHUB_OUTPUT
-          echo "non-huggingface-urls=$non_huggingface_urls" >> $GITHUB_OUTPUT
         env:
           YQ_SELECTOR: |
             .metadata[]?.infer? | .neural[]? |
@@ -114,6 +109,7 @@ jobs:
         id: caching
         env:
           hf_token: ${{ secrets.HUGGINGFACE_ACCESS_TOKEN }}
+          urls: ${{ steps.models.outputs.urls }}
         run: |
           key=""
           for repo in ${{ steps.models.outputs.huggingface-repos }}; do
@@ -122,13 +118,16 @@ jobs:
             key+="$repo@$hash;"
           done
 
-          for url in ${{ steps.models.outputs.non-huggingface-urls }}; do
-            key+="$url;"
-          done
+          # Hash the full URL list too, so changes to non-HuggingFace models
+          # also invalidate the cache.
+          key+="$(printf '%s' "$urls" | sha256sum | cut -d' ' -f1)"
+
+          # Cache keys are limited to 512 characters, so hash the concatenation
+          key="predownloaded-models:$(printf '%s' "$key" | sha256sum | cut -d' ' -f1)"
 
           echo "Computed cache key: $key"
 
-          echo "key=predownloaded-models:$key" >> $GITHUB_OUTPUT
+          echo "key=$key" >> $GITHUB_OUTPUT
 
       - name: Use cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

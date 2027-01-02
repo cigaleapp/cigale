@@ -224,12 +224,12 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 	      - button:
 	        - img
 	    - listitem:
-	      - text: Allacma
+	      - text: Entomobrya
 	      - code: /\\d+%/
 	      - button:
 	        - img
 	    - listitem:
-	      - text: Entomobrya
+	      - text: Allacma
 	      - code: /\\d+%/
 	      - button:
 	        - img
@@ -244,12 +244,12 @@ test('selecting multiple images', issue(1054), async ({ page, app }) => {
 	  - text: Suggestions
 	  - list:
 	    - listitem:
-	      - text: Orchesellidae
+	      - text: Sminthuridae
 	      - code: /\\d+%/
 	      - button:
 	        - img
 	    - listitem:
-	      - text: Sminthuridae
+	      - text: Orchesellidae
 	      - code: /\\d+%/
 	      - button:
 	        - img

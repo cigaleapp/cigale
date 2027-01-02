@@ -2,9 +2,10 @@ import type { ProceduresMap } from 'swarpc';
 
 import { type } from 'arktype';
 
-import { Schemas } from '#lib/database.js';
 import { NodeProvenance } from '#lib/file-tree.js';
-import { HTTPRequest, NamespacedMetadataID } from '#lib/schemas/common.js';
+import { HTTPRequest, ID, NamespacedMetadataID } from '#lib/schemas/common.js';
+import { MetadataRuntimeValue } from '#lib/schemas/metadata.js';
+import { NeuralModelSelector } from '#lib/schemas/sessions.js';
 
 export const LOCAL_STORAGE = type({
 	databaseName: 'string',
@@ -27,13 +28,14 @@ export const PROCEDURES = {
 	},
 	loadModel: {
 		input: type({
+			task: '"detection"|"classification"',
 			model: 'TypedArray.Uint8',
 			/**
 			 * Keys of the enum metadata we'll infer to. Null values means
 			 * that this class is not supported by the metadata.
 			 */
 			classmapping: 'undefined | (string|null)[]',
-			task: '"classification" | "detection"',
+			selector: NeuralModelSelector,
 			inferenceSessionId: 'string > 1',
 			enableWebGPU: 'boolean = true',
 		}),
@@ -45,47 +47,54 @@ export const PROCEDURES = {
 		progress: type('undefined'),
 		success: type('string | null'),
 	},
+	importAudioFile: {
+		input: type({
+			/** A free AudioFile ID to be used */
+			id: ID,
+			sessionId: 'string',
+			file: 'File',
+			sidecars: 'File[]',
+			/** Used to create the spectrogram image. */
+			// decoded: {
+			// 	data: ['instanceof', Float32Array],
+			// 	format: '/^(u8|s(16|32)|f32)(-planar)?$/',
+			// 	numberOfChannels: 'number.integer > 0',
+			// 	sampleRate: 'number',
+			// 	timestamp: 'number >= 0',
+			// },
+		}),
+		progress: type('0 <= number <= 1'),
+		success: type({
+			id: ID,
+			filename: 'string',
+			/** A blob URL */
+			spectrogramUrl: 'string',
+		}),
+	},
 	inferBoundingBoxes: {
 		input: type({
+			kind: '"image"|"audio"',
+			'inferenceSessionId?': 'string',
 			fileId: 'string',
-			webgpu: 'boolean = false',
-			taskSettings: {
-				input: Schemas.ModelInput,
-				output: {
-					'name?': 'string',
-					shape: Schemas.ModelDetectionOutputShapes,
-				},
-			},
 		}),
 		progress: type({}),
 		success: type({
-			boxes: type(['number', 'number', 'number', 'number']).array(),
-			scores: 'number[]',
-		}),
+			coords: MetadataRuntimeValue.boundingbox,
+			score: 'number',
+		}).array(),
 	},
 	classify: {
 		input: type({
-			imageId: 'string',
-			'webgpu?': 'boolean',
+			kind: '"image"|"audio"',
 			'inferenceSessionId?': 'string',
+			subjectId: 'string',
 			metadataIds: {
 				cropbox: NamespacedMetadataID,
 				target: NamespacedMetadataID,
 			},
-			taskSettings: {
-				input: Schemas.ModelInput,
-				'output?': {
-					name: 'string',
-					// TODO: use Schemas once https://github.com/gwennlbh/swarpc/issues/207 is done
-					/** We can't use the actual select schema here cuz JsonataExpression is not cloneable by postMessage() */
-					select: 'string | undefined',
-				},
-			},
 		}),
 		progress: type({}),
-		success: type({
-			scores: 'number[]',
-		}),
+		success: type({}),
 	},
 	importProtocol: {
 		input: type({

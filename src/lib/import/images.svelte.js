@@ -1,11 +1,9 @@
 /**
- * @import { DimensionsInput } from '#lib/database.js';
  * @import { ExifFieldKey } from '#lib/exiffields.js';
  */
 import * as dates from 'date-fns';
 
-import { toRelativeCoords } from '#lib/BoundingBoxes.svelte.js';
-import { processExifData } from '#lib/exif.js';
+import { processExifData, setExifFields } from '#lib/exif.js';
 import { databaseHandle, tables } from '#lib/idb.svelte.js';
 import {
 	errorMessageImageTooLarge,
@@ -13,32 +11,25 @@ import {
 	resizeToMaxSize,
 	storeImageBytes,
 } from '#lib/images.js';
-import { toasts } from '#lib/toasts.svelte.js';
-import { uiState } from '#lib/uistate.svelte.js';
-
-import { setExifFields } from './exif.js';
-import { imageLimits } from './inference_utils.js';
-import { serializeMetadataValues } from './metadata/index.js';
-import { newObservation } from './observations.js';
+import { imageLimits } from '#lib/neural/images.js';
+import { newObservation } from '#lib/observations.js';
 import {
 	isRawImage,
 	processRawMetadata,
 	RAW_IMAGE_FILE_EXTENSIONS,
 	RAW_IMAGE_MEDIA_TYPES,
 	transcodeRawPhotoToJPEG,
-} from './raw.js';
-import { NeuralBoundingBoxInference } from './schemas/neural.js';
-import { ACCEPTED_SIDECAR_TYPES, processSidecars } from './sidecars.js';
+} from '#lib/raw.js';
+import { processSidecars } from '#lib/sidecars.js';
+import { toasts } from '#lib/toasts.svelte.js';
+import { uiState } from '#lib/uistate.svelte.js';
 
 export const ACCEPTED_IMPORT_TYPES = [
 	'image/jpeg',
-	'application/zip',
 	'image/png',
 	'image/tiff',
 	...RAW_IMAGE_MEDIA_TYPES,
 	...RAW_IMAGE_FILE_EXTENSIONS,
-	// Sidecar files
-	...ACCEPTED_SIDECAR_TYPES,
 ];
 
 /**
@@ -108,7 +99,7 @@ export async function processImageFile({ file, id: fileId, sidecars, extraExif }
 		metadata: {},
 	});
 
-	await tables.Observation.add(newObservation(image, uiState.currentSession));
+	await tables.Observation.add(newObservation({ image }, uiState.currentSession));
 
 	// We have to remove the file from the processing files list once the Image database object has been created
 	uiState.processing.removeFile(fileId);
@@ -120,7 +111,7 @@ export async function processImageFile({ file, id: fileId, sidecars, extraExif }
 		sessionId: uiState.currentSession.id,
 		cropMetadataId: uiState.cropMetadataId,
 		file: original,
-		imageFileId: fileId,
+		fileId: fileId,
 		sidecars,
 	}).catch((e) => {
 		console.error(e);
@@ -153,91 +144,4 @@ export async function processImageFile({ file, id: fileId, sidecars, extraExif }
 			`Erreur lors de l'extraction des métadonnées EXIF pour ${original.name}`
 		);
 	});
-}
-
-/**
- * @param {import('swarpc').SwarpcClient<typeof import('#worker//procedures.js').PROCEDURES>} swarpc
- * @param {undefined | Map<string, import("swarpc").CancelablePromise["cancel"]>} cancellers
- * @param {string} fileId
- * @returns {Promise<void>}
- */
-export async function inferBoundingBoxes(swarpc, cancellers, fileId) {
-	if (!uiState.currentProtocol) {
-		toasts.error(null, 'Aucun protocole sélectionné');
-		return;
-	}
-
-	const inferenceSettings = $state.snapshot(uiState.selectedCropModelSettings);
-
-	if (!inferenceSettings) {
-		console.warn(
-			`Not infering bounding box for ${fileId} since there's no selected crop model settings`
-		);
-		return;
-	}
-
-	if (!NeuralBoundingBoxInference.pick('input', 'output').allows(inferenceSettings)) {
-		throw new Error(`Invalid neural bounding box config, `, {
-			cause: NeuralBoundingBoxInference.pick('input', 'output')(inferenceSettings),
-		});
-	}
-
-	const image = await tables.Image.get(imageId(fileId, 0));
-	if (!image) {
-		throw new Error(`Image ${fileId} not found in database`);
-	}
-	if (!image.fileId) {
-		throw new Error(`Image ${fileId} has no associated ImageFile in database`);
-	}
-
-	const inference = swarpc.inferBoundingBoxes.cancelable({
-		fileId: image.fileId,
-		taskSettings: inferenceSettings,
-	});
-
-	cancellers?.set(image.fileId, inference.cancel);
-
-	const { boxes, scores } = await inference.request.catch((error) => {
-		if (/(maxMemoryUsageInMB|maxResolutionInMP) limit exceeded/.test(error?.toString())) {
-			return Promise.reject(new Error(errorMessageImageTooLarge()));
-		}
-
-		return Promise.reject(error);
-	});
-
-	let [firstBoundingBox] = boxes;
-	let [firstScore] = scores;
-
-	if (!firstBoundingBox || !firstScore) {
-		await tables.Image.update(image.id, 'boundingBoxesAnalyzed', true);
-		return;
-	}
-
-	/**
-	 * @param {[number, number, number, number]} param0
-	 */
-	const toCropBox = ([x, y, w, h]) =>
-		inferenceSettings.output?.normalized
-			? { x, y, w, h }
-			: toRelativeCoords(inferenceSettings.input)({ x, y, w, h });
-
-	for (let i = 0; i < boxes.length; i++) {
-		const serializedBox = JSON.stringify(toCropBox(boxes[i]));
-
-		await tables.Image.set({
-			...image,
-			id: imageId(image.fileId, i),
-			addedAt: dates.formatISO(i === 0 ? image.addedAt : Date.now()),
-			boundingBoxesAnalyzed: true,
-			metadata: {
-				...serializeMetadataValues(image.metadata),
-				[uiState.cropMetadataId]: {
-					value: serializedBox,
-					confidence: scores[i],
-					confidences: { [serializedBox]: scores[i] },
-					manuallyModified: false,
-				},
-			},
-		});
-	}
 }

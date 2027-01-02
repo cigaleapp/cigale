@@ -2,30 +2,29 @@
 	import { tick } from 'svelte';
 	import { fade } from 'svelte/transition';
 
-	import { toTopLeftCoords } from '#lib/BoundingBoxes.svelte.js';
+	import { page } from '$app/state';
+	import { toTopLeftCoords } from '#lib/boundingboxes.js';
 	import { promptForFiles } from '#lib/files.js';
 	import * as db from '#lib/idb.svelte.js';
-	import { openTransaction, tables } from '#lib/idb.svelte.js';
-	import { deleteImage, deleteImageFile, imageFileId } from '#lib/images.js';
-	import { ACCEPTED_IMPORT_TYPES } from '#lib/import.svelte.js';
+	import { tables } from '#lib/idb.svelte.js';
+	import { imageFileId } from '#lib/images.js';
+	import { ACCEPTED_IMPORT_TYPES } from '#lib/import/index.js';
 	import { defineKeyboardShortcuts } from '#lib/keyboard.svelte.js';
 	import {
 		deleteMetadataValue,
-		mergeMetadataFromImagesAndObservations,
+		mergeMetadataFromMediaAndObservations,
 		storeMetadataValue,
 	} from '#lib/metadata/index.js';
 	import { IsMobile } from '#lib/mobile.svelte.js';
 	import {
-		deleteObservation,
+		deleteSubjects,
 		mergeToObservation,
-		newObservation,
-		removeImagesFromObservation,
+		splitObservations,
 	} from '#lib/observations.js';
 	import { cancelTask, importMore } from '#lib/queue.svelte.js';
 	import { seo } from '#lib/seo.svelte.js';
 	import { toasts } from '#lib/toasts.svelte.js';
 	import { uiState } from '#lib/uistate.svelte.js';
-	import { page } from '$app/state';
 
 	import TopbarOpenSession from '../TopbarOpenSession.svelte';
 	import PreviewSidePanel from './PreviewSidePanel.svelte';
@@ -40,33 +39,15 @@
 
 	async function mergeSelection() {
 		const newId = await mergeToObservation(uiState.selection);
+
+		// wait for gallery to have new cards
+		await tick();
+
 		uiState.setSelection?.([newId]);
 	}
 
 	async function splitSelection() {
-		const toselect = [] as string[];
-
-		const protocol = uiState.currentProtocol;
-		if (!protocol) throw new Error('No protocol selected');
-
-		await db.openTransaction(['Image', 'Observation'], { mode: 'readwrite' }, async (tx) => {
-			if (!uiState.currentSession)
-				throw new Error('No session selected, cannot split observations');
-
-			for (const id of uiState.selection) {
-				const obs = tables.Observation.getFromState(id);
-				if (!obs) continue;
-
-				tx.objectStore('Observation').delete(id);
-				for (const imageId of obs.images) {
-					const image = await tx.objectStore('Image').get(imageId);
-					if (!image) continue;
-					const obs = newObservation(image, uiState.currentSession);
-					tx.objectStore('Observation').add(obs);
-					toselect.push(obs.id);
-				}
-			}
-		});
+		const toselect = await splitObservations(uiState.currentSession!, uiState.selection);
 
 		// wait for gallery to have new cards
 		await tick();
@@ -75,39 +56,8 @@
 	}
 
 	async function deleteSelection() {
-		await openTransaction(
-			['Image', 'Observation', 'ImageFile', 'ImagePreviewFile'],
-			{},
-			async (tx) => {
-				for (const id of uiState.selection) {
-					cancelTask(id, 'Cancelled by user');
-					const observation = await tx.objectStore('Observation').get(id);
-					if (observation) {
-						await deleteObservation(id, { tx, notFoundOk: true, recursive: true });
-						continue;
-					}
-
-					const image = await tx.objectStore('Image').get(id);
-					if (image) {
-						const observations = await tx
-							.objectStore('Observation')
-							.index('images')
-							.getAll(id);
-						for (const observation of observations) {
-							await removeImagesFromObservation({
-								tx,
-								observation: observation.id,
-								images: [id],
-							});
-						}
-						await deleteImage(id, tx, true);
-						continue;
-					}
-
-					await deleteImageFile(id, tx, true);
-				}
-			}
-		);
+		cancelTask(uiState.selection, `L'élément a été supprimé`);
+		await deleteSubjects(uiState.selection);
 		uiState.setSelection?.([]);
 	}
 
@@ -117,7 +67,7 @@
 			debug: true,
 			do() {
 				for (const id of uiState.selection) {
-					if (!uiState.erroredImages.has(id)) uiState.erroredImages.set(id, 'Errored!');
+					if (!uiState.erroredMedia.has(id)) uiState.erroredMedia.set(id, 'Errored!');
 				}
 			},
 		},
@@ -126,7 +76,7 @@
 			debug: true,
 			do() {
 				for (const id of uiState.selection) {
-					uiState.erroredImages.delete(id);
+					uiState.erroredMedia.delete(id);
 				}
 			},
 		},
@@ -158,7 +108,8 @@
 	let showSidePanel = $derived(
 		uiState.processing.files.length +
 			tables.Observation.state.length +
-			tables.Image.state.length >
+			tables.Image.state.length +
+			tables.Sound.state.length >
 			0
 	);
 
@@ -166,15 +117,26 @@
 		uiState.selection
 			.flatMap((id) => {
 				// Try assuming id === image
-				const image = tables.Image.state.find((i) => [i.fileId, i.id].includes(id));
+				const image = [...tables.Image.state, ...tables.Sound.state].find((img) =>
+					[img.id, img.fileId].includes(id)
+				);
+
 				if (image) return [image];
+
 				// Otherwise, get every observation's image
-				return tables.Observation.state
-					.find((i) => i.id === id)
-					?.images.map((i) => tables.Image.state.find((img) => img.id === i))
-					.filter((img) => img !== undefined);
+				const obs = tables.Observation.state.find((i) => i.id === id);
+				if (!obs) return undefined;
+
+				return [
+					...obs.images
+						.map((i) => tables.Image.getFromState(i))
+						.filter((img) => img !== undefined),
+					...obs.sounds
+						.map((i) => tables.Sound.getFromState(i))
+						.filter((snd) => snd !== undefined),
+				];
 			})
-			.filter((img) => img !== undefined)
+			.filter((media) => media !== undefined)
 	);
 
 	const selectedObservations = $derived(
@@ -189,6 +151,8 @@
 				if (!image.fileId) return undefined;
 				const src = uiState.getPreviewURL(image.fileId);
 				if (!src) return undefined;
+				if (image._table === 'Audio') return { id: image.id, src };
+
 				const box = uiState.cropMetadataValueOf(image)?.value;
 				return {
 					src,
@@ -204,9 +168,9 @@
 		if (!uiState.currentProtocol) return {};
 
 		try {
-			return mergeMetadataFromImagesAndObservations({
+			return mergeMetadataFromMediaAndObservations({
 				definitions: tables.Metadata.state,
-				images: selectedImages,
+				medias: selectedImages,
 				observations: selectedObservations,
 			});
 		} catch (e) {

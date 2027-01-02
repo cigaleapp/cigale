@@ -106,6 +106,7 @@ export const NeuralModelSelector = type.or(
 	},
 	{
 		kind: '"protocol"',
+		metadataId: NamespacedMetadataID,
 		i: 'number',
 	},
 	{
@@ -127,8 +128,14 @@ export const Session = type({
 	description: 'string',
 	protocol: ID,
 	metadata: MetadataValues,
-	captureModeShootingPhase: "string = 'inert'",
+	captureModeSelectedDeviceType: '"sound" | "photo" | null = null',
+	captureModeShootingPhase: 'string = "inert"',
+	/** @deprecated use captureModeSelectedTimer instead */
 	captureModeSelectedTimerIndex: 'null | number >= 0 = 0',
+	captureModeSelectedTimer: type({
+		sound: 'null | number >= 0 = 0',
+		photo: 'null | number >= 0 = 0',
+	}).default(() => ({})),
 	fullscreenClassifier: type({
 		layout: type.enumerated(...FULLSCREEN_CLASSIFY_LAYOUTS),
 		'focusedMetadata?': NamespacedMetadataID,
@@ -158,13 +165,5 @@ export const Session = type({
 		.type({
 			'[ID]': NeuralModelSelector,
 		})
-		.default(() => ({})),
-	/** @deprecated use neuralModels instead */
-	inferenceModels: scope({ ID })
-		.type({
-			// -1 is for none selected
-			'[ID]': 'number.integer >= -1',
-		})
-		.configure({ deprecated: true })
 		.default(() => ({})),
 });

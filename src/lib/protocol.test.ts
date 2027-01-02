@@ -155,6 +155,7 @@ test('toExportedProtocol', async () => {
 		manifest: 'v0.0',
 		imports: [],
 		metadataGroups: [],
+		media: { types: ['image', 'audio'] },
 		usable: true,
 		sessionMetadata: {
 			protocol1__meta3: {
@@ -322,6 +323,7 @@ describe('compareProtocolWithUpstream', () => {
 					authors: [],
 					description: 'A test protocol',
 					source: 'https://example.com/protocol.json',
+					media: { types: ['image', 'audio'] },
 					crop: {
 						padding: '0px',
 					},
@@ -468,6 +470,7 @@ describe('compareProtocolWithUpstream', () => {
 						summary: '',
 						version: 2,
 						updates: 'automatic',
+						media: { types: ['image', 'audio'] },
 						manifest: 'v0.0',
 						imports: [],
 						metadataGroups: [],

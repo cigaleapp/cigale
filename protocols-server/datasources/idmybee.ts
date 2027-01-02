@@ -7,7 +7,7 @@ export abstract class WithSDD {
 	dataset: Xper3;
 
 	constructor() {
-		const sddurl = process.env.IDMYBEE_SDD_URL;
+		const sddurl = process.env.IDMYBEE_SDD_URL || process.env.IDMYBEE_ANDRENA_SDD_URL;
 		if (!sddurl)
 			throw new Error(
 				`IDMyBee needs the SDD URL, set environment variable IDMYBEE_SDD_URL to the SDD (XML file)`

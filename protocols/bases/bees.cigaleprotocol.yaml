@@ -52,6 +52,7 @@ metadata:
       neural:
         - name: ConvNextV2 Tiny
           model: https://huggingface.co/edgaremy/andrena-classifier/resolve/main/convnextv2_tiny.andrena-grouped.onnx?download=true
+          webgpu: unsupported
           classmapping:
             ref: keys
             at: https://huggingface.co/edgaremy/andrena-classifier/resolve/main/class-mapping-grouped.txt?download=true
@@ -63,7 +64,6 @@ metadata:
             normalized: true
             disposition: 1CHW
             name: input0
-          webgpuReady: false
           output:
             select: |
               (

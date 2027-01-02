@@ -1,6 +1,9 @@
+import { ArkErrors } from 'arktype';
 import { type } from 'arktype';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { JsonataExpression } from './schemas/expressions.js';
+import { NetworkStreamedLines } from './schemas/network.js';
 import { httpStreamLines, httpStreamProcessLines } from './http-streaming.js';
 
 /**
@@ -300,7 +303,9 @@ describe('httpStreamProcessLines', () => {
 			httpStreamProcessLines(Option, {
 				at: 'https://files.example/options.txt',
 				format: 'txt',
-				postprocess: '{ "key": raw, "label": raw }',
+				postprocess: JsonataExpression(type({}), Option).assert(
+					'{ "key": raw, "label": raw }'
+				),
 			})
 		);
 
@@ -324,7 +329,9 @@ describe('httpStreamProcessLines', () => {
 				at: 'https://files.example/options.jsonl',
 				format: 'json-lines',
 				// totalCount is only available for json-lines
-				postprocess: '{ "key": line.key, "label": line.label, "total": totalCount }',
+				postprocess: JsonataExpression(type({}), Option).assert(
+					'{ "key": line.key, "label": line.label, "total": totalCount }'
+				),
 			})
 		);
 
@@ -343,7 +350,9 @@ describe('httpStreamProcessLines', () => {
 			httpStreamProcessLines(Option.or('undefined'), {
 				at: 'https://files.example/options.txt',
 				format: 'txt',
-				postprocess: 'raw = "keep" ? { "key": raw, "label": raw } : undefined',
+				postprocess: JsonataExpression(type({}), Option.or('undefined')).assert(
+					'raw = "keep" ? { "key": raw, "label": raw } : undefined'
+				),
 			})
 		);
 
@@ -358,7 +367,7 @@ describe('httpStreamProcessLines', () => {
 				at: 'https://files.example/options.txt',
 				format: 'txt',
 				// Wrong argument count for $substring: parses fine, errors at evaluation
-				postprocess: '$substring("abc")',
+				postprocess: JsonataExpression(type({}), Option).assert('$substring("abc")'),
 			})
 		);
 
@@ -369,18 +378,17 @@ describe('httpStreamProcessLines', () => {
 	test('validates the config against the NetworkStreamedLines schema', async () => {
 		mockFileServer('key,label\n');
 
-		await expect(
-			Array.fromAsync(
-				// Not a valid URL, rejected at runtime
-				httpStreamProcessLines(Option, { at: 'not a url', format: 'csv-commas' })
-			)
-		).rejects.toBeDefined();
+		// Not a valid URL: the fetch fails, so every line reports an error
+		const lines = await Array.fromAsync(
+			httpStreamProcessLines(Option, { at: 'not a url', format: 'csv-commas' })
+		);
+		expect(lines.every((l) => l.error !== undefined)).toBe(true);
 
-		await expect(
-			Array.fromAsync(
-				// @ts-expect-error testing an invalid config
-				httpStreamProcessLines(Option, { at: 'https://x.example/a.csv', format: 'tsv' })
-			)
-		).rejects.toBeDefined();
+		// @ts-expect-error testing an invalid config
+		const result = NetworkStreamedLines(Option)({
+			at: 'https://x.example/a.csv',
+			format: 'tsv',
+		});
+		expect(result instanceof ArkErrors).toBe(true);
 	});
 });

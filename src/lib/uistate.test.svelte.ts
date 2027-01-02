@@ -422,6 +422,43 @@ describe('derived state from tables', () => {
 		})();
 	});
 
+	test('acceptedMediaType is both when the protocol supports image and audio', () => {
+		$effect.root(() => {
+			_tablesState.Session = [session];
+			_tablesState.Protocol = [{ ...protocol, media: { types: ['image', 'audio'] } }];
+			const state = new UIState();
+			state._currentSessionId = 'session-1';
+			expect(state.acceptedMediaType).toBe('both');
+		})();
+	});
+
+	test('acceptedMediaType is audio when audio is the first type', () => {
+		$effect.root(() => {
+			_tablesState.Session = [session];
+			_tablesState.Protocol = [{ ...protocol, media: { types: ['audio'] } }];
+			const state = new UIState();
+			state._currentSessionId = 'session-1';
+			expect(state.acceptedMediaType).toBe('audio');
+		})();
+	});
+
+	test('acceptedMediaType is image when image is the first type', () => {
+		$effect.root(() => {
+			_tablesState.Session = [session];
+			_tablesState.Protocol = [{ ...protocol, media: { types: ['image'] } }];
+			const state = new UIState();
+			state._currentSessionId = 'session-1';
+			expect(state.acceptedMediaType).toBe('image');
+		})();
+	});
+
+	test('acceptedMediaType defaults to both when there is no protocol', () => {
+		$effect.root(() => {
+			const state = new UIState();
+			expect(state.acceptedMediaType).toBe('both');
+		})();
+	});
+
 	test('classificationModels returns neural models from classificationMetadata', () => {
 		$effect.root(() => {
 			_tablesState.Session = [session];
@@ -515,7 +552,7 @@ describe('derived state from tables', () => {
 		})();
 	});
 
-	test('selectedClassificationModels defaults to first protocol model when not set in inferenceModels', () => {
+	test('selectedClassificationModels defaults to first protocol model when not set in neuralModels', () => {
 		$effect.root(() => {
 			_tablesState.Session = [session];
 			_tablesState.Protocol = [protocol];
@@ -524,12 +561,13 @@ describe('derived state from tables', () => {
 			state._currentSessionId = 'session-1';
 			expect(state.selectedClassificationModels['com.example.proto__species']).toStrictEqual({
 				kind: 'protocol',
+				metadataId: 'com.example.proto__species',
 				i: 0,
 			});
 		})();
 	});
 
-	test('selectedClassificationModels uses inferenceModels from session', () => {
+	test('selectedClassificationModels uses neuralModels from session', () => {
 		$effect.root(() => {
 			_tablesState.Session = [
 				{
@@ -650,7 +688,11 @@ describe('derived state from tables', () => {
 			_tablesState.Metadata = [speciesMetadata, cropMetadata];
 			const state = new UIState();
 			state._currentSessionId = 'session-1';
-			expect(state.selectedCropModel).toStrictEqual({ kind: 'protocol', i: 0 });
+			expect(state.selectedCropModel).toStrictEqual({
+				kind: 'protocol',
+				metadataId: 'com.example.proto__crop',
+				i: 0,
+			});
 		})();
 	});
 
@@ -710,7 +752,6 @@ describe('cropMetadataValueOf', () => {
 					createdAt: new Date().toISOString(),
 					openedAt: new Date().toISOString(),
 					metadata: {},
-					inferenceModels: {},
 					remoteId: '',
 					fullscreenClassifier: { layout: 'top-bottom' },
 					sort: { global: { field: 'id', direction: 'asc' } },

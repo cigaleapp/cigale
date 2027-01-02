@@ -8,9 +8,10 @@ import * as DB from './database.js';
 import { errorMessage } from './i18n.js';
 import { imageId } from './images.js';
 import { storeMetadataValue } from './metadata/storage.js';
+import { boundingBoxShapeResolver } from './neural/detection.js';
 import { MetadataType, namespaceOfMetadataId } from './schemas/metadata.js';
 import { createBytes } from './storage/utils.js';
-import { compareBy } from './utils.js';
+import { compareBy, entries } from './utils.js';
 
 export const ACCEPTED_SIDECAR_TYPES = ['.json', '.xml', '.xmp', '.yaml', '.yml'] as const;
 
@@ -24,14 +25,15 @@ export async function processSidecars({
 	db,
 	sessionId,
 	cropMetadataId,
-	imageFileId,
+	fileId,
 	file,
 	sidecars,
 }: {
 	db: DatabaseHandle;
 	sessionId: string;
 	cropMetadataId: string;
-	imageFileId: string;
+	/** ImageFile or AudioFile */
+	fileId: string;
 	file: File;
 	sidecars: File[];
 }) {
@@ -153,7 +155,7 @@ export async function processSidecars({
 
 		if (item.type === 'file') {
 			const file = await item.query.evaluate(json, context).catch((e) => {
-				errors.push({ metadataId: item.metadataId, error: e, data: json, context });
+				errors.push({ metadataId: item.metadataId, filename: sidecar.name, error: e, data: json, context });
 			});
 
 			if (!file) continue;
@@ -177,15 +179,24 @@ export async function processSidecars({
 				metadataId: item.metadataId,
 				sessionId: session.id,
 				type: item.type,
-				subjectId: imageFileId,
+				subjectId: fileId,
 				value: ref,
 			});
 		} else if (item.type === 'boundingbox') {
-			const boxes = await item.query.evaluate(json, context).catch((e) => {
+			const coords = await item.query.evaluate(json, context).catch((e) => {
 				errors.push({ metadataId: item.metadataId, error: e, data: json, context });
 			});
 
-			if (!boxes) continue;
+			if (!coords) continue;
+
+			const boxes = coords.map((box) => {
+				const atoms = entries(box).filter(([_, value]) => value !== undefined);
+				const resolver = boundingBoxShapeResolver(atoms.map(([shape]) => shape));
+				return resolver(
+					0,
+					atoms.map(([_, value]) => value ?? 0)
+				);
+			});
 
 			// put highest score box first
 			boxes.sort(compareBy((box) => -box.score));
@@ -193,10 +204,11 @@ export async function processSidecars({
 			if (item.metadataId === cropMetadataId) {
 				// If this is the crop metadata, we create one image per box instead of storing non-optimal boxes as alternatives
 
-				const imageFile = await db.get('ImageFile', imageFileId);
+				const imageFile = await db.get('ImageFile', fileId);
 
 				if (!imageFile) {
-					throw new Error(`ImageFile with id ${imageFileId} not found`);
+					// TODO: support AudioFiles too
+					throw new Error(`ImageFile with id ${fileId} not found`);
 				}
 
 				for (const [i, { score, ...box }] of boxes.entries()) {
@@ -236,7 +248,7 @@ export async function processSidecars({
 					metadataId: item.metadataId,
 					sessionId: session.id,
 					type: item.type,
-					subjectId: imageFileId,
+					subjectId: fileId,
 					value: coords,
 					confidence: score,
 					confidences: others.map(({ score, ...coords }) => ({
@@ -266,7 +278,7 @@ export async function processSidecars({
 				metadataId: item.metadataId,
 				sessionId: session.id,
 				type: item.type,
-				subjectId: imageFileId,
+				subjectId: fileId,
 				value,
 			});
 		}

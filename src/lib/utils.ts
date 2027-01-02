@@ -3,6 +3,7 @@
 import { Capacitor } from '@capacitor/core';
 import { ms } from 'convert';
 import fetchProgress from 'fetch-progress';
+import rfdc from 'rfdc';
 import JSONC from 'tiny-jsonc';
 import YAML from 'yaml';
 
@@ -474,12 +475,25 @@ export function splitFilenameOnExtension(filename: string): [string, string] {
 	return [match[1], match[2]];
 }
 
+export function replaceLastExtensionOfFilename(filename: string, newExtension: `.${string}`) {
+	const parts = filename.split('.');
+	return parts.slice(0, -1).join('.') + newExtension;
+}
+
 if (import.meta.vitest) {
 	const { test, expect } = import.meta.vitest;
 	test('splitFilenameOnExtension', () => {
 		expect(splitFilenameOnExtension('file.txt')).toEqual(['file', 'txt']);
 		expect(splitFilenameOnExtension('file')).toEqual(['file', '']);
 		expect(splitFilenameOnExtension('file.tar.gz')).toEqual(['file', 'tar.gz']);
+	});
+
+	test('replaceLastExtensionOfFilename', () => {
+		expect(replaceLastExtensionOfFilename('file.txt', '.png')).toBe('file.png');
+		expect(replaceLastExtensionOfFilename('file.tar.gz', '.zip')).toBe('file.tar.zip');
+		expect(replaceLastExtensionOfFilename('archive.tar.gz', '.png')).toBe('archive.tar.png');
+		// A filename without any extension is fully replaced
+		expect(replaceLastExtensionOfFilename('file', '.txt')).toBe('.txt');
 	});
 }
 
@@ -683,7 +697,7 @@ export async function fetchHttpRequest(
 	}: {
 		cacheAs?: '' | 'model';
 		onProgress?: NonNullable<Parameters<typeof fetchProgress>[0]>['onProgress'];
-		signal?: AbortSignal;
+		signal?: AbortSignal | undefined;
 		headers?: Record<string, string>;
 		cachebust?: boolean;
 	} = {}
@@ -726,7 +740,20 @@ export async function parseYAMLorJSON(response: Response | File): Promise<unknow
 		return JSONC.parse(await response.text());
 	}
 
-	return YAML.parse(await response.text());
+	const raw = await response.text();
+
+	// Turn internal references into independent value copies
+	// otherwise morphs in arktype schemas get applied to all values
+	// without arktype knowing about it, and it tries to apply the morph
+	// to other references (and fails if e.g. the morph is string => number)
+	// We use a quick heuristic, if we have & and * the yaml document
+	// must use anchors (which create these internal shared references)
+	// This means we dont support cyclical references, oh well
+	if (raw.includes('&') && raw.includes('*')) {
+		return rfdc()(YAML.parse(raw));
+	}
+
+	return YAML.parse(raw);
 }
 
 export function sum(values: Iterable<number>): number {
@@ -1631,11 +1658,28 @@ if (import.meta.vitest) {
 
 /**
  * Returns first key whose value is truthy
+ *
+ * @example
+ * ```ts
+ * // Instead of
+ * foo(
+ * 		longCondition1 ? "Foo"
+ *         : longCondition2 ? "Bar"
+ *              : longCondition3 ? "Baz"
+ *                  : "Quux"
+ * )
+ *
+ * // Do
+ * foo(switchConditions({
+ * 		Foo: longCondition1,
+ * 		Bar: longCondition2,
+ * 		Baz: longCondition3,
+ * 		Quux: true
+ * }))
+ * ```
  */
-export function switchConditions<T extends string>(
-	conditions: Record<T, boolean | string | number>
-): T | undefined {
-	return entries(conditions).find(([_, valid]) => valid)?.[0];
+export function switchConditions<T extends string>(conditions: Record<T, unknown>): T | undefined {
+	return entries(conditions).find(([_, valid]) => Boolean(valid))?.[0];
 }
 
 if (import.meta.vitest) {
@@ -1746,6 +1790,39 @@ export function lcm(...args: number[]): number {
 
 export type MaybePromise<T> = T | Promise<T>;
 
+/**
+ * Checks if the given number is neither a NaN nor infinite
+ */
+export function isRegularNumber(value: number): boolean {
+	return !Number.isNaN(value) && Number.isFinite(value);
+}
+
+/**
+ * Provider a fallback if the given number is
+ * either infinite or a NaN
+ */
+export function ensureRegularNumber<T>(value: number, fallback: T): number | T {
+	return isRegularNumber(value) ? value : fallback;
+}
+
+if (import.meta.vitest) {
+	const { test, expect } = import.meta.vitest;
+
+	test('isRegularNumber', () => {
+		expect(isRegularNumber(0)).toBe(true);
+		expect(isRegularNumber(42.5)).toBe(true);
+		expect(isRegularNumber(Number.NaN)).toBe(false);
+		expect(isRegularNumber(Infinity)).toBe(false);
+		expect(isRegularNumber(-Infinity)).toBe(false);
+	});
+
+	test('ensureRegularNumber', () => {
+		expect(ensureRegularNumber(42, 0)).toBe(42);
+		expect(ensureRegularNumber(Number.NaN, 0)).toBe(0);
+		expect(ensureRegularNumber(Infinity, 0)).toBe(0);
+		expect(ensureRegularNumber(-Infinity, 'fallback')).toBe('fallback');
+	});
+}
 export function isString(subject: unknown): subject is string {
 	return typeof subject === 'string';
 }
@@ -1757,3 +1834,26 @@ export function isArrayOf<I extends unknown[], T extends I[number]>(
 ): subject is T[] {
 	return subject.every(item);
 }
+
+export type Tuple<T, Size extends 1 | 2 | 3 | 4> = Size extends 1
+	? [T]
+	: Size extends 2
+		? [T, T]
+		: Size extends 3
+			? [T, T, T]
+			: Size extends 4
+				? [T, T, T, T]
+				: never;
+
+// Source - https://stackoverflow.com/a/78664219
+// Posted by JamieGL
+// Retrieved 2026-12-19, License - CC BY-SA 4.0
+export type ExhaustiveTuple<
+	TUnion,
+	TTuple extends readonly unknown[],
+	TOriginal extends readonly unknown[] = TTuple,
+> = TTuple extends readonly [infer F, ...infer R]
+	? Exclude<TUnion, F> extends never
+		? TOriginal
+		: ExhaustiveTuple<Exclude<TUnion, F>, R, TOriginal>
+	: never;

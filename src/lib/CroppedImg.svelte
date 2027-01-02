@@ -1,9 +1,9 @@
 <!-- @component A wrapped <img> tag that displays an image cropped to a given bounding box. -->
 
 <script lang="ts">
-	import type { Rect } from './BoundingBoxes.svelte.js';
+	import type { Rect } from './boundingboxes.js';
 
-	import { toCorners } from './BoundingBoxes.svelte.js';
+	import { toCorners } from './boundingboxes.js';
 
 	interface Props {
 		src: string | undefined;
@@ -123,6 +123,7 @@
 	img {
 		width: 100%;
 		height: 100%;
+		filter: var(--img-filter);
 	}
 
 	img.blur {

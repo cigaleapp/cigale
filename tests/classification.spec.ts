@@ -199,6 +199,12 @@ test.describe('full-screen classification view', pr(1071), () => {
 				}
 
 				test('using the combobox', async ({ page, app }) => {
+					const [{ id }] = await app.db.session.list();
+					await app.db.modify('Session', id, (session) => {
+						session.fullscreenClassifier ??= { layout: 'top-bottom' };
+						session.fullscreenClassifier.layout = 'top-bottom';
+					});
+
 					const combobox = page
 						.getByTestId('panel')
 						.getByTestId('focused-option')

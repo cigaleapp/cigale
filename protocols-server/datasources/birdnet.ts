@@ -7,10 +7,21 @@ type ZenodoFile = {
 	file: string;
 };
 
+type ClasmappingLine = {
+	ix: number;
+	birdnet_id: string;
+	common_name_en: string;
+	common_name_fr: string;
+	inat_id: string;
+	ebird_code: string;
+	scientific_name: string;
+	taxon_group: string
+};
+
 export class BirdNetZenodo extends Datasource<
 	'classmapping',
 	{ classmapping: ZenodoFile },
-	{ classmapping: Array<{ idx: number; sci_name: string; id: string }> }
+	{ classmapping: ClasmappingLine[] }
 > {
 	name = 'birdnet' as const;
 
@@ -27,9 +38,21 @@ export class BirdNetZenodo extends Datasource<
 			const text = await response.text();
 			if (!response.ok) throw new Error(text);
 
-			return [...parseCsv(text, 'idx', 'sci_name', 'id')].map((row) => ({
+			return [
+				...parseCsv(
+					text,
+					'ix',
+					'birdnet_id',
+					'common_name_en',
+					'common_name_fr',
+					'inat_id',
+					'ebird_code',
+					'taxon_group',
+					'scientific_name'
+				),
+			].map((row) => ({
 				...row,
-				idx: Number.parseInt(row.idx),
+				ix: Number.parseInt(row.ix),
 			}));
 		},
 	};

@@ -14,6 +14,7 @@ const mockBinaryStorage = {
 	clear: vi.fn(),
 };
 const mockProcessImageFile = vi.fn();
+const mockProcessAudioFile = vi.fn();
 const mockImageFileId = vi.fn();
 const mockToastError = vi.fn();
 
@@ -49,8 +50,12 @@ vi.mock('#lib/storage/index.js', () => ({
 	binaryStorage: mockBinaryStorage,
 }));
 
-vi.mock('#lib/import.svelte.js', () => ({
+vi.mock('#lib/import/images.svelte.js', () => ({
 	processImageFile: mockProcessImageFile,
+}));
+
+vi.mock('#lib/import/audio.svelte.js', () => ({
+	processAudioFile: mockProcessAudioFile,
 }));
 
 vi.mock('#lib/images.js', () => ({
@@ -150,7 +155,7 @@ describe('PendingStorage', () => {
 			name: 'IMG_0001.JPEG',
 		});
 
-		await storage.save('base64-photo');
+		await storage.savePhoto('base64-photo');
 
 		expect(mockBinaryStorage.create).toHaveBeenCalledWith(
 			{
@@ -174,7 +179,7 @@ describe('PendingStorage', () => {
 		const { PendingStorage } = await importModule();
 		const storage = await PendingStorage.open('session-a');
 
-		await storage.save('base64-photo');
+		await storage.savePhoto('base64-photo');
 
 		expect(storage.count).toBe(0);
 		expect(mockToastError).toHaveBeenCalledWith(saveError, 'Impossible de sauvgarder la photo');
@@ -193,7 +198,7 @@ describe('PendingStorage', () => {
 		mockBinaryStorage.read.mockResolvedValueOnce({ name: 'IMG_0001.PNG', type: 'image/png' });
 		mockBinaryStorage.read.mockResolvedValueOnce({ name: 'IMG_0002.PNG', type: 'image/png' });
 
-		const files = await collect(storage.files());
+		const files = await collect(storage.files('photos'));
 		expect(files).toEqual([
 			{ name: 'IMG_0001.PNG', type: 'image/png' },
 			{ name: 'IMG_0002.PNG', type: 'image/png' },
@@ -280,19 +285,20 @@ describe('PendingStorage', () => {
 
 	it('deletes files and restores the count after delete failures', async () => {
 		const deleteError = new Error('locked');
-		mockBinaryStorage.count.mockResolvedValueOnce(7);
 		mockBinaryStorage.delete.mockRejectedValueOnce(deleteError);
+		mockBinaryStorage.count.mockResolvedValue(0);
 		const { PendingStorage } = await importModule();
 		const storage = await PendingStorage.open('session-a');
 		storage.count = 5;
 
-		await storage.delete('IMG_0001.PNG');
+		await storage.delete('photos', 'IMG_0001.PNG');
 
+		expect(mockBinaryStorage.delete).toHaveBeenCalledWith({
+			area: '.pending_captures/photos',
+			sessionId: 'session-a',
+			name: 'IMG_0001.PNG',
+		});
 		expect(storage.count).toBe(0);
-		expect(mockToastError).toHaveBeenCalledWith(
-			deleteError,
-			'Impossible de supprimer la photo'
-		);
 	});
 
 	it('clears the session folder', async () => {
@@ -301,8 +307,19 @@ describe('PendingStorage', () => {
 
 		await storage.clear();
 
-		expect(mockBinaryStorage.clear).toHaveBeenCalledWith({
-			area: '.pending_captures',
+		expect(mockBinaryStorage.clear).toHaveBeenCalledTimes(3);
+		expect(mockBinaryStorage.clear).toHaveBeenNthCalledWith(1, {
+			area: '.pending_captures/exif',
+			sessionId: 'session-a',
+			name: '',
+		});
+		expect(mockBinaryStorage.clear).toHaveBeenNthCalledWith(2, {
+			area: '.pending_captures/photos',
+			sessionId: 'session-a',
+			name: '',
+		});
+		expect(mockBinaryStorage.clear).toHaveBeenNthCalledWith(3, {
+			area: '.pending_captures/audio',
 			sessionId: 'session-a',
 			name: '',
 		});

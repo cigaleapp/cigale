@@ -1,17 +1,30 @@
 <script lang="ts">
 	import type { NamespacedMetadataID } from '#lib/schemas/common.js';
-	import type { NeuralInference } from '#lib/schemas/neural.js';
+	import type { NeuralInference } from '#lib/schemas/neural';
 	import type { Snippet } from 'svelte';
 
 	import { dequal } from 'dequal';
 	import { scale } from 'svelte/transition';
 
+	import IconAdd from '~icons/ri/add-line';
+	import IconSelect from '~icons/ri/arrow-down-s-line';
+	import IconSubmenu from '~icons/ri/arrow-right-s-line';
+	import IconCamera from '~icons/ri/camera-line';
+	import IconCheck from '~icons/ri/check-line';
+	import IconInferenceDisabled from '~icons/ri/forbid-2-line';
+	import IconRecorder from '~icons/ri/record-mail-line';
+	import IconSortAsc from '~icons/ri/sort-asc';
+	import IconSortDesc from '~icons/ri/sort-desc';
+	import IconInferenceEnabled from '~icons/ri/sparkling-line';
+	import IconImport from '~icons/ri/upload-2-line';
+	import IconWaveform from '~icons/ri/voiceprint-line';
+	import IconModelCustom from '~icons/ri/wrench-line';
 	import ButtonIcon from '#lib/ButtonIcon.svelte';
 	import DropdownMenu from '#lib/DropdownMenu.svelte';
 	import { promptForFiles } from '#lib/files.js';
 	import { assertHardwareRequirements } from '#lib/hardware-requirements.js';
 	import { tables } from '#lib/idb.svelte.js';
-	import { ACCEPTED_IMPORT_TYPES } from '#lib/import.svelte.js';
+	import { ACCEPTED_IMPORT_TYPES } from '#lib/import/index.js';
 	import { IsMobile } from '#lib/mobile.svelte.js';
 	import { globalModals } from '#lib/modals.svelte.js';
 	import { goto } from '#lib/paths.js';
@@ -30,18 +43,7 @@
 	import { toasts } from '#lib/toasts.svelte.js';
 	import { tooltip } from '#lib/tooltips.js';
 	import { uiState } from '#lib/uistate.svelte.js';
-	import { entries, nonnull, orEmpty } from '#lib/utils.js';
-	import IconAdd from '~icons/ri/add-line';
-	import IconSelect from '~icons/ri/arrow-down-s-line';
-	import IconSubmenu from '~icons/ri/arrow-right-s-line';
-	import IconCamera from '~icons/ri/camera-line';
-	import IconCheck from '~icons/ri/check-line';
-	import IconInferenceDisabled from '~icons/ri/forbid-2-line';
-	import IconSortAsc from '~icons/ri/sort-asc';
-	import IconSortDesc from '~icons/ri/sort-desc';
-	import IconInferenceEnabled from '~icons/ri/sparkling-line';
-	import IconImport from '~icons/ri/upload-2-line';
-	import IconModelCustom from '~icons/ri/wrench-line';
+	import { entries, nonnull, orEmpty, switchValue } from '#lib/utils.js';
 
 	type ModelSelector = (typeof NeuralModelSelector)['infer'];
 
@@ -60,14 +62,19 @@
 		selector: ModelSelector,
 		label: string
 	) {
+		const model = uiState.neuralModelBySelector(selector, metadata);
+
 		return {
 			type: 'selectable' as const,
-			data: { direction: null, customModel: selector.kind === 'custom' },
+			data: {
+				direction: null,
+				customModel: selector.kind === 'custom',
+				inputType: model?.input.type,
+			},
 			key: `${metadata}:${JSON.stringify(selector)}`,
 			label,
 			selected: dequal(currentModel, selector),
 			async onclick() {
-				const model = uiState.neuralModelBySelector(selector, metadata);
 				try {
 					if (model?.requirements) await assertHardwareRequirements(model.requirements);
 					await uiState.selectNeuralModel(selector, metadata);
@@ -79,14 +86,23 @@
 		};
 	}
 
-	function selectableModels(metadata: NamespacedMetadataID, purpose: 'detect' | 'classify') {
+	function selectableModels(
+		metadata: NamespacedMetadataID,
+		purpose: 'detection' | 'classification'
+	) {
 		const models =
-			purpose === 'detect' ? uiState.cropModels : uiState.allClassificationModels[metadata];
+			purpose === 'detection'
+				? uiState.cropModels
+				: uiState.allClassificationModels[metadata];
 
 		return [
 			selectableModel(metadata, { kind: 'disabled' }, 'Aucune inférence'),
 			...models.map((model, i) =>
-				selectableModel(metadata, { kind: 'protocol', i }, model.name ?? `Modèle ${i + 1}`)
+				selectableModel(
+					metadata,
+					{ kind: 'protocol', metadataId: metadata, i },
+					model.name ?? `Modèle ${i + 1}`
+				)
 			),
 			...tables.CustomNeuralNetwork.state
 				.filter((nn) => nn.purpose === purpose)
@@ -210,10 +226,18 @@
 					}),
 					...orEmpty(!bottomNavHasCapture, {
 						type: 'clickable' as const,
-						label: 'Prendre des photos',
+						label: switchValue(uiState.acceptedMediaType, {
+							both: 'Capturer photos ou son',
+							image: 'Prendre des photos',
+							audio: 'Enregistrer du son',
+						}),
 						data: {
 							direction: null,
-							icon: IconCamera,
+							icon: switchValue(uiState.acceptedMediaType, {
+								both: IconRecorder,
+								image: IconCamera,
+								audio: IconWaveform,
+							}),
 						} as ItemExtras,
 						async onclick() {
 							await goto('/(app)/capture');
@@ -381,7 +405,7 @@
 			...orEmpty(tab !== 'classify' && uiState.currentProtocol && models.length > 0, {
 				label: "Modèle d'inférence",
 				testid: `${tab}-settings-inference-model` as const,
-				items: selectableModels(uiState.cropMetadataId, 'detect'),
+				items: selectableModels(uiState.cropMetadataId, 'detection'),
 			}),
 			...orEmpty(
 				tab === 'classify' &&
@@ -402,10 +426,10 @@
 							label: metadataLabel,
 							selected: selectedModelIndex !== 'disabled',
 							submenu: {
-								label: metadataLabel,
+								label: `Inférence pour ${metadataLabel}`,
 								testid: `${tab}-settings-inference-model-${metadata.id}`,
 								empty: 'Le protocole ne définit aucun modèle pour cette métadonnée.',
-								items: selectableModels(metadata.id, 'classify'),
+								items: selectableModels(metadata.id, 'classification'),
 							},
 						};
 					}),
@@ -422,7 +446,10 @@
 				</ButtonIcon>
 			{/if}
 		{/snippet}
-		{#snippet item({ direction, icon, neural, customModel = false }, { label, selected, type })}
+		{#snippet item(
+			{ direction, icon, neural, inputType, customModel = false },
+			{ label, selected, type }
+		)}
 			{#snippet stateIcon(Icon: null | import('svelte').Component, extraClasses = '')}
 				<div in:scale={{ start: 0.75, duration: 200 }} class="icon {extraClasses}">
 					{#if Icon}<Icon />{/if}
@@ -450,11 +477,24 @@
 				{/if}
 				{label}
 			</div>
-			<div class="icon" use:tooltip={customModel ? 'Modèle personalisé' : undefined}>
+			<div
+				class="icon"
+				class:subdued={type !== 'submenu'}
+				use:tooltip={[
+					customModel ? 'Modèle personalisé' : '',
+					inputType === 'audio' ? 'Modèle audio' : '',
+				]
+					.filter(Boolean)
+					.join(', ')}
+			>
 				{#if type === 'submenu'}
 					<IconSubmenu />
-				{:else if customModel}
+				{/if}
+				{#if customModel}
 					<IconModelCustom />
+				{/if}
+				{#if inputType === 'audio'}
+					<IconWaveform />
 				{/if}
 			</div>
 		{/snippet}
@@ -481,6 +521,10 @@
 
 		&.neural-off {
 			color: var(--gay);
+		}
+
+		&.subdued {
+			color: var(--gray);
 		}
 	}
 

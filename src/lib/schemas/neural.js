@@ -5,6 +5,7 @@ import { HTTPRequest, ID, URLString } from './common.js';
 import { HardwareRequirements } from './constraints.js';
 import { JsonataExpression } from './expressions.js';
 import { NetworkStreamedLines } from './network.js';
+import { NumberWithUnitLiteral } from './units.js';
 
 export const MODEL_DETECTION_OUTPUT_SHAPES = {
 	cx: { help: 'Centre, X' },
@@ -42,9 +43,32 @@ export const ModelDetectionOutputLayout = type.or(
 
 export const ModelDetectionOutputShapes = ModelDetectionOutputShape.array();
 
-export const ModelInput = type({
+const ModelInputBase = type({
+	'name?': [
+		'string',
+		'@',
+		"Nom de l'input du modèle à utiliser. Par défaut, prend la première input",
+	],
+});
+
+export const ModelInputAudio = ModelInputBase.merge({
+	type: '"audio"',
+	samplerate: NumberWithUnitLiteral('Hz', ['Hz', 'kHz']),
+	duration: NumberWithUnitLiteral('s', ['min', 's', 'ms', 'µs']).describe(
+		"Durée d'un chunk (un batch) envoyée au modèle. On envoie donc des chunks (batches) de samplerate * duration points"
+	),
+	// TODO: support different values
+	batched: 'true = true',
+	channels: type.enumerated('mono').default('mono'),
+	precision: type.enumerated('float32').default('float32'),
+});
+
+export const ModelInputImage = ModelInputBase.merge({
+	'type?': '"image"',
 	width: ['number < 1024', '@', "Largeur en pixels du tenseur d'entrée du modèle"],
 	height: ['number < 1024', '@', "Hauteur en pixels du tenseur d'entrée du modèle"],
+	// TODO: switch to a "batched" boolean instead of disposition
+	// and keep disposition for REAL disposition differences (interlaced for example)
 	'disposition?': type(['"CHW"', '@', 'Tenseurs de la forme [3, H, W]']).or(
 		type(['"1CHW"', '@', 'Tenseurs de la forme [1, 3, H, W]'])
 	),
@@ -53,20 +77,17 @@ export const ModelInput = type({
 		'@',
 		'Si les valeurs des pixels doivent être normalisées entre 0 et 1. Sinon, elles sont entre 0 et 255',
 	],
-	'name?': [
-		'string',
-		'@',
-		"Nom de l'input du modèle à utiliser. Par défaut, prend la première input",
-	],
 });
 
-export const ModelOutputCommon = type({
+export const ModelInput = type.or(ModelInputAudio, ModelInputImage);
+
+export const ModelOutputBase = type({
 	name: type('string ', '@', "Nom de l'output du modèle à utiliser. output0 par défaut").default(
 		'output0'
 	),
 });
 
-export const ModelOutputBoundingBox = ModelOutputCommon.and({
+export const ModelOutputDetection = ModelOutputBase.and({
 	normalized: [
 		'boolean',
 		'@',
@@ -80,7 +101,7 @@ export const ModelOutputBoundingBox = ModelOutputCommon.and({
 	),
 });
 
-export const ModelOutputEnum = ModelOutputCommon.and({
+export const ModelOutputClassification = ModelOutputBase.and({
 	'select?': JsonataExpression(
 		type({
 			neurons: type({ score: '0 <= number <= 1', key: 'string' }).array(),
@@ -91,7 +112,7 @@ export const ModelOutputEnum = ModelOutputCommon.and({
 	),
 });
 
-export const ModelSettingsCommon = type({
+export const ModelSettingsBase = type({
 	model: HTTPRequest.describe(
 		'Lien vers le modèle de classification utilisé pour inférer les métadonnées. Au format ONNX (.onnx) seulement, pour le moment.'
 	),
@@ -100,15 +121,18 @@ export const ModelSettingsCommon = type({
 		'@',
 		"Nom du réseau à afficher dans l'interface. Particulièrement utile si il y a plusieurs réseaux",
 	],
-	input: ModelInput.describe("Configuration de l'entrée des modèles"),
 	'requirements?': HardwareRequirements.describe(
 		'Configuration matérielle minimum pour éxécuter ce modèle'
 	),
+	/** @deprecated use webgpu = no|ok instead */
 	webgpuReady: 'boolean = false',
-});
-
-export const NeuralBoundingBoxInference = ModelSettingsCommon.and({
-	output: ModelOutputBoundingBox,
+	webgpu: type
+		.enumerated('unsupported', 'ok', 'only')
+		.describe(
+			'Support WebGPU du modèle: non supporté, supporté, ou exigé (ne supporte pas autre chose que WebGPU)',
+			'self'
+		)
+		.default('ok'),
 });
 
 export const ClassmappingRef = type.enumerated('labels', 'keys', 'extraKeys');
@@ -118,8 +142,7 @@ export const ClassmappingLineParsed = type.or('string', {
 	value: 'string',
 });
 
-export const NeuralEnumInference = ModelSettingsCommon.merge({
-	'output?': ModelOutputEnum,
+export const ClassmappingConfig = type({
 	'classes?': 'string[]',
 	'classmapping?': NetworkStreamedLines(ClassmappingLineParsed)
 		.merge({
@@ -144,43 +167,61 @@ export const NeuralEnumInference = ModelSettingsCommon.merge({
 		),
 });
 
+export const NeuralBoundingBoxInference = ModelSettingsBase.merge(
+	type.or(
+		{
+			input: ModelInputImage,
+			output: ModelOutputDetection,
+		},
+		{
+			input: ModelInputAudio,
+			output: ModelOutputClassification,
+		}
+	)
+);
+
+export const NeuralEnumInference = ModelSettingsBase.merge(
+	type.or(
+		ClassmappingConfig.merge({
+			input: ModelInputImage,
+			'output?': ModelOutputClassification,
+		}),
+		ClassmappingConfig.merge({
+			input: ModelInputAudio,
+			'output?': ModelOutputClassification,
+		})
+	)
+);
+
 /**
  * @typedef {typeof NeuralBoundingBoxInference.infer | typeof NeuralEnumInference.infer} NeuralInference
  */
 
-export const CustomNeuralNetworkSchema = type({
+export const ModelSettings = ModelSettingsBase.merge(
+	type.or(
+		NeuralEnumInference.merge({
+			purpose: '"classification"',
+		}),
+		NeuralBoundingBoxInference.merge({
+			purpose: '"detection"',
+		})
+	)
+).omit('model');
+
+export const CustomNeuralNetworkSchema = ModelSettings.merge({
 	id: ID,
-	name: 'string',
-	input: ModelInput,
 	bytes: '"migrated" = "migrated"',
 	sessionId: '"_" = "_"',
-	'requirements?': HardwareRequirements,
-	webgpuReady: 'boolean = false',
-})
-	.and(
-		type.or(
-			{
-				source: '"remote"',
-				url: 'string.url.parse',
-				filename: '"none"',
-			},
-			{
-				source: '"local"',
-				filename: 'string > 0',
-			}
-		)
+}).merge(
+	type.or(
+		{
+			source: '"remote"',
+			url: 'string.url.parse',
+			filename: '"none"',
+		},
+		{
+			source: '"local"',
+			filename: 'string > 0',
+		}
 	)
-	.and(
-		type.or(
-			{
-				purpose: '"classify"',
-				'classes?': 'string[]',
-				'classmapping?': NeuralEnumInference.get('classmapping'),
-				'output?': { 'name?': 'string' },
-			},
-			{
-				purpose: '"detect"',
-				output: ModelOutputBoundingBox,
-			}
-		)
-	);
+);

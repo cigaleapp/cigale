@@ -147,6 +147,7 @@ export async function importResultsZip(file, id) {
 			...pick(observation, 'id', 'label'),
 			sessionId: sessionToUse.id,
 			images: observation.images.map((i) => i.id),
+			sounds: observation.sounds.map((i) => i.id),
 			// eslint-disable-next-line svelte/prefer-svelte-reactivity
 			addedAt: new Date().toISOString(),
 			metadataOverrides: mapValues(observation.metadata, (v) => ({

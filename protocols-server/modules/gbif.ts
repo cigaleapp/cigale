@@ -133,7 +133,7 @@ export class GBIFOldBackboneIDs implements Enricher {
 				id,
 				priority: 0,
 				extra: {
-					extraKeys: [firstResult.id],
+					extraKeys: [firstResult.id, `gbif-old-backbone/${firstResult.id}`],
 				},
 			};
 		}

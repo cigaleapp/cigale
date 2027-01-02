@@ -1,12 +1,12 @@
 import type { SelectedBox } from './+page.svelte';
 
-import { toTopLeftCoords } from '#lib/BoundingBoxes.svelte.js';
+import { toTopLeftCoords } from '#lib/boundingboxes.js';
 import { defineKeyboardShortcuts } from '#lib/keyboard.svelte.js';
 import { toggleSetting } from '#lib/settings.svelte.js';
 import { fromEntries, range, throwError } from '#lib/utils.js';
 
 import {
-	currentImages,
+	currentMedias,
 	focusedImage,
 	boundingBoxes as getBoundingBoxes,
 	setFocusedImage,
@@ -23,7 +23,7 @@ import {
 import { switchTool, tools } from './Toolbar.svelte';
 
 const boundingBoxes = $derived(getBoundingBoxes());
-const images = $derived(currentImages());
+const images = $derived(currentMedias());
 
 export function setupKeyboardShortcuts({
 	selectedBox: getSelectedBox,

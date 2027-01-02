@@ -11,6 +11,9 @@ version: 2
 updates: automatic
 source: http://localhost:3000/insecta.cigaleprotocol.yaml
 
+media:
+  types: [image, audio]
+
 description: |
   Pour réaliser le protocole INSECTA, vous avez besoin d'un appareil photo, de curiosité et de patience. 
 
@@ -446,6 +449,7 @@ sessionMetadata:
 metadata:
   f_stop:
     label: Ouverture
+    on: [image]
     description: ''
     learnMore: https://fr.wikipedia.org/wiki/Ouverture_(photographie)
     type: float
@@ -458,6 +462,7 @@ metadata:
       exif: FNumber
   focal_length:
     label: Focale
+    on: [image]
     description: Longueur de focale, au format 35mm
     learnMore: https://fr.wikipedia.org/wiki/Distance_focale_%C3%A9quivalente_en_35_mm
     type: float
@@ -469,6 +474,7 @@ metadata:
       exif: FocalLengthIn35mmFilm
   shutter_speed:
     label: Vitesse d'obturation
+    on: [image]
     description: Aussi appelé Durée d'exposition ou Temps de pose. _Shutter speed_ en anglais.
     learnMore: https://fr.wikipedia.org/wiki/Temps_de_pose
     type: float
@@ -486,6 +492,7 @@ metadata:
       exif: ExposureTime
   iso:
     label: Sensibilité
+    on: [image]
     description: ''
     learnMore: https://fr.wikipedia.org/wiki/Sensibilité_ISO
     type: integer
@@ -500,6 +507,7 @@ metadata:
   camera_brand:
     label: ''
     description: ''
+    on: [image]
     type: string
     mergeMethod: none
     required: false
@@ -508,6 +516,7 @@ metadata:
   camera_model:
     label: ''
     description: ''
+    on: [image]
     type: string
     mergeMethod: none
     required: false
@@ -517,6 +526,7 @@ metadata:
 capture:
   timers:
     - name: Actif
+      for: [photo]
       shoot: manually
       every: 30s
       during: 20min
@@ -526,6 +536,7 @@ capture:
           - '{{ formatDurationStopwatch (increase total.remainingMs 1000) }}'
           - '{{ laps.doneCount }} pas / {{ decrease laps.totalCount 1 }}'
     - name: Passif
+      for: [photo]
       shoot: on-timer
       count: 100
       during: 10min
@@ -533,6 +544,12 @@ capture:
         status:
           - '{{ formatDurationStopwatch (increase total.remainingMs 1000) }}'
           - '{{ laps.doneCount }} photos / {{ laps.totalCount }}'
+    - name: Passif
+      for: [sound]
+      shoot: on-timer
+      every: 5min
+      duration: 1min
+      within: 06:00-20:00
 
 exports:
   images:

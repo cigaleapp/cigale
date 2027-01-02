@@ -1,29 +1,37 @@
 import { ulid } from 'ulid';
 
+import { toTopLeftCoords } from '#lib/boundingboxes.js';
+import { errorMessage, humanFormatName } from '#lib/i18n.js';
+import * as idb from '#lib/idb.svelte.js';
+import { tables } from '#lib/idb.svelte.js';
+import { imageLimits } from '#lib/neural/images.js';
+import { OBSERVATION_TABLES, removeFromObservation } from '#lib/observations.js';
+import { RAW_IMAGE_MEDIA_TYPES } from '#lib/raw.js';
+import {
+	accessBytes,
+	accessImages,
+	createBytes,
+	deleteObjectWithBytes,
+} from '#lib/storage/utils.js';
+import { openTransaction } from '#lib/transactions.js';
 import { uiState } from '#lib/uistate.svelte.js';
-
-import { toTopLeftCoords } from './BoundingBoxes.svelte.js';
-import { errorMessage, humanFormatName } from './i18n.js';
-import * as db from './idb.svelte.js';
-import { tables } from './idb.svelte.js';
-import { imageLimits } from './inference_utils.js';
-import { removeImagesFromObservation } from './observations.js';
-import { RAW_IMAGE_MEDIA_TYPES } from './raw.js';
-import { accessBytes, createBytes } from './storage/utils.js';
-import { clamp, throwError } from './utils.js';
+import { clamp, throwError } from '#lib/utils.js';
 
 /**
- * @import { Image, Protocol } from './database.js';
- * @import { IDBTransactionWithAtLeast } from './idb.svelte';
+ * @import { IDBTransactionWithAtLeast } from '#lib/idb.svelte';
+ * @import * as DB from '#lib/database.js';
+ * @import { DBTransaction } from '#lib/transactions.js';
+ * @import { ObservationTables } from '#lib/observations.js';
  */
 
 /**
  * Used for tests
  * @param {string} id
  * @param {string} fileId
- * @returns {Image}
+ * @returns {DB.Image}
  */
 const sampleImage = (id, fileId) => ({
+	_table: 'Image',
 	id,
 	fileId,
 	sessionId: 'testing',
@@ -33,6 +41,7 @@ const sampleImage = (id, fileId) => ({
 	boundingBoxesAnalyzed: false,
 	contentType: 'image/jpeg',
 	metadata: {},
+	metadataErrors: {},
 });
 
 /**
@@ -66,7 +75,7 @@ if (import.meta.vitest) {
 /**
  * @param {string} id
  */
-function isValidImageId(id) {
+export function isValidImageId(id) {
 	return /^[0-9A-Z]{26}_\d+$/.test(id);
 }
 
@@ -124,22 +133,23 @@ if (import.meta.vitest) {
 }
 
 /**
- * @param {Protocol|undefined} protocol
- * @param {string|null} imageFileId
+ * @param {DB.Protocol|undefined} protocol
+ * @param {string|null} fileId
  */
-export function imageIsAnalyzed(protocol, imageFileId) {
+export function mediaIsAnalyzed(protocol, fileId) {
 	if (!protocol) return false;
-	if (!imageFileId) return false;
-	if (uiState.erroredImages.has(imageFileId)) return true;
-	return tables.Image.state.some(
-		(img) => img.fileId === imageFileId && img.boundingBoxesAnalyzed
+	if (!fileId) return false;
+	if (uiState.erroredMedia.has(fileId)) return true;
+	return (
+		tables.Image.state.some((img) => img.fileId === fileId && img.boundingBoxesAnalyzed) ||
+		tables.Sound.state.some((snd) => snd.fileId === fileId && snd.boundingBoxesAnalyzed)
 	);
 }
 
 /**
- * @param {Image} image
+ * @param {DB.Image|DB.Sound} media
  */
-export function imageIsClassified(image) {
+export function mediaIsClassified(media) {
 	const metadataIds = uiState.enabledClassificationMetadata.map((metadata) => metadata.id);
 
 	if (metadataIds.length === 0) {
@@ -148,60 +158,77 @@ export function imageIsClassified(image) {
 
 	return metadataIds.every(
 		(metadataId) =>
-			image.metadata[metadataId] ||
-			image.metadataErrors?.[metadataId]?.length ||
-			uiState.erroredImages.has(image.id)
+			media.metadata[metadataId] ||
+			media.metadataErrors?.[metadataId]?.length ||
+			uiState.erroredMedia.has(media.id)
 	);
 }
 
 /**
- * @param {Image} image
+ * @param {DB.Image|DB.Sound} image
  */
-export function imageBufferWasSaved(image) {
-	return Boolean(image.fileId || uiState.erroredImages.has(image.id));
+export function mediaBufferWasSaved(image) {
+	return Boolean(image.fileId || uiState.erroredMedia.has(image.id));
 }
 
 /**
  *
  * @param {string} id ImageFile ID
- * @param {IDBTransactionWithAtLeast<["Image", "ImageFile", "ImagePreviewFile"]>} [tx]
- * @param {boolean} [notFoundOk=true]
+ * @param {DBTransaction<ObservationTables, "readwrite">} [tx]
  */
-export async function deleteImageFile(id, tx, notFoundOk = true) {
-	await db.openTransaction(
-		['Image', 'ImageFile', 'ImagePreviewFile', 'Observation'],
-		{ tx, session: uiState.currentSession?.id },
-		async (tx) => {
-			try {
-				const imagesOfFile = await tx.objectStore('Image').index('fileId').getAll(id);
+export async function deleteImageOrAudioFile(id, tx) {
+	await openTransaction(OBSERVATION_TABLES, { tx, mode: 'readwrite' }, async (tx, ctx) => {
+		const imagesOfFile = await tx.objectStore('Image').index('fileId').getAll(id);
+		const soundsOfFile = await tx.objectStore('Sound').index('fileId').getAll(id);
 
-				tx.objectStore('ImageFile').delete(id);
-				tx.objectStore('ImagePreviewFile').delete(id);
+		for (const image of imagesOfFile) {
+			tx.objectStore('Image').delete(image.id);
 
-				for (const image of imagesOfFile) {
-					tx.objectStore('Image').delete(image.id);
+			const observations = await tx
+				.objectStore('Observation')
+				.index('images')
+				.getAll(image.id);
 
-					const observations = await tx
-						.objectStore('Observation')
-						.index('images')
-						.getAll(image.id);
-
-					for (const obs of observations) {
-						await removeImagesFromObservation({
-							tx,
-							observation: obs.id,
-							images: [image.id],
-						});
-					}
-				}
-			} catch (error) {
-				if (!notFoundOk) return Promise.reject(error);
+			for (const obs of observations) {
+				await removeFromObservation({
+					tx,
+					observation: obs.id,
+					images: [image.id],
+				});
 			}
 		}
-	);
 
-	uiState.erroredImages.delete(id);
-	uiState.loadingImages.delete(id);
+		for (const sound of soundsOfFile) {
+			tx.objectStore('Sound').delete(sound.id);
+
+			const observations = await tx
+				.objectStore('Observation')
+				.index('sounds')
+				.getAll(sound.id);
+
+			for (const obs of observations) {
+				await removeFromObservation({
+					tx,
+					observation: obs.id,
+					sounds: [sound.id],
+				});
+			}
+		}
+
+		const table = (await tx.objectStore('ImageFile').get(id)) ? 'ImageFile' : 'AudioFile';
+
+		await tx.objectStore(table).delete(id);
+
+		ctx.afterwards(async () => {
+			await deleteObjectWithBytes(idb.databaseHandle(), table, id);
+			if (table === 'ImageFile') {
+				await deleteObjectWithBytes(idb.databaseHandle(), 'ImagePreviewFile', id);
+			}
+		});
+	});
+
+	uiState.erroredMedia.delete(id);
+	uiState.loadingMedia.delete(id);
 	uiState.queuedImages.delete(id);
 	if (uiState.imageOpenedInCropper === id) {
 		uiState.imageOpenedInCropper = '';
@@ -214,47 +241,69 @@ export async function deleteImageFile(id, tx, notFoundOk = true) {
 	}
 }
 
+// TODO: increase perf: this function calls deleteImageOrAudioFile, which in turn lists itself all images/sounds of the file to clean up, theres surely a simpler way to do all of this.
+
 /**
  * Delete an image and clean up dangling image files afterwards
  * @param {string} id Image ID
- * @param {IDBTransactionWithAtLeast<["Image", "ImageFile", "ImagePreviewFile"]>} [tx]
- * @param {boolean} [notFoundOk=true]
+ * @param {DBTransaction<ObservationTables, "readwrite">} [tx]
  */
-export async function deleteImage(id, tx, notFoundOk = true) {
-	await db.openTransaction(
-		['Image', 'ImageFile', 'ImagePreviewFile', 'Observation'],
-		{ tx, session: uiState.currentSessionId },
-		async (tx) => {
-			try {
-				await tx.objectStore('Image').delete(id);
+export async function deleteImageOrSound(id, tx) {
+	await openTransaction(OBSERVATION_TABLES, { tx, mode: 'readwrite' }, async (tx) => {
+		await tx
+			.objectStore('Image')
+			.delete(id)
+			.catch(() => {});
 
-				const otherImages = await tx
-					.objectStore('Image')
-					.index('fileId')
-					.count(imageIdToFileId(id));
+		await tx
+			.objectStore('Sound')
+			.delete(id)
+			.catch(() => {});
 
-				if (otherImages === 0) {
-					console.debug(
-						`Deleting image ${id}: image file ${imageIdToFileId(id)} is now empty, deleting it too`
-					);
-					await deleteImageFile(imageIdToFileId(id), tx, notFoundOk);
-				}
+		const otherImages = await tx
+			.objectStore('Image')
+			.index('fileId')
+			.count(imageIdToFileId(id));
 
-				const observations = await tx.objectStore('Observation').index('images').getAll(id);
+		const otherSounds = await tx
+			.objectStore('Sound')
+			.index('fileId')
+			.count(imageIdToFileId(id));
 
-				for (const observation of observations) {
-					await removeImagesFromObservation({
-						tx,
-						observation: observation.id,
-						images: [id],
-					});
-				}
-			} catch (e) {
-				if (notFoundOk) return;
-				throw e;
-			}
+		if (otherImages === 0) {
+			console.debug(
+				`Deleting image ${id}: image file ${imageIdToFileId(id)} is now empty, deleting it too`
+			);
+			await deleteImageOrAudioFile(imageIdToFileId(id), tx);
 		}
-	);
+
+		if (otherSounds === 0) {
+			console.debug(
+				`Deleting sound ${id}: audio file ${imageIdToFileId(id)} is now empty, deleting it too`
+			);
+			await deleteImageOrAudioFile(imageIdToFileId(id), tx);
+		}
+
+		const imageObservations = await tx.objectStore('Observation').index('images').getAll(id);
+
+		for (const observation of imageObservations) {
+			await removeFromObservation({
+				tx,
+				observation: observation.id,
+				images: [id],
+			});
+		}
+
+		const soundObservations = await tx.objectStore('Observation').index('sounds').getAll(id);
+
+		for (const observation of soundObservations) {
+			await removeFromObservation({
+				tx,
+				observation: observation.id,
+				sounds: [id],
+			});
+		}
+	});
 }
 
 /**
@@ -267,7 +316,6 @@ export async function deleteImage(id, tx, notFoundOk = true) {
  * @param {string} param0.filename the filename of the image
  * @param {number} param0.width the width of the image
  * @param {number} param0.height the height of the image
- * @param {IDBTransactionWithAtLeast<['Image', 'ImageFile', 'ImagePreviewFile']>} [param0.tx] transaction to use
  * @param {string} [param0.sessionId] session ID to associate the image with
  * @returns the actual filename used (can differ from the one given due to duplicates handling)
  */
@@ -280,7 +328,6 @@ export async function storeImageBytes({
 	filename,
 	width,
 	height,
-	tx,
 }) {
 	const sessionId =
 		sessionIdOverride ?? uiState.currentSessionId ?? throwError('No current session');
@@ -299,7 +346,7 @@ export async function storeImageBytes({
 		type: contentType,
 	});
 
-	await db.openTransaction(['ImageFile', 'ImagePreviewFile'], { tx }, async (tx) => {
+	await openTransaction(['ImageFile', 'ImagePreviewFile'], { mode: 'readwrite' }, async (tx) => {
 		await tx.objectStore('ImageFile').put({
 			id,
 			contentType,
@@ -325,12 +372,22 @@ export async function storeImageBytes({
  * @param {'global' | 'session'} [scope] whether to load into global or session preview URLs
  */
 export async function loadPreviewImage(id, scope = 'session') {
-	const file = await db.get('ImagePreviewFile', id);
-	if (!file) return;
-	console.debug(`loading preview image ${id}`, file);
-	const bytes = await accessBytes('ImagePreviewFile', file);
-	const blob = new Blob([bytes], { type: file.contentType });
-	uiState.setPreviewURL(id, URL.createObjectURL(blob), scope === 'global');
+	const file = await idb.get('ImagePreviewFile', id);
+	if (file) {
+		console.debug(`loading preview image ${id}`, file);
+		const bytes = await accessBytes('ImagePreviewFile', file);
+		const blob = new Blob([bytes], { type: file.contentType });
+		uiState.setPreviewURL(id, URL.createObjectURL(blob), scope === 'global');
+		return;
+	} else {
+		const file = await idb.get('AudioFile', id);
+		if (!file) return;
+		console.debug('loading preview img for ', file);
+		const bytes = await accessImages('AudioFile', file, 'preview');
+		console.debug('loading preview img bytes is ', bytes);
+		const blob = new Blob([bytes], { type: 'image/png' });
+		uiState.setPreviewURL(id, URL.createObjectURL(blob), scope === 'global');
+	}
 }
 
 // ATTENTION: Changer aussi dans la validation des définitions de protocoles (Ctrl-F pour 1024 dans tout le projet pour être sûr·e de rien louper) si jamais on change ça
@@ -350,12 +407,14 @@ export function errorMessageImageTooLarge() {
 }
 
 /**
- * Resize an image to fit within MAXWIDTH and MAXHEIGHT
+ * Resize an image to fit within the given dimensions
  * @param {object} param0
  * @param {Blob} param0.source
+ * @param {number} [param0.maxWidth] MAXWIDTH by default
+ * @param {number} [param0.maxHeight] keep aspect ratio if not given
  * @returns {Promise<[[number, number], ArrayBuffer]>} [[original width, original height], resized image data]
  */
-export async function resizeToMaxSize({ source }) {
+export async function resizeToMaxSize({ source, maxWidth = MAXWIDTH, maxHeight }) {
 	// For some reason top-level import fails
 	const { resize } = await import('pica-gpu');
 	const originalImage = await createImageBitmap(source).catch((error) => {
@@ -369,39 +428,62 @@ export async function resizeToMaxSize({ source }) {
 	});
 	const { width, height } = originalImage;
 
+	maxHeight ??= Math.round((maxWidth * height) / width);
+
 	if (width * height > imageLimits.maxResolutionInMP * 1e6) {
 		throw new Error(errorMessageImageTooLarge());
 	}
 
-	const originalCanvas = document.createElement('canvas');
-	originalCanvas.width = width;
-	originalCanvas.height = height;
-	originalCanvas.getContext('2d')?.drawImage(originalImage, 0, 0);
+	// If we're on the UI thread, we have access to document canvases and we can use pica-gpu
 
-	const resizedCanvas = document.createElement('canvas');
-	resizedCanvas.width = MAXWIDTH;
-	resizedCanvas.height = MAXHEIGHT(originalImage);
-	resize(originalCanvas, resizedCanvas, {
-		targetWidth: MAXWIDTH,
-		targetHeight: MAXHEIGHT(originalImage),
-		filter: 'mks2013',
-	});
-	return new Promise((resolve) => {
-		resizedCanvas.toBlob((blob) => {
-			if (!blob) throw new Error('Failed to resize image');
-			blob.arrayBuffer().then((buf) => resolve([[width, height], buf]));
-		}, source.type);
-	});
+	if ('document' in self) {
+		const originalCanvas = document.createElement('canvas');
+		originalCanvas.width = width;
+		originalCanvas.height = height;
+		originalCanvas.getContext('2d')?.drawImage(originalImage, 0, 0);
+
+		const resizedCanvas = document.createElement('canvas');
+		resizedCanvas.width = maxWidth;
+		resizedCanvas.height = maxHeight;
+		resize(originalCanvas, resizedCanvas, {
+			targetWidth: maxWidth,
+			targetHeight: maxHeight,
+			filter: 'mks2013',
+		});
+		return new Promise((resolve) => {
+			resizedCanvas.toBlob((blob) => {
+				if (!blob) throw new Error('Failed to resize image');
+				blob.arrayBuffer().then((buf) => resolve([[width, height], buf]));
+			}, source.type);
+		});
+	}
+
+	const original = new OffscreenCanvas(width, height);
+	original.getContext('2d')?.putImageData(originalImage, 0, 0);
+
+	const resized = new OffscreenCanvas(maxWidth, maxHeight);
+	const ctx = resized.getContext('2d');
+	if (!ctx) throw new Error('Couldnt create 2D context on target canvas');
+
+	ctx.imageSmoothingEnabled = true;
+	ctx.imageSmoothingQuality = 'high';
+	ctx.drawImage(original, 0, 0, resized.width, resized.height);
+
+	const blob = await resized.convertToBlob({ type: 'image/png' });
+
+	return [[width, height], await blob.arrayBuffer()];
 }
 
 /**
  *
- * @param {string} imageFileId
- * @param {Image[]} [images] look for images in this array instead of the database
- * @returns {Image[]}
+ * @param {string} fileId
+ * @param {(DB.Image | DB.Sound)[]} [medias] look for medias in this array instead of the database
+ * @returns {(DB.Image|DB.Sound)[]}
  */
-export function imagesOfImageFile(imageFileId, images = undefined) {
-	return (images ?? tables.Image.state).filter((img) => img.fileId === imageFileId);
+export function mediasOfFile(fileId, medias = undefined) {
+	return (medias ?? [...tables.Image.state, ...tables.Sound.state]).filter(
+		(img) => img.fileId === fileId
+	);
 }
 
 if (import.meta.vitest) {
@@ -412,13 +494,15 @@ if (import.meta.vitest) {
 		const images = [sampleImage('1', '1'), sampleImage('2', '1'), sampleImage('3', '2')];
 		const [img1, img2] = images;
 
-		expect(imagesOfImageFile('1', images)).toEqual([img1, img2]);
+		_tablesState.Sound = [];
+
+		expect(mediasOfFile('1', images)).toEqual([img1, img2]);
 
 		_tablesState.Image = [];
-		expect(imagesOfImageFile('1')).toEqual([]);
+		expect(mediasOfFile('1')).toEqual([]);
 
 		_tablesState.Image = images;
-		expect(imagesOfImageFile('1')).toEqual([img1, img2]);
+		expect(mediasOfFile('1')).toEqual([img1, img2]);
 	});
 }
 
@@ -507,7 +591,7 @@ export async function cropImage(bytes, contentType, centeredBoundingBox, padding
 /**
  *
  * @param {string} padding
- * @returns {{ withUnit: string, unitless: number, unit: 'px' | '%', inPixels: (basis: number) => number, apply: (dimensions: {width: number, height: number}, cropbox: import('./BoundingBoxes.svelte.js').CenteredBoundingBox) => import('./BoundingBoxes.svelte.js').TopLeftBoundingBox}}
+ * @returns {{ withUnit: string, unitless: number, unit: 'px' | '%', inPixels: (basis: number) => number, apply: (dimensions: {width: number, height: number}, cropbox: import('./boundingboxes.js').CenteredBoundingBox) => import('./boundingboxes.js').TopLeftBoundingBox}}
  */
 export function parseCropPadding(padding) {
 	const match = padding.match(/(\d+)(px|%)/);

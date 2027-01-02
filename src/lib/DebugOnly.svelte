@@ -20,7 +20,7 @@
 		<div class="debugonly">
 			<pre>{formatted}</pre>
 
-			<p clas="explainer">Tu vois ceci car le mode debug est activé.</p>
+			<p class="explainer">Tu vois ceci car le mode debug est activé.</p>
 			<ButtonInk
 				onclick={async () => {
 					await setSetting('debugMode', false);
