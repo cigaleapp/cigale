@@ -103,6 +103,16 @@ export async function mockPredownloadedModels(
 	models: readonly PredownloadedModel[]
 ) {
 	for (const { url, body } of models) {
-		await mockUrl(page, context, url, { body });
+		// Model requests add a cache marker for the service worker. Ignore it when
+		// matching the original predownloaded URL.
+		await mockUrl(
+			page,
+			context,
+			(u) => {
+				u.searchParams.delete('x-cigale-cache-as');
+				return new URLPattern(url).test(u);
+			},
+			{ body }
+		);
 	}
 }
