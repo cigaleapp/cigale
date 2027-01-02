@@ -53,6 +53,12 @@ export async function newSession(page, { name, protocol, models, goto = 'import'
 
 		await textbox.fill(name);
 		await textbox.blur();
+		// The rename is asynchronous; wait until it is visible in IndexedDB
+		// before returning to tests that query the session directly.
+		await page.waitForFunction(async (sessionName) => {
+			const sessions = await window.DB.getAll('Session');
+			return sessions.some((session) => session.name === sessionName);
+		}, name);
 	}
 
 	if (models) {

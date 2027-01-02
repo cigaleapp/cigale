@@ -82,7 +82,6 @@ export async function loadModel({
 	selector,
 	protocolId,
 	metadataId,
-	alreadyLoadedSessions = new Set(),
 	/** Try using web gpu EP */
 	enableWebGPU,
 	/** called everytime the progress changes */
@@ -97,10 +96,10 @@ export async function loadModel({
 	swarpc: SwarpcClient<typeof PROCEDURES>;
 	metadataId: NamespacedMetadataID;
 	enableWebGPU: boolean;
-	alreadyLoadedSessions: Set<string>;
 	selector: (typeof NeuralModelSelector)['infer'];
 }): Promise<string | undefined> {
 	onProgress ??= () => {};
+	abortSignal.throwIfAborted();
 	const splitProgress = progressSplitter('model', 0.8, 'classmapping', 0.1, 'loading');
 	const metadata = await db.get('Metadata', metadataId);
 	if (!metadata) return;
@@ -127,17 +126,13 @@ export async function loadModel({
 
 	const id = inferenceModelId(protocolId, config);
 
-	if (alreadyLoadedSessions.has(id)) return;
-
-	const existingSession = await swarpc.inferenceSessionId.broadcast.once
-		.orThrow(task)
-		.catch((e) => {
-			console.error(e);
-			if (e instanceof AggregateError) {
-				console.error('Aggregate error occurred:', e.errors);
-			}
-			throw new Error(`Failed to get existing inference session for task ${task}: ${e}`);
-		});
+	const existingSession = await swarpc.inferenceSessionId.broadcast.orThrow(task).catch((e) => {
+		console.error(e);
+		if (e instanceof AggregateError) {
+			console.error('Aggregate error occurred:', e.errors);
+		}
+		throw new Error(`Failed to get existing inference session for task ${task}: ${e}`);
+	});
 
 	if (existingSession.every((loadedSession) => loadedSession === id)) {
 		console.debug(`Model ${task} already loaded with ID ${id} on all nodes`);

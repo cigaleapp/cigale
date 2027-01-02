@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { CameraState } from './camera.js';
 
-	import { CameraPreview } from '@capacitor-community/camera-preview';
+	import { CameraPreview } from '@capgo/camera-preview';
 	import { App } from '@capacitor/app';
 	import { Capacitor } from '@capacitor/core';
 	import { Haptics, ImpactStyle } from '@capacitor/haptics';

@@ -35,7 +35,6 @@
 		modelAbortController = new AbortController();
 
 		await loadModel({
-			alreadyLoadedSessions: uiState.loadedInferenceSessions,
 			db: databaseHandle(),
 			enableWebGPU: await getSetting('enableWebGPU'),
 			swarpc: data.swarpc,
@@ -60,14 +59,19 @@
 		modelLoaded = false;
 
 		cropModelLoadPromise = loadCropperModel(selector)
+			.then(() => {
+				if (dequal(selector, requestedCropModel)) {
+					modelLoaded = true;
+				}
+			})
 			.catch((error) => {
 				// modelLoadingError = error;
 				if (isAbortError(error)) return;
 				console.error(error);
 				toasts.error(null, 'Erreur lors du chargement du modèle de détection');
-			})
-			.then(() => {
-				modelLoaded = true;
+				if (dequal(selector, requestedCropModel)) {
+					modelLoaded = false;
+				}
 			})
 			.finally(() => {
 				if (dequal(selector, requestedCropModel)) {

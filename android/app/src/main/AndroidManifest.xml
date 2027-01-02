@@ -44,6 +44,8 @@
   <!-- Permissions -->
 
   <uses-permission android:name="android.permission.INTERNET" />
+  <!-- Live Reload on Android 17 (API 37) -->
+  <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
   <!-- Camera: saving to gallery -->
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />

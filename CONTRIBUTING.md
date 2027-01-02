@@ -3,6 +3,9 @@
 ## Pre-requisites
 
 - [Bun](https://bun.com)
+- Node.js 24 or newer for Capacitor 9
+- JDK 21 for Android builds
+- Android Studio 2026.1.4 or newer and Xcode 27 or newer for native builds
 
 ## Setup
 
@@ -31,6 +34,8 @@ You can either:
 - Tell your browser to make an exception and treat the `http://192.168.1.N:5173` origin as a Secure Origin. In Chrome, you can use [the `unsafely-treat-insecure-origin-as-secure`](chrome://flags/#unsafely-treat-insecure-origin-as-secure). Don't forge the port (5173) when entering the origin.
 
 The mobile app can be tested without having to go through all of this: Capacitor handles the fact that the network-local IP address is HTTP. Just grab the preview APK from your PR that is a draft or has the `capacitor-live-reload` label set.
+
+On Android 17 (API 37), Live Reload also needs the **Nearby devices** local-network permission. Grant it in the device settings, or run `adb shell pm grant <applicationId> android.permission.ACCESS_LOCAL_NETWORK` once after installing the app. The Live Reload page cannot request this permission itself because it cannot load before the permission is granted.
 
 ## Conventions
 

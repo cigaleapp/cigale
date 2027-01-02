@@ -4,19 +4,19 @@
 	import { isDebugMode } from '#lib/settings.svelte.js';
 
 	interface Props {
-		source: string;
+		source?: string | null;
 	}
 
 	const { source }: Props = $props();
 </script>
 
-{#await marked(source) then html}
+{#await marked(source ?? '') then html}
 	<div data-rendered-markdown="">{@html html}</div>
 {:catch error}
 	{#if isDebugMode()}
 		<p class="error">Markdown invalide: {error}</p>
 	{/if}
-	{source}
+	{source ?? ''}
 {/await}
 
 <style>

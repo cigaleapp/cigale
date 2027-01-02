@@ -8,7 +8,7 @@ const mockHide = vi.fn();
 const mockGetCookies = vi.fn();
 const mockIsNativePlatform = vi.fn();
 
-vi.mock('@capgo/inappbrowser', () => ({
+vi.mock('@capgo/capacitor-inappbrowser', () => ({
 	InAppBrowser: {
 		addListener: mockAddListener,
 		openWebView: mockOpenWebView,
@@ -152,7 +152,7 @@ describe('inAppBrowser', () => {
 
 		await browserInstance?.close();
 		expect(mockClose).toHaveBeenCalledWith({ id: 'browser-1' });
-		expect(mockHide).toHaveBeenCalledWith({ url: 'https://example.com/next' });
+		expect(mockHide).toHaveBeenCalledWith({ id: 'browser-1' });
 	});
 
 	it('opens the in-app browser when an anchor is clicked', async () => {
