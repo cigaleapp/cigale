@@ -51,6 +51,17 @@ export default defineConfig({
 	},
 	test: {
 		environment: 'jsdom',
+		// Node 26 enables the Web Storage API by default: its global
+		// `localStorage`/`sessionStorage` evaluate to `undefined` unless
+		// `--localstorage-file` is passed, and Vitest v4 keeps Node's own
+		// globals for keys that already exist on Node's global instead of
+		// jsdom's ones (`localStorage`/`sessionStorage` aren't in its list of
+		// jsdom keys), so tests would see an `undefined` `localStorage`.
+		// Disable Web Storage in the test workers so jsdom's implementations
+		// are used instead.
+		// Fixed upstream in Vitest v5 (vitest-dev/vitest#10293), can be
+		// removed once we upgrade.
+		execArgv: 'localStorage' in globalThis ? ['--no-experimental-webstorage'] : [],
 		include: [
 			'src/lib/**/*.test{.svelte,}.{js,ts}',
 			'src/routes/**/*.test{.svelte,}.{js,ts}',
