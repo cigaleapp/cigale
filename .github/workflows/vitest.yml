@@ -45,9 +45,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          # Manually set to v24 otherwise some ES2024 things that we use
+          # Manually set to v26 otherwise some ES2024 things that we use
           # aren't available
-          node-version: 24.21.0
+          node-version: 26.15.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
@@ -81,7 +81,10 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           # Manually set to v24 otherwise some ES2024 things that we use
-          # aren't available
+          # aren't available.
+          # This job checks out the base branch, whose code doesn't support
+          # Node 26 yet (the fix is in this PR's vite.config.js): keep it on
+          # v24 until that lands on main, then bump it.
           node-version: 24.21.0
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
