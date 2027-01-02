@@ -86,9 +86,6 @@
 			})) ?? [],
 	]);
 
-	/** Persist across route changes so the same model is not fetched twice. */
-	// Use uiState.loadedInferenceSessions which persists on the UIState singleton
-
 	/**
 	 * loaded and total bytes counts, set and updated by loadModel()
 	 */
@@ -145,35 +142,28 @@
 		const controller = new AbortController();
 		modelAbortController = controller;
 
-		try {
-			for (const [i, { metadataId, selector }] of modelLoads.entries()) {
-				const sessionId = await loadModel({
-					alreadyLoadedSessions: uiState.loadedInferenceSessions,
-					db: databaseHandle(),
-					enableWebGPU: await getSetting('enableWebGPU'),
-					swarpc: data.swarpc,
-					abortSignal: controller.signal,
-					protocolId,
-					metadataId,
-					selector,
-					onProgress(p) {
-						modelLoadingProgress = (i + p) / modelLoads.length;
-					},
-				});
+		for (const [i, { metadataId, selector }] of modelLoads.entries()) {
+			await loadModel({
+				db: databaseHandle(),
+				enableWebGPU: await getSetting('enableWebGPU'),
+				swarpc: data.swarpc,
+				abortSignal: controller.signal,
+				protocolId,
+				metadataId,
+				selector,
+				onProgress(p) {
+					modelLoadingProgress = (i + p) / modelLoads.length;
+				},
+			});
 
-				loadedModels.add(metadataId);
-				uiState.loadedInferenceSessions.add(sessionId);
-			}
-		} catch (error) {
-			throw error;
-		} finally {
-			// Only mark as loaded and queue classifications if this load wasn't
-			// superseded by a newer one (i.e. aborted). Otherwise a stale finally
-			// would trigger classifyMore before the models are ready on the worker.
-			if (!controller.signal.aborted) {
-				classifmodelLoaded = true;
-				queueClassificationsIfReady();
-			}
+			controller.signal.throwIfAborted();
+			loadedModels.add(metadataId);
+		}
+		// Only mark as loaded and queue classifications after every model loaded
+		// successfully and this load wasn't superseded by a newer one.
+		if (!controller.signal.aborted) {
+			classifmodelLoaded = true;
+			queueClassificationsIfReady();
 		}
 	}
 

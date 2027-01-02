@@ -149,59 +149,61 @@
 				<div class="items">
 					<!-- FIXME: doesnt seem to work that well
 					 Used to reset scroll every time the filtered items change -->
-					<VirtualList
-						scroll={{ y: searchValue.length * 0 }}
-						items={filteredItems}
-						empty="Aucun résultat :/"
-					>
-						{#snippet item(item)}
-							{const { label, key, disabled, confidence } = $derived(item)}
+					{#key debouncedSearchValue.current}
+						<VirtualList
+							scroll={{ y: searchValue.length * 0 }}
+							items={filteredItems}
+							empty="Aucun résultat :/"
+						>
+							{#snippet item(item)}
+								{const { label, key, disabled, confidence } = $derived(item)}
 
-							<Combobox.Item
-								value={key}
-								{label}
-								onHighlight={() => {
-									highlightedItem = items.find((i) => i.key === key);
-								}}
-							>
-								{#snippet children({ selected })}
-									<div class="suggestion" class:selected>
-										<div class="label">
-											<OverflowableText text={label} />
-											{#if disabled}
-												<div class="disabled-why">
+								<Combobox.Item
+									value={key}
+									{label}
+									onHighlight={() => {
+										highlightedItem = items.find((i) => i.key === key);
+									}}
+								>
+									{#snippet children({ selected })}
+										<div class="suggestion" class:selected>
+											<div class="label">
+												<OverflowableText text={label} />
+												{#if disabled}
+													<div class="disabled-why">
+														<DebugOnly inline data={key} />
+														{typeof disabled === 'string'
+															? disabled
+															: 'Désactivé'}
+													</div>
+												{:else}
 													<DebugOnly inline data={key} />
-													{typeof disabled === 'string'
-														? disabled
-														: 'Désactivé'}
-												</div>
-											{:else}
-												<DebugOnly inline data={key} />
-											{/if}
-										</div>
-
-										<div class="confidence">
-											{#if confidence !== undefined}
-												<ConfidencePercentage
-													compact
-													no-fallback
-													value={confidence}
-												/>
-											{/if}
-										</div>
-
-										{#if itemExtraContent}
-											<div class="extra-content">
-												{@render itemExtraContent(item, {
-													selected,
-												})}
+												{/if}
 											</div>
-										{/if}
-									</div>
-								{/snippet}
-							</Combobox.Item>
-						{/snippet}
-					</VirtualList>
+
+											<div class="confidence">
+												{#if confidence !== undefined}
+													<ConfidencePercentage
+														compact
+														no-fallback
+														value={confidence}
+													/>
+												{/if}
+											</div>
+
+											{#if itemExtraContent}
+												<div class="extra-content">
+													{@render itemExtraContent(item, {
+														selected,
+													})}
+												</div>
+											{/if}
+										</div>
+									{/snippet}
+								</Combobox.Item>
+							{/snippet}
+						</VirtualList>
+					{/key}
 				</div>
 				<div class="docs" {@attach scrollfader()}>
 					{#if highlightedItem}

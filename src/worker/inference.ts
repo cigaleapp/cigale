@@ -33,6 +33,9 @@ type InferenceTask = (typeof PROCEDURES.loadModel.input.infer)['task'];
  */
 const inferenceSessions = new Map<string, InferenceSession>();
 
+/** In-flight ONNX creation, shared by concurrent load requests for the same model. */
+const pendingInferenceSessions = new Map<string, Promise<InferenceSession>>();
+
 /**
  * Map from task to latest inferenceSessionId
  */
@@ -47,21 +50,32 @@ swarp.loadModel(async ({ task, model, classmapping, inferenceSessionId: id, enab
 		return true;
 	}
 
-	const onnx = await ort.InferenceSession.create(model, {
-		// logSeverityLevel: 0,
-		executionProviders:
-			enableWebGPU && (await supportsWebGPU()) ? ['webgpu', 'wasm'] : ['wasm'],
-	});
+	let pending = pendingInferenceSessions.get(id);
+	if (!pending) {
+		pending = (async () => {
+			const onnx = await ort.InferenceSession.create(model, {
+				// logSeverityLevel: 0,
+				executionProviders:
+					enableWebGPU && (await supportsWebGPU()) ? ['webgpu', 'wasm'] : ['wasm'],
+			});
 
-	if (!onnx) throw new Error('Impossible de charger le modèle ONNX');
+			if (!onnx) throw new Error('Impossible de charger le modèle ONNX');
 
-	const session: InferenceSession = { id, task, onnx };
+			const session: InferenceSession = { id, task, onnx };
 
-	if (classmapping) {
-		session.classmapping = classmapping;
+			if (classmapping) {
+				session.classmapping = classmapping;
+			}
+
+			inferenceSessions.set(id, session);
+			return session;
+		})().finally(() => {
+			pendingInferenceSessions.delete(id);
+		});
+		pendingInferenceSessions.set(id, pending);
 	}
 
-	inferenceSessions.set(id, session);
+	await pending;
 	latestSessionIdByTask.set(task, id);
 	return true;
 });

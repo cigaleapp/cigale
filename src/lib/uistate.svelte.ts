@@ -145,8 +145,6 @@ export class UIState {
 	previewURLs = new SvelteMap<string, string>();
 	/**  These persist across session changes */
 	globalPreviewURLs = new SvelteMap<string, string>();
-	/**  Persisted set of inference session IDs loaded on the client */
-	loadedInferenceSessions = new SvelteSet<string>();
 	erroredImages = new SvelteMap<string, string>();
 	loadingImages = new SvelteSet<string>();
 	queuedImages = new SvelteSet<string>();
